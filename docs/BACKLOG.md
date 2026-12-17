@@ -1,0 +1,43 @@
+# Backlog
+
+This file is the log of open defects and gaps, for humans and AI agents alike.
+A defect (`B`) is something that does not work as intended. A gap (`G`) is something missing that is needed.
+Each item's details live in its own file in [backlog/](backlog/).
+Only open items are listed here. When an item is fixed, its row and file are removed.
+The ID cell of each row links to that item's file.
+This log is public, so an undisclosed security vulnerability never goes here: it is reported privately, as described in [SECURITY.md](../SECURITY.md).
+How the backlog is written and indexed is defined in [.claude/rules/documentation.md](../.claude/rules/documentation.md).
+
+## Priorities
+
+A defect's or gap's priority reflects how important it is and how much it affects the project or its users.
+
+| Priority | Impact |
+| --- | --- |
+| C1 | Critical: a security vulnerability, data loss, or something broken with no workaround. |
+| C2 | High: a key workflow or feature is badly impaired, and any workaround is costly. |
+| C3 | Medium: limited impact, and a reasonable workaround exists. |
+| C4 | Low: cosmetic issues or minor polish. |
+
+To choose a priority, ask these questions in order and take the first that fits:
+
+1. Is it a security vulnerability, does it lose data, or is something broken with no workaround? It is C1.
+2. Is a key workflow or feature badly impaired, so that any workaround is costly? It is C2.
+3. Is the impact limited, with a reasonable workaround? It is C3.
+4. Otherwise, it is C4.
+
+When an item sits between two priorities, choose the higher one.
+
+## Defects
+
+There are no open defects yet.
+
+| ID | Area | Defect | Priority | Found By | Created At |
+| --- | --- | --- | --- | --- | --- |
+
+## Gaps
+
+There are no open gaps yet.
+
+| ID | Area | Gap | Priority | Found By | Created At |
+| --- | --- | --- | --- | --- | --- |

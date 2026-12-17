@@ -7,7 +7,8 @@ paths:
 
 # Documentation rules
 
-This file is the single source of truth for how CLAUDE.md, README.md and the docs under `docs/` are written, including `docs/README.md`, `docs/PROGRESS.md`, `docs/QUESTIONS.md`, the question files in `docs/questions/` and the design docs in `docs/design/`.
+This file is the single source of truth for how CLAUDE.md, README.md and the docs under `docs/` are written, including `docs/README.md`, `docs/PROGRESS.md` and the design docs in `docs/design/`.
+It also covers the logs of open questions and open defects and gaps: `docs/QUESTIONS.md` with the question files in `docs/questions/`, and `docs/BACKLOG.md` with the item files in `docs/backlog/`.
 Read it before editing any of them.
 
 ## Shared rules
@@ -49,7 +50,7 @@ Humans and agents read it alike, so write it in the same well-written prose as R
 - Each section opens with one short sentence on what belongs there. An empty section then says "Nothing right now."
 - It holds only current work. The PR that lands an item on `master` removes it, because the generated release notes record landed work. Never keep finished items or history.
 - Update it when work starts, when it waits on the maintainer, and when it gets blocked or unblocked.
-- Use short bullets, each a complete sentence. Each blocked item names its blocker. An item that is blocked or waiting on a question links to that question's file in `docs/questions/`.
+- Use short bullets, each a complete sentence. Each blocked item names its blocker. An item that is blocked or waiting on a question links to that question's file in `docs/questions/`. An item that fixes a logged defect or gap links to that item's file in `docs/backlog/`.
 - It has no front matter.
 
 ## Questions (`docs/QUESTIONS.md` and `docs/questions/`)
@@ -93,6 +94,48 @@ Mermaid diagrams are allowed where they help, following the diagram guidance in 
 
 - Work the answer into the relevant design doc.
 - Delete the question file and its index row in the same PR. The log holds only open questions and is not a history.
+
+## Backlog (`docs/BACKLOG.md` and `docs/backlog/`)
+
+`docs/BACKLOG.md` and the files in `docs/backlog/` log the open defects and gaps: things that do not work as intended and things that are missing.
+Humans and agents read them alike, so write the index and every item file in the same well-organized prose as README.md, `docs/PROGRESS.md` and the design docs: complete sentences, no agent-only shorthand and no run-ons.
+
+### Backlog index
+
+- `docs/BACKLOG.md` is the index. It has no front matter, and `docs/backlog/` has no README.
+- It holds two tables, Defects and Gaps, with the columns ID (linked to the item file), Area, Defect or Gap (one or two sentences), Priority (`C1` to `C4`), Found By and Created At (UTC, `YYYY-MM-DDTHH:MM:SSZ`).
+- Keep it in sync with each item file's front matter, in the same change that adds, edits or removes an item.
+
+### Backlog naming
+
+- Name defect files `BNNNN-<kebab-title>.md` and gap files `GNNNN-<kebab-title>.md`, each with a 4-digit zero-padded id, such as `B0001` or `G0001`.
+- Defect and gap ids are numbered independently. A new item takes the next unused id of its type. Ids are never reused.
+
+### Backlog front matter
+
+Every item file starts with YAML front matter holding exactly these keys. Their values are the ones shown in the `docs/BACKLOG.md` index row:
+
+- `id`: the id as a quoted string, such as `"B0001"` or `"G0001"`.
+- `area`: the part of the system or project the item concerns.
+- `summary`: one or two sentences. Quote the value if it contains a colon.
+- `priority`: `C1` to `C4`, as defined in the [Priorities section of `docs/BACKLOG.md`](../../docs/BACKLOG.md#priorities).
+- `foundBy`: the GitHub login of the person who found it, or `Claude` for an agent.
+- `createdAt`: a UTC timestamp, `YYYY-MM-DDTHH:MM:SSZ`, from `date -u +%Y-%m-%dT%H:%M:%SZ`.
+
+### Backlog body
+
+The body is the specification of the item, in prose, with these sections:
+
+- `## Impact`: who or what is affected, and how badly.
+- `## Details`: for a defect, the steps to reproduce and the expected versus the actual behavior. For a gap, what is missing and what is wanted.
+- `## Proposed fix`: the known approaches and their trade-offs, if there are any.
+
+Mermaid diagrams are allowed where they help, following the diagram guidance in the design docs section below.
+
+### Closing a backlog item
+
+- Delete the item file and its index row in the same PR that fixes it. The log holds only open items and is not a history, because the generated release notes record landed work.
+- While an item is being worked on, its entry in `docs/PROGRESS.md` links to the item file.
 
 ## Design docs (`docs/design/`)
 
