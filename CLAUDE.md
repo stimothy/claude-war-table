@@ -16,7 +16,7 @@ Do not invent features or stacks.
 ## Commands
 
 - Lint: `npx markdownlint-cli2` (`--fix`, then review the diff and fix the rest by hand). Every `.md` file must pass before a PR.
-- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `checks` (until no check is pending), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until the proof mark below is met). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
+- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `reviewed` (until CodeRabbit has posted a review: prints `reviewed` and the state of its latest review), `checks` (until no check is pending), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until the proof mark below is met). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
 - Do not invent build or test commands. There are none.
 
 ## Git and PR rules
@@ -36,7 +36,7 @@ Do not invent features or stacks.
 
 CodeRabbit is on the free tier and rate-limited. For each PR:
 
-1. After opening the PR, run `scripts/wait-for-pr.sh <n> coderabbit` in the background. It waits up to about 30 minutes for CodeRabbit's first comment. `reviewing` means a review is coming. `rate-limited`, or a timeout, means treat the PR as rate-limited.
+1. After opening the PR, run `scripts/wait-for-pr.sh <n> coderabbit` in the background. It waits up to about 30 minutes for CodeRabbit's first comment. `reviewing` means a review is coming: wait for it with `scripts/wait-for-pr.sh <n> reviewed`, then read the threads. `rate-limited`, or a timeout, means treat the PR as rate-limited.
 2. When rate-limited, CodeRabbit's status check is skipped and does not block the PR. Merge once the proof mark above is met (`scripts/wait-for-pr.sh <n> ready`).
 3. A review with no findings is approved by CodeRabbit automatically. With findings, it usually requests changes.
 4. Read every thread. Validate each comment critically and never accept it blindly. Fix the valid ones, commit and push. Reply to every thread with the fix and its commit SHA, or with why it was declined.
