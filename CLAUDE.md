@@ -33,7 +33,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 
 ## Docs rules
 
-Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`. Keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it. Log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it.
+Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`. Keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it. Log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer a P1 question yourself: it goes to the maintainer.
 
 ## Conventions
 

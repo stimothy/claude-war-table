@@ -54,8 +54,8 @@ Humans and agents read it alike, so write it in the same well-written prose as R
 
 ## Questions (`docs/QUESTIONS.md` and `docs/questions/`)
 
+`docs/QUESTIONS.md` and the files in `docs/questions/` log the open questions that must be answered for current or upcoming work.
 Humans and agents read them alike, so write the index and every question file in the same well-organized prose as README.md, `docs/PROGRESS.md` and the design docs: complete sentences, no agent-only shorthand and no run-ons.
-They log the open questions that must be answered for current or upcoming work.
 
 ### Question index
 
@@ -75,7 +75,7 @@ Every question file starts with YAML front matter holding exactly these keys. Th
 - `id`: the id as a quoted string, such as `"Q0001"`.
 - `area`: the part of the system or project the question concerns.
 - `question`: one or two sentences. Quote the value if it contains a colon.
-- `priority`: `P1` blocks work in progress, `P2` is needed before upcoming work can start, `P3` is needed eventually but is not yet blocking, and `P4` is a minor clarification.
+- `priority`: `P1` to `P4`, as defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
 - `raisedBy`: the GitHub login of the person who raised it, or `Claude` for an agent.
 - `createdAt`: a UTC timestamp, `YYYY-MM-DDTHH:MM:SSZ`, from `date -u +%Y-%m-%dT%H:%M:%SZ`.
 
