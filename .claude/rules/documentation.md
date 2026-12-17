@@ -35,6 +35,7 @@ Read it before editing any of them.
 
 Design docs describe what the system is and how it works.
 Humans and agents read them alike, so write them in well-written prose with complete sentences and no agent-only shorthand.
+The one exception is `docs/design/README.md`: it is the index, not a design doc. It has no front matter and no `NNNN` name, and the Naming, Front matter and Splitting rules below do not apply to it.
 
 ### Diagrams
 
