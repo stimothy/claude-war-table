@@ -39,7 +39,7 @@ Every merged pull request except a bot's publishes a semantic version release, a
 - `release:minor`: a new feature.
 - `release:patch`: a fix or any other small change, including docs, chore and CI work.
 
-Outside contributors cannot set labels, so the commander applies the label during review. The `release-label` check stays red until then, and a pull request cannot be merged without it. Bot pull requests such as Dependabot's are exempt.
+Outside contributors cannot set labels, so the commander applies the label during review. The `release-label` check stays red until then, and a pull request cannot be merged without it. Bot pull requests such as Dependabot's are exempt and never create a release, even when labeled.
 
 ## Review process
 
