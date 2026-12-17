@@ -50,7 +50,7 @@ Humans and agents read it alike, so write it in the same well-written prose as R
 - Each section opens with one short sentence on what belongs there. An empty section then says "Nothing right now."
 - It holds only current work. The PR that lands an item on `master` removes it, because the generated release notes record landed work. Never keep finished items or history.
 - Update it when work starts, when it waits on the maintainer, and when it gets blocked or unblocked.
-- Use short bullets, each a complete sentence. Each blocked item names its blocker. An item that is blocked, waiting or in progress links to the file that explains it: a question file in `docs/questions/` or a backlog item file in `docs/backlog/`.
+- Use short bullets, each a complete sentence. Each blocked item names its blocker. An item that is blocked or waiting on a question links to that question's file in `docs/questions/`. An item that fixes a logged defect or gap links to that item's file in `docs/backlog/`.
 - It has no front matter.
 
 ## Questions (`docs/QUESTIONS.md` and `docs/questions/`)
