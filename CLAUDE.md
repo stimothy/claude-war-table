@@ -33,7 +33,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 
 ## Docs rules
 
-- README.md is for humans: organized, no run-on sentences or paragraphs. Work changes into existing text, not at the end. Keep it lean.
+- README.md is for humans and stays lean. For README.md and design docs alike: no run-on sentences or paragraphs, and work each change into the existing text where it belongs, not onto the end.
 - CLAUDE.md stays agent-oriented and lean: dense, imperative, links over copies. AGENTS.md stays a pointer; never copy instructions into it.
 - Design docs live in `docs/design/` and describe what the system is and how it works:
   - Design docs are for humans and agents alike: well-organized, well-written prose (proper sentences, logical headings, no run-ons, no agent-only shorthand).
