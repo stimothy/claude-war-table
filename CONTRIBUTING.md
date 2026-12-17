@@ -23,12 +23,23 @@ Do not report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md).
 3. Make your changes. For setup and development commands, see the [README](README.md#development).
 4. Run `npx markdownlint-cli2` and fix any errors. Markdown must pass before you open a pull request, and CI enforces the same check on every pull request. Before merging, your branch must also be up to date with `master`.
 5. Open a pull request against `master` using the pull request template.
+6. The maintainer sets the release label during review; see [Release labels](#release-labels).
 
 Guidelines:
 
 - Keep pull requests focused: one logical change per PR.
 - Describe what changed and why, and link any related issue.
 - Be responsive to review feedback.
+
+## Release labels
+
+Every merged pull request publishes a semantic version release, and its label picks the bump. Each pull request needs exactly one of:
+
+- `release:major`: a breaking change.
+- `release:minor`: a new feature.
+- `release:patch`: a fix or any other small change, including docs, chore and CI work.
+
+Outside contributors cannot set labels, so the maintainer applies the label during review. The `release-label` check stays red until then, and a pull request cannot be merged without it. Bot pull requests such as Dependabot's are exempt.
 
 ## Review process
 

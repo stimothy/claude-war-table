@@ -23,6 +23,9 @@ Humans start at [README.md](README.md). `AGENTS.md` only points here.
 | `.github/pull_request_template.md` | PR template; fill it in |
 | `.github/ISSUE_TEMPLATE/` | Bug and feature forms; blank issues disabled |
 | `.github/workflows/lint.yml` | `Lint` workflow, job `markdownlint`, PRs only |
+| `.github/workflows/release-label.yml` | `Release label` workflow, job `release-label`; requires exactly one release label, bots exempt |
+| `.github/workflows/release.yml` | `Release` workflow (`pull_request_target`, never checks out PR code); creates the `vX.Y.Z` release on merge |
+| `.github/release.yml` | Categories for generated release notes |
 
 ## Commands
 
@@ -38,7 +41,10 @@ Humans start at [README.md](README.md). `AGENTS.md` only points here.
 - Never force-push to shared branches.
 - Squash merge only. The squash commit message is just the PR title.
 - PR titles and commit messages use Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `ci:` and so on.
-- The `markdownlint` check (workflow `Lint`) is required. It runs only on pull requests.
+- The `markdownlint` check (workflow `Lint`) and the `release-label` check (workflow `Release label`) are required. Both run only on pull requests.
+- Every PR needs exactly one release label: `release:major` for breaking changes, `release:minor` for features, `release:patch` for everything else, including docs, chore and ci work. Set it with `gh pr edit <n> --add-label <label>`.
+- Bot PRs (Dependabot and the like) are exempt from the label and create no release.
+- Releases are automatic on merge (workflow `Release`). Never create tags or releases by hand.
 - The branch must be up to date with `master` before merging, for example `gh pr update-branch`.
 - All review threads must be resolved.
 - Required approvals are 0, but CODEOWNERS (`* @stimothy`) requires code-owner approval, so PRs from other contributors need the maintainer's approval. The maintainer's own PRs merge through admin bypass on PR merge: `gh pr merge --squash --admin`. Direct pushes stay impossible.
