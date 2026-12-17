@@ -19,6 +19,8 @@ Prerequisites available today:
 ```text
 .
 ├── README.md                 Entry point: what this is, setup, layout, development
+├── CLAUDE.md                 Entry point for AI agents: workflow and conventions
+├── AGENTS.md                 Points agents to CLAUDE.md
 ├── CONTRIBUTING.md           How to report issues and submit changes
 ├── CODE_OF_CONDUCT.md        Community standards (Contributor Covenant 2.1)
 ├── SECURITY.md               How to report a vulnerability
@@ -66,6 +68,7 @@ Nobody pushes directly to `master`; all changes go through a pull request.
 Contributions are welcome.
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or
 pull request.
+AI agents should start at [CLAUDE.md](CLAUDE.md) instead.
 
 ## Code of Conduct
 
