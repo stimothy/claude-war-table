@@ -1,11 +1,9 @@
 name: Release
 
-# SECURITY: pull_request_target gives a write token even for fork PRs. That is
-# safe here only because this workflow NEVER checks out or runs PR code. Do not
-# add actions/checkout or execute anything from the PR.
+# Direct pushes to master are blocked by a ruleset, so every push to master is
+# a squash-merged PR. This workflow looks that PR up from the pushed commit.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [master]
 
 permissions: {}
@@ -17,23 +15,40 @@ concurrency:
 jobs:
   release:
     name: release
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+
+          pr=""
+          for attempt in 1 2 3 4 5; do
+            pr="$(gh api "repos/$GH_REPO/commits/$SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null and .base.ref == "master")] | first // empty')"
+            if [ -n "$pr" ]; then break; fi
+            if [ "$attempt" -lt 5 ]; then
+              echo "No merged PR for $SHA yet (attempt $attempt); retrying in 10s."
+              sleep 10
+            fi
+          done
+
+          if [ -z "$pr" ]; then
+            echo "::warning::No merged PR found for $SHA; no release created."
+            exit 0
+          fi
+
+          LABELS_JSON="$(jq '[.labels[].name]' <<<"$pr")"
+          AUTHOR_TYPE="$(jq -r '.user.type' <<<"$pr")"
+          PR_NUMBER="$(jq -r '.number' <<<"$pr")"
+          PR_TITLE="$(jq -r '.title' <<<"$pr")"
 
           labels="$(jq -r '.[]' <<<"$LABELS_JSON")"
           if grep -qx 'release:major' <<<"$labels"; then bump="major"
@@ -68,7 +83,7 @@ jobs:
             exit 1
           fi
 
-          gh release create "$next" --target "$MERGE_SHA" --title "$next" --generate-notes
+          gh release create "$next" --target "$SHA" --title "$next" --generate-notes
 
           {
             echo "## Released $next"
