@@ -47,7 +47,7 @@ Pull requests are reviewed by the maintainer and by an automated reviewer ([Code
 
 ## Documentation
 
-The [README](README.md) is the entry point for humans. It explains what the repository is, how to set it up, how to find your way around it, and how to develop in it. This guide does not repeat that material, so keep setup and development details in the README.
+The [README](README.md) is the entry point for humans. It explains what the repository is, how to set it up, how to find your way around it, and how to develop in it. This guide does not repeat that material, so keep setup and development details in the README. Design docs, which describe what the system is and how it works, live in [`docs/design/`](docs/design/README.md) and follow the conventions in its README.
 
 When you write or change documentation:
 
