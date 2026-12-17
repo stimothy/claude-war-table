@@ -6,6 +6,10 @@
 # Modes:
 #   coderabbit  Wait until CodeRabbit has posted a comment or review on the PR.
 #               Prints "rate-limited" or "reviewing". Default timeout: 1800 seconds.
+#   reviewed    Wait until CodeRabbit has posted at least one review on the PR, in any state
+#               except PENDING. Prints "reviewed" and the state of its latest such review
+#               (for example CHANGES_REQUESTED, APPROVED or COMMENTED). Run it after
+#               `coderabbit` prints "reviewing". Default timeout: 3600 seconds.
 #   checks      Wait until no check is pending. Prints "pass", or "fail" and the names
 #               of the failing checks. Default timeout: 3600 seconds.
 #   answered    Wait until every review thread that CodeRabbit opened is answered: the
@@ -16,7 +20,7 @@
 #               is APPROVED. A plain comment review from CodeRabbit does not change that.
 #               Prints "approved". Use it after posting `@coderabbitai approve`.
 #               Default timeout: 3600 seconds.
-#   ready       Wait until the PR passes the merge gate: no unresolved review threads,
+#   ready       Wait until the PR meets the proof mark: no unresolved review threads,
 #               review decision not CHANGES_REQUESTED, all checks passing and merge state
 #               CLEAN. Prints "ready". Default timeout: 3600 seconds.
 #
@@ -46,7 +50,7 @@
 set -u
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-  echo "usage: $0 <pr-number> <coderabbit|checks|answered|approved|ready> [timeout-seconds]" >&2
+  echo "usage: $0 <pr-number> <coderabbit|reviewed|checks|answered|approved|ready> [timeout-seconds]" >&2
   exit 1
 fi
 
@@ -57,7 +61,7 @@ case $PR in
 esac
 case $MODE in
   coderabbit) DEFAULT_TIMEOUT=1800 ;;
-  checks | answered | approved | ready) DEFAULT_TIMEOUT=3600 ;;
+  reviewed | checks | answered | approved | ready) DEFAULT_TIMEOUT=3600 ;;
   *) echo "error: unknown mode '$MODE'" >&2; exit 1 ;;
 esac
 TIMEOUT=${3:-$DEFAULT_TIMEOUT}
@@ -107,6 +111,9 @@ FLAGS_JQ='"\(.comments.pageInfo.hasNextPage) \(.reviews.pageInfo.hasNextPage) \(
 CODERABBIT_JQ='
   [(.comments.nodes[], .reviews.nodes[]) | select(.author.login == "coderabbitai")] as $mine
   | "\($mine | length) \([$mine[] | select((.body // "") | test("rate limit|review limit reached"; "i"))] | length | if . > 0 then 1 else 0 end)"'
+
+# Prints the state of CodeRabbit's latest submitted review (any state but PENDING), or NONE.
+REVIEWED_JQ='([.reviews.nodes[] | select(.author.login == "coderabbitai" and .state != "PENDING") | .state] | last // "NONE")'
 
 # Prints "<CodeRabbit threads> <threads not yet answered>".
 # shellcheck disable=SC2016
@@ -237,6 +244,23 @@ case $MODE in
           exit 0
         fi
         log "no CodeRabbit comment yet"
+      else
+        lookup_failed
+      fi
+      wait_next || exit 2
+    done
+    ;;
+  reviewed)
+    while :; do
+      if fetch_pr "$REVIEWED_JQ"; then
+        lookup_ok
+        require_complete reviews
+        if [ "$RAW" != "NONE" ]; then
+          echo "reviewed"
+          echo "$RAW"
+          exit 0
+        fi
+        log "no CodeRabbit review yet"
       else
         lookup_failed
       fi

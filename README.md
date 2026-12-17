@@ -2,14 +2,16 @@
 
 [![Lint](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml/badge.svg)](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml)
 
-Project description: to come.
+Claude War Table defines a team of Claude agents that a human, the [commander](docs/design/0002-commander.md), leads through an agent called the Quartermaster, together with a docs system for design, progress, questions, backlog and decisions.
+The commander uses it in other projects, where the format and structure carry over and each project keeps its own content.
+Installation is still to come.
 
 The [docs index](docs/README.md) lists all other documentation, including the design docs that describe what the system is and how it works.
 
 ## Getting started
 
 [Node.js](https://nodejs.org/) is the only prerequisite today. It provides `npx`, which runs the Markdown linter.
-Setup instructions will be added once the project's purpose and stack are settled.
+Setup instructions will be added once the installation is defined.
 
 ## Development
 

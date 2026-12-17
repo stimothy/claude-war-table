@@ -3,7 +3,7 @@
 Agent entry point. Read it fully before changing anything.
 Humans start at [README.md](README.md); `AGENTS.md` only points here.
 
-Project purpose: to come. Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then read:
+Project purpose: Claude War Table defines a team of Claude agents that a human, the [commander](docs/design/0002-commander.md), leads through an agent called the Quartermaster (to come), plus the docs system in this repo, which the commander uses in other projects (the format carries over and each project keeps its own content; installation is to come). Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then read:
 
 - [docs/design/](docs/design/README.md) to understand the system.
 - [docs/PROGRESS.md](docs/PROGRESS.md) for where work stands.
@@ -16,7 +16,7 @@ Do not invent features or stacks.
 ## Commands
 
 - Lint: `npx markdownlint-cli2` (`--fix`, then review the diff and fix the rest by hand). Every `.md` file must pass before a PR.
-- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `checks` (until no check is pending), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until the merge gate below is met). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
+- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `reviewed` (until CodeRabbit has posted a review: prints `reviewed` and the state of its latest review), `checks` (until no check is pending), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until the proof mark below is met). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
 - Do not invent build or test commands. There are none.
 
 ## Git and PR rules
@@ -27,22 +27,22 @@ Do not invent features or stacks.
 - Update a branch from `master` by rebasing: `git fetch origin && git rebase origin/master`, then `git push --force-with-lease`. Never merge `master` into a branch and never use plain `--force`.
 - Exactly one release label per PR: `release:major` (breaking), `release:minor` (feature), `release:patch` (everything else). Set it with `gh pr edit <n> --add-label <label>`. Bot PRs are exempt and create no release.
 - Releases are automatic on merge. Never create tags or releases by hand.
-- Required approvals are 0, but CODEOWNERS (`* @stimothy`) needs the maintainer's approval on others' PRs. The maintainer decides whether a PR from anyone else is valid.
-- Merge gate: merge your own PR only when acting for the maintainer, every required check passes, every review thread is resolved, CodeRabbit is not requesting changes, the branch is up to date with `master`, and the CodeRabbit process below is done. Merge with `gh pr merge <n> --squash`; never use `--admin`.
-- Dependabot pull requests upgrade dependencies, which is P1. Merge them only on the maintainer's instruction.
+- Required approvals are 0, but CODEOWNERS (`* @stimothy`, the commander's account) needs the commander's approval on others' PRs. The commander decides whether a PR from anyone else is valid.
+- Proof mark: a PR meets it when every required check passes, every review thread is resolved, CodeRabbit is not requesting changes, the branch is up to date with `master`, and the CodeRabbit process below is done. There must also be no F1 or F2 findings, which applies once the Proofmaster and the F1–F4 scale exist (to come). Merge your own PR once it meets the proof mark, without asking the commander, with `gh pr merge <n> --squash`; never use `--admin`. See [design/0002-commander.md](docs/design/0002-commander.md#the-proof-mark).
+- Dependabot pull requests upgrade dependencies, which is R1. Merge them only on the commander's instruction.
 - Every wait runs in the background through `scripts/wait-for-pr.sh`, which polls with backoff: 5 seconds first, doubling each time, capped at 1 minute. Never wait with a foreground sleep.
 
 ## CodeRabbit process
 
 CodeRabbit is on the free tier and rate-limited. For each PR:
 
-1. After opening the PR, run `scripts/wait-for-pr.sh <n> coderabbit` in the background. It waits up to about 30 minutes for CodeRabbit's first comment. `reviewing` means a review is coming. `rate-limited`, or a timeout, means treat the PR as rate-limited.
-2. When rate-limited, CodeRabbit's status check is skipped and does not block the PR. Merge once the merge gate above is met (`scripts/wait-for-pr.sh <n> ready`).
+1. After opening the PR, run `scripts/wait-for-pr.sh <n> coderabbit` in the background. It waits up to about 30 minutes for CodeRabbit's first comment. `reviewing` means a review is coming: wait for it with `scripts/wait-for-pr.sh <n> reviewed`, then read the threads. `rate-limited`, or a timeout, means treat the PR as rate-limited.
+2. When rate-limited, CodeRabbit's status check is skipped and does not block the PR. Merge once the proof mark above is met (`scripts/wait-for-pr.sh <n> ready`).
 3. A review with no findings is approved by CodeRabbit automatically. With findings, it usually requests changes.
 4. Read every thread. Validate each comment critically and never accept it blindly. Fix the valid ones, commit and push. Reply to every thread with the fix and its commit SHA, or with why it was declined.
 5. Never resolve CodeRabbit threads yourself. CodeRabbit reads your replies, answers with an emoji or a reply, and resolves a thread itself when it deems it resolved. After replying, wait for that with `scripts/wait-for-pr.sh <n> answered`.
-6. A pushback reply from CodeRabbit is a new review round on that thread: validate it again, fix it if valid, and reply. Go at most 3 rounds per thread. After the third, reply that the thread is being bypassed, resolve it so the merge gate can pass, and tell the maintainer.
-7. CodeRabbit does not remove its change request on its own. If it is still requesting changes once all its threads are resolved, post a PR comment with exactly `@coderabbitai approve`; a review with no findings is already approved. After posting it, wait with `scripts/wait-for-pr.sh <n> approved`, confirm the merge gate with `scripts/wait-for-pr.sh <n> ready`, then merge.
+6. A pushback reply from CodeRabbit is a new review round on that thread: validate it again, fix it if valid, and reply. Go at most 3 rounds per thread. After the third, reply that the thread is being bypassed, resolve it so the proof mark can pass, and tell the commander.
+7. CodeRabbit does not remove its change request on its own. If it is still requesting changes once all its threads are resolved, post a PR comment with exactly `@coderabbitai approve`; a review with no findings is already approved. After posting it, wait with `scripts/wait-for-pr.sh <n> approved`, confirm the proof mark with `scripts/wait-for-pr.sh <n> ready`, then merge.
 8. Never request another full review: no `@coderabbitai review` or `@coderabbitai full review`. It does not re-review on push.
 
 ## Docs rules
@@ -50,10 +50,10 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`.
 
 - Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
-- Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer a P1 question yourself: it goes to the maintainer.
+- Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer an R1 question yourself: it goes to the commander. Rank (R1–R4, decision weight) and priority (P1–P4, urgency) are defined in `docs/QUESTIONS.md`.
 - Backlog: log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
 - Same PR: update every doc a change affects in the same PR as the change. The squash merge lands them in one commit.
-- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover, including the rationale for the Git and CodeRabbit rules above. Record each decision in that day's ledger and in the registry, and quote the maintainer verbatim. Never decide a P1 yourself.
+- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover, including the rationale for the Git and CodeRabbit rules above. Record each decision in that day's ledger and in the registry, and quote the commander verbatim. Never decide an R1 yourself.
 
 ## Conventions
 
