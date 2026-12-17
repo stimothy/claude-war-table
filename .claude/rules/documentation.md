@@ -54,7 +54,7 @@ Humans and agents read it alike, so write it in the same well-written prose as R
 
 ## Questions (`docs/QUESTIONS.md` and `docs/questions/`)
 
-Humans and agents read them alike, so write them in the same well-written prose as README.md and the design docs.
+Humans and agents read them alike, so write the index and every question file in the same well-organized prose as README.md, `docs/PROGRESS.md` and the design docs: complete sentences, no agent-only shorthand and no run-ons.
 They log the open questions that must be answered for current or upcoming work.
 
 ### Question index
@@ -70,7 +70,7 @@ They log the open questions that must be answered for current or upcoming work.
 
 ### Question front matter
 
-Every question file starts with YAML front matter holding exactly these keys:
+Every question file starts with YAML front matter holding exactly these keys. Their values are the ones shown in the `docs/QUESTIONS.md` index row:
 
 - `id`: the id as a quoted string, such as `"Q0001"`.
 - `area`: the part of the system or project the question concerns.
