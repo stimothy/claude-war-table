@@ -16,7 +16,7 @@
 #               is APPROVED. A plain comment review from CodeRabbit does not change that.
 #               Prints "approved". Use it after posting `@coderabbitai approve`.
 #               Default timeout: 3600 seconds.
-#   ready       Wait until the PR passes the merge gate: no unresolved review threads,
+#   ready       Wait until the PR meets the proof mark: no unresolved review threads,
 #               review decision not CHANGES_REQUESTED, all checks passing and merge state
 #               CLEAN. Prints "ready". Default timeout: 3600 seconds.
 #

@@ -53,8 +53,8 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 
 ### Who decides
 
-Priorities are defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
-P1 decisions are the maintainer's alone. An agent may still record a decision the maintainer made, quoting the maintainer's words.
+Ranks are defined in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
+R1 decisions are the commander's alone, as listed in the [commander design doc](../../docs/design/0002-commander.md#what-only-the-commander-decides). An agent may still record a decision the commander made, quoting the commander's words.
 
 ## Entry points
 
@@ -123,9 +123,9 @@ Its ID is never reused.
 It has four fixed sections, in this order:
 
 - `## In progress`: work being done now.
-- `## Waiting on the maintainer`: work that needs a decision or input from the maintainer.
+- `## Waiting on the commander`: work that needs a decision or input from the commander.
 - `## Up next`: work that is ready to start, in the order it should be picked up.
-- `## Blocked`: work that cannot start or continue because of something other than the maintainer, together with its blocker.
+- `## Blocked`: work that cannot start or continue because of something other than the commander, together with its blocker.
 
 Each section opens with one short sentence on what belongs there. An empty section then says "Nothing right now."
 
@@ -138,7 +138,7 @@ Each section opens with one short sentence on what belongs there. An empty secti
 
 ### Lifecycle
 
-- Update the file when work starts, when it waits on the maintainer, and when it gets blocked or unblocked.
+- Update the file when work starts, when it waits on the commander, and when it gets blocked or unblocked.
 - The pull request that lands an item on `master` removes it, because the generated release notes record landed work. Never keep finished items or history.
 
 ## Questions
@@ -148,7 +148,7 @@ Each section opens with one short sentence on what belongs there. An empty secti
 ### Index
 
 - `docs/QUESTIONS.md` is the index. It has no front matter, and `docs/questions/` has no README.
-- It holds a table with the columns ID (linked to the question file), Area, Question (one or two sentences), Priority (`P1` to `P4`), Raised By and Created At.
+- It holds a table with the columns ID (linked to the question file), Area, Question (one or two sentences), Rank (`R1` to `R4`), Priority (`P1` to `P4`), Raised By and Created At.
 
 ### Naming
 
@@ -161,8 +161,9 @@ Every question file starts with YAML front matter holding exactly these keys. Th
 - `id`: the ID as a quoted string, such as `"Q0001"`.
 - `area`: the part of the system or project the question concerns.
 - `question`: one or two sentences. Quote the value if it contains a colon.
+- `rank`: `R1` to `R4`, as defined in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
 - `priority`: `P1` to `P4`, as defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
-- `raisedBy`: the GitHub login of the person, or the agent's name, such as `Claude`.
+- `raisedBy`: `commander` when the commander raised it, or the agent's name, such as `Claude`.
 - `createdAt`: a UTC timestamp.
 
 ### Body
@@ -209,7 +210,7 @@ Every item file starts with YAML front matter holding exactly these keys. Their 
 - `area`: the part of the system or project the item concerns.
 - `summary`: one or two sentences. Quote the value if it contains a colon.
 - `priority`: `C1` to `C4`, as defined in the [Priorities section of `docs/BACKLOG.md`](../../docs/BACKLOG.md#priorities).
-- `foundBy`: the GitHub login of the person, or the agent's name, such as `Claude`.
+- `foundBy`: `commander` when the commander found it, the GitHub login of anyone else, or the agent's name, such as `Claude`.
 - `createdAt`: a UTC timestamp.
 
 ### Body
@@ -226,7 +227,7 @@ Use [diagrams](#diagrams) where they help.
 
 The log holds only open items and is not a history.
 
-- Bug reports and feature requests arrive as GitHub issues. When the maintainer accepts one, log it as a defect or gap whose Details link the issue. The pull request that fixes it closes the issue.
+- Bug reports and feature requests arrive as GitHub issues. When the commander accepts one, log it as a defect or gap whose Details link the issue. The pull request that fixes it closes the issue.
 - While an item is being worked on, its entry in `docs/PROGRESS.md` links to the item file.
 - Delete the item file and its index row in the same pull request that fixes it.
 - An item that will not be fixed, is invalid, or duplicates another item is deleted along with its index row. The pull request description says why, and names the duplicate where there is one.
@@ -261,7 +262,7 @@ Directly under the heading, a list holds the metadata:
 
 - Area: the part of the system or project the decision concerns.
 - Decision: one or two sentences, the same as in the registry.
-- Decided By: the GitHub login of the person, or the agent's name, such as `Claude`.
+- Decided By: `commander` when the commander decided, or the agent's name, such as `Claude`.
 - Created At: a UTC timestamp.
 - Status: one of these three forms, where the ID and dates are illustrative:
   - `Standing`
@@ -272,7 +273,7 @@ The entry then has these subsections:
 
 - `### Context`: what led to the decision, including the question, recommendation or options it answered. Quote or summarize them so that a short answer can be understood. When the decision replaces another, link the old entry here.
 - `### Details`: the full specification of the decision.
-- `### Maintainer's words`: required when the maintainer decided. Quote their words verbatim as a blockquote, without fixing typos or wording. When the answer is short, such as "go with your recommendation", also quote the message they replied to. Omit this subsection for decisions made by an agent.
+- `### Commander's words`: required when the commander decided. Quote the commander's words verbatim as a blockquote, without fixing typos or wording. When the answer is short, such as "go with your recommendation", also quote the message it replied to. Omit this subsection for decisions made by an agent.
 - `### Consequences`: what changes as a result, linking each doc the decision updated.
 
 These subheadings repeat across entries, so `.markdownlint-cli2.jsonc` sets MD024 to `siblings_only`.
