@@ -7,7 +7,7 @@ paths:
 
 # Documentation rules
 
-This file is the single source of truth for how CLAUDE.md, README.md and the docs under `docs/` are written, including `docs/README.md`, `docs/PROGRESS.md` and the design docs in `docs/design/`.
+This file is the single source of truth for how CLAUDE.md, README.md and the docs under `docs/` are written, including `docs/README.md`, `docs/PROGRESS.md`, `docs/QUESTIONS.md`, the question files in `docs/questions/` and the design docs in `docs/design/`.
 Read it before editing any of them.
 
 ## Shared rules
@@ -49,8 +49,50 @@ Humans and agents read it alike, so write it in the same well-written prose as R
 - Each section opens with one short sentence on what belongs there. An empty section then says "Nothing right now."
 - It holds only current work. The PR that lands an item on `master` removes it, because the generated release notes record landed work. Never keep finished items or history.
 - Update it when work starts, when it waits on the maintainer, and when it gets blocked or unblocked.
-- Use short bullets, each a complete sentence. Each blocked item names its blocker.
+- Use short bullets, each a complete sentence. Each blocked item names its blocker. An item that is blocked or waiting on a question links to that question's file in `docs/questions/`.
 - It has no front matter.
+
+## Questions (`docs/QUESTIONS.md` and `docs/questions/`)
+
+Humans and agents read them alike, so write them in the same well-written prose as README.md and the design docs.
+They log the open questions that must be answered for current or upcoming work.
+
+### Question index
+
+- `docs/QUESTIONS.md` is the index. It has no front matter, and `docs/questions/` has no README.
+- It holds a table with the columns ID (linked to the question file), Area, Question (one or two sentences), Priority (`P1` to `P4`), Raised By and Created At (UTC, `YYYY-MM-DDTHH:MM:SSZ`).
+- Keep it in sync with each question file's front matter, in the same change that adds, edits or removes a question.
+
+### Question naming
+
+- Name files `QNNNN-<kebab-title>.md`, with a 4-digit zero-padded id prefixed by `Q`, such as `Q0001`.
+- A new question takes the next unused id. Ids are never reused.
+
+### Question front matter
+
+Every question file starts with YAML front matter holding exactly these keys:
+
+- `id`: the id as a quoted string, such as `"Q0001"`.
+- `area`: the part of the system or project the question concerns.
+- `question`: one or two sentences. Quote the value if it contains a colon.
+- `priority`: `P1` blocks work in progress, `P2` is needed before upcoming work can start, `P3` is needed eventually but is not yet blocking, and `P4` is a minor clarification.
+- `raisedBy`: the GitHub login of the person who raised it, or `Claude` for an agent.
+- `createdAt`: a UTC timestamp, `YYYY-MM-DDTHH:MM:SSZ`, from `date -u +%Y-%m-%dT%H:%M:%SZ`.
+
+### Question body
+
+The body is the specification of the question, in prose, with these sections:
+
+- `## Context`: why the question matters and which work needs it.
+- `## Details`: what exactly must be decided, and any constraints.
+- `## Options`: the known options and their trade-offs, if there are any.
+
+Mermaid diagrams are allowed where they help, following the diagram guidance in the design docs section below.
+
+### Answering a question
+
+- Work the answer into the relevant design doc.
+- Delete the question file and its index row in the same PR. The log holds only open questions and is not a history.
 
 ## Design docs (`docs/design/`)
 
