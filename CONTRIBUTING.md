@@ -6,11 +6,11 @@ By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md
 
 ## Reporting bugs
 
-Open an issue using the **Bug report** template. Include clear steps to reproduce, what you expected, and what happened instead.
+Open an issue using the **Bug report** template. Include clear steps to reproduce, what you expected, and what happened instead. If the maintainer accepts the report, it is logged in the [backlog](docs/BACKLOG.md) as a defect, and the pull request that fixes it closes the issue.
 
 ## Requesting features
 
-Open an issue using the **Feature request** template. Describe the problem you want solved and any alternatives you considered.
+Open an issue using the **Feature request** template. Describe the problem you want solved and any alternatives you considered. If the maintainer accepts the request, it is logged in the [backlog](docs/BACKLOG.md) as a gap, and the pull request that fixes it closes the issue.
 
 ## Security issues
 
@@ -22,7 +22,7 @@ Do not report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md).
 2. Create a branch from `master` with a descriptive name (for example `fix/short-description`).
 3. Make your changes. For setup and development commands, see the [README](README.md#development).
 4. Run `npx markdownlint-cli2` and fix any errors. Markdown must pass before you open a pull request, and CI enforces the same check on every pull request. Before merging, your branch must also be up to date with `master`.
-5. Open a pull request against `master` using the pull request template.
+5. Open a pull request against `master` using the pull request template. Give it a [Conventional Commits](https://www.conventionalcommits.org/) title, such as `fix: correct the lint command`. Pull requests are squash-merged, so the title becomes the commit message.
 6. The maintainer sets the release label during review; see [Release labels](#release-labels).
 
 Guidelines:
@@ -33,7 +33,7 @@ Guidelines:
 
 ## Release labels
 
-Every merged pull request publishes a semantic version release, and its label picks the bump. Each pull request needs exactly one of:
+Every merged pull request except a bot's publishes a semantic version release, and its label picks the bump. Each pull request needs exactly one of:
 
 - `release:major`: a breaking change.
 - `release:minor`: a new feature.
@@ -48,12 +48,6 @@ Pull requests are reviewed by the maintainer and by an automated reviewer ([Code
 ## Documentation
 
 The [README](README.md) is the entry point for humans. It explains what the repository is, how to set it up, how to find your way around it, and how to develop in it. This guide does not repeat that material, so keep setup and development details in the README.
-The [docs index](docs/README.md) lists the rest:
+The [docs index](docs/README.md) lists all other documentation.
 
-- [`docs/design/`](docs/design/README.md) holds the design docs, which describe what the system is and how it works.
-- [`docs/PROGRESS.md`](docs/PROGRESS.md) tracks where work stands.
-- [`docs/QUESTIONS.md`](docs/QUESTIONS.md) logs the open questions that still need answers.
-- [`docs/BACKLOG.md`](docs/BACKLOG.md) logs the open defects and gaps.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) registers the standing decisions. The full record of each lives in the daily ledgers in [`docs/decisions/`](docs/decisions/README.md).
-
-When you write or change documentation, follow [.claude/rules/documentation.md](.claude/rules/documentation.md). It defines how README.md, CLAUDE.md and everything under `docs/` are written, including the conventions for design docs in [`docs/design/`](docs/design/README.md).
+Anyone writing or changing documentation follows [.claude/rules/documentation.md](.claude/rules/documentation.md).
