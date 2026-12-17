@@ -16,29 +16,34 @@ Do not invent features or stacks.
 ## Commands
 
 - Lint: `npx markdownlint-cli2` (`--fix`, then review the diff and fix the rest by hand). Every `.md` file must pass before a PR.
+- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `checks` (until no check is pending), `change` (until CodeRabbit's activity, the unresolved threads or the review decision differ from a snapshot) and `ready` (until the merge gate below is met). The script header documents the timeouts and exit codes.
 - Do not invent build or test commands. There are none.
 
 ## Git and PR rules
 
-- Work on a branch and open a PR. Never push to `master` (a ruleset blocks it). Never force-push.
+- Work on a branch and open a PR. Name the branch `<type>/<short-kebab-summary>` with the Conventional Commits type of the PR title, such as `docs/record-initial-decisions`. Never push to `master` (a ruleset blocks it) and never force-push it.
 - Squash merge only. PR titles and commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`).
-- Required checks: `markdownlint` and `release-label`. The branch must be up to date with `master` (`gh pr update-branch`). Resolve all review threads.
+- Required checks: `markdownlint` and `release-label`.
+- Update a branch from `master` by rebasing: `git fetch origin && git rebase origin/master`, then `git push --force-with-lease`. Never merge `master` into a branch and never use plain `--force`.
 - Exactly one release label per PR: `release:major` (breaking), `release:minor` (feature), `release:patch` (everything else). Set it with `gh pr edit <n> --add-label <label>`. Bot PRs are exempt and create no release.
 - Releases are automatic on merge. Never create tags or releases by hand.
-- Required approvals are 0, but CODEOWNERS (`* @stimothy`) needs the maintainer's approval on others' PRs. Merge with `gh pr merge <n> --squash`; never use `--admin`.
+- Required approvals are 0, but CODEOWNERS (`* @stimothy`) needs the maintainer's approval on others' PRs. The maintainer decides whether a PR from anyone else is valid.
+- Merge gate: merge your own PR only when acting for the maintainer, every required check passes, every review thread is resolved, CodeRabbit is not requesting changes, the branch is up to date with `master`, and the CodeRabbit process below is done. Merge with `gh pr merge <n> --squash`; never use `--admin`.
 - Dependabot pull requests upgrade dependencies, which is P1. Merge them only on the maintainer's instruction.
-- Merge only when acting for the maintainer, and only after the CodeRabbit process below.
+- Every wait runs in the background through `scripts/wait-for-pr.sh`, which polls with backoff: 5 seconds first, doubling each time, capped at 5 minutes. Never wait with a foreground sleep.
 
 ## CodeRabbit process
 
 CodeRabbit is on the free tier and rate-limited. For each PR:
 
-1. Wait up to about 30 minutes for its review. If none arrives, treat it as rate-limited.
-2. If it posts a rate-limit or "Review limit reached" message, merge once checks are green and the branch is up to date.
-3. Otherwise validate each comment critically. Fix the valid ones, commit and push.
-4. Reply to every thread: the fix (with commit SHA) or why it was declined.
-5. Resolve all CodeRabbit threads. If CodeRabbit left threads or requested changes, post a PR comment with exactly `@coderabbitai approve` to clear its change request. Then merge.
-6. Never trigger a second round: no `@coderabbitai review` or `full review`. It does not re-review on push.
+1. After opening the PR, run `scripts/wait-for-pr.sh <n> coderabbit` in the background. It waits up to about 30 minutes for CodeRabbit's first comment. `reviewing` means a review is coming. `rate-limited`, or a timeout, means treat the PR as rate-limited.
+2. When rate-limited, CodeRabbit's status check is skipped and does not block the PR. Merge once the merge gate above is met (`scripts/wait-for-pr.sh <n> ready`).
+3. A review with no findings is approved by CodeRabbit automatically. With findings, it usually requests changes.
+4. Read every thread. Validate each comment critically and never accept it blindly. Fix the valid ones, commit and push. Reply to every thread with the fix and its commit SHA, or with why it was declined.
+5. Never resolve CodeRabbit threads yourself. CodeRabbit reads your replies, answers with an emoji or a reply, and resolves a thread itself when it deems it resolved. Wait for that with `scripts/wait-for-pr.sh <n> change`.
+6. A pushback reply from CodeRabbit is a new review round on that thread: validate it again, fix it if valid, and reply. Go at most 3 rounds per thread. After the third, reply that the thread is being bypassed, resolve it so the merge gate can pass, and tell the maintainer.
+7. CodeRabbit does not remove its change request on its own. Once all its threads are resolved, post a PR comment with exactly `@coderabbitai approve`. Wait for the approval with `scripts/wait-for-pr.sh <n> change`, then merge.
+8. Never request another full review: no `@coderabbitai review` or `@coderabbitai full review`. It does not re-review on push.
 
 ## Docs rules
 
@@ -47,11 +52,13 @@ Docs are written per [.claude/rules/documentation.md](.claude/rules/documentatio
 - Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
 - Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer a P1 question yourself: it goes to the maintainer.
 - Backlog: log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
-- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover. Record each decision in that day's ledger and in the registry, and quote the maintainer verbatim. Never decide a P1 yourself.
+- Same PR: update every doc a change affects in the same PR as the change. The squash merge lands them in one commit.
+- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover, including the rationale for the Git and CodeRabbit rules above. Record each decision in that day's ledger and in the registry, and quote the maintainer verbatim. Never decide a P1 yourself.
 
 ## Conventions
 
 - Pin GitHub Actions to full commit SHAs with a `# vX.Y.Z` comment. Use least-privilege `permissions`.
 - No placeholder tooling (`package.json` and the like) until needed.
 - Report security issues through private vulnerability reporting ([SECURITY.md](SECURITY.md)), never public issues, PRs or discussions.
+- The repo is public: never commit secrets, credentials or tokens.
 - Put temp files outside the repo.

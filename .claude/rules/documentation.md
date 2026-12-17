@@ -31,6 +31,7 @@ Write them in well-organized prose, in complete sentences, with no agent-only sh
 ### Keeping docs in sync
 
 Update in the same pull request every doc that the change affects: `README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the design docs and this rule.
+Pull requests are squash merged, so the change and its docs land together in one commit on `master`.
 Keep each index in sync with the front matter of the files it lists.
 
 ### Timestamps and IDs

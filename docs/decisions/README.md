@@ -6,7 +6,6 @@ The standing ones are listed in [../DECISIONS.md](../DECISIONS.md).
 
 ## Ledgers
 
-There are no ledgers yet.
-
 | Date | Decisions |
 | --- | --- |
+| [2026-12-17](2026-12-17.md) | D0001–D0007 |
