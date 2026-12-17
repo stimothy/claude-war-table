@@ -13,16 +13,16 @@ The priority also sets who answers it: only the maintainer answers P1 questions,
 
 | Priority | Decision |
 | --- | --- |
-| P1 | Hard to undo, or owned by the maintainer: security, the project's direction and taste, and adding or upgrading dependencies. |
-| P2 | A key decision that is costly to undo, because reversing it would mean rework across several parts of the system. |
-| P3 | A decision that matters but is contained, so reversing it takes a modest amount of work in one area. |
-| P4 | An easy decision that can be undone quickly, with no effect beyond the change itself. |
+| P1 | Hard to undo, because undoing it would take more than about an hour of work. It also covers anything the maintainer owns: security, the project's direction and taste, adding or upgrading dependencies, and actions whose effects leave the system, such as deletions, releases and deploys. The release that is generated automatically when a pull request merges is the exception: it is not P1 and needs no maintainer approval. |
+| P2 | A key decision that can be undone with up to about an hour of work. |
+| P3 | A decision that shapes behavior or design but can be undone in minutes. |
+| P4 | A minor choice, such as wording, naming or formatting, that can be undone in minutes with no effect beyond the change itself. |
 
 To choose a priority, ask these questions in order and take the first that fits:
 
-1. Does the decision involve security, the project's direction or taste, or a dependency, or would it be hard to undo? It is P1.
-2. Would undoing it mean rework across several parts of the system? It is P2.
-3. Would undoing it take real but contained work in one area? It is P3.
+1. Does the decision involve security, the project's direction or taste, a dependency, or an action whose effects leave the system (a deletion, release or deploy, other than the automatic release on merge), or would undoing it take more than about an hour? It is P1.
+2. Is it a key decision that would take up to about an hour to undo? It is P2.
+3. Does it shape behavior or design, while undoing it takes only minutes? It is P3.
 4. Otherwise, it is P4.
 
 When a question sits between two priorities, choose the higher one.
