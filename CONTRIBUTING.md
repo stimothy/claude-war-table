@@ -48,6 +48,6 @@ Pull requests are reviewed by the maintainer and by an automated reviewer ([Code
 ## Documentation
 
 The [README](README.md) is the entry point for humans. It explains what the repository is, how to set it up, how to find your way around it, and how to develop in it. This guide does not repeat that material, so keep setup and development details in the README.
-The [docs index](docs/README.md) lists the rest: design docs, which describe what the system is and how it works, live in [`docs/design/`](docs/design/README.md), and [`docs/PROGRESS.md`](docs/PROGRESS.md) tracks where work stands.
+The [docs index](docs/README.md) lists the rest: design docs, which describe what the system is and how it works, live in [`docs/design/`](docs/design/README.md), [`docs/PROGRESS.md`](docs/PROGRESS.md) tracks where work stands, and [`docs/QUESTIONS.md`](docs/QUESTIONS.md) logs the open questions that still need answers.
 
 When you write or change documentation, follow [.claude/rules/documentation.md](.claude/rules/documentation.md). It defines how README.md, CLAUDE.md and everything under `docs/` are written, including the conventions for design docs in [`docs/design/`](docs/design/README.md).
