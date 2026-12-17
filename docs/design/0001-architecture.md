@@ -3,21 +3,21 @@ id: "0001"
 title: Architecture
 description: Overall architecture of the system: what it is, its major components and how they fit together. Placeholder until the project's purpose is defined.
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-17T06:21:02Z
+updatedAt: 2026-12-17T06:21:28Z
 ---
 
 # Architecture
 
-Content to come.
+The content of this document is still to come.
 
 ## Overview
 
-_Placeholder._
+_Placeholder: to be written once the project's purpose is defined._
 
 ## Components
 
-_Placeholder._
+_Placeholder: to be written once the project's purpose is defined._
 
 ## Data flow
 
-_Placeholder._
+_Placeholder: to be written once the project's purpose is defined._

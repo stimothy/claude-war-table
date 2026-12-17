@@ -36,6 +36,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 - README.md is for humans: organized, no run-on sentences or paragraphs. Work changes into existing text, not at the end. Keep it lean.
 - CLAUDE.md stays agent-oriented and lean: dense, imperative, links over copies. AGENTS.md stays a pointer; never copy instructions into it.
 - Design docs live in `docs/design/` and describe what the system is and how it works:
+  - Design docs are for humans and agents alike: well-organized, well-written prose (proper sentences, logical headings, no run-ons, no agent-only shorthand).
   - Name files `NNNN-<kebab-title>.md` (4-digit id). A new doc takes the next unused id. One major topic per file.
   - Front matter has exactly: `id` (quoted 4-digit string), `title`, `description` (1-2 sentences), `createdAt`, `updatedAt` (UTC, `YYYY-MM-DDTHH:MM:SSZ`; get it with `date -u +%Y-%m-%dT%H:%M:%SZ`).
   - `createdAt` never changes. Set `updatedAt` to the current UTC time on every edit.
