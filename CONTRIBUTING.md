@@ -54,5 +54,6 @@ The [docs index](docs/README.md) lists the rest:
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) tracks where work stands.
 - [`docs/QUESTIONS.md`](docs/QUESTIONS.md) logs the open questions that still need answers.
 - [`docs/BACKLOG.md`](docs/BACKLOG.md) logs the open defects and gaps.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) registers the standing decisions. The full record of each lives in the daily ledgers in [`docs/decisions/`](docs/decisions/README.md).
 
 When you write or change documentation, follow [.claude/rules/documentation.md](.claude/rules/documentation.md). It defines how README.md, CLAUDE.md and everything under `docs/` are written, including the conventions for design docs in [`docs/design/`](docs/design/README.md).

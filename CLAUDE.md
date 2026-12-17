@@ -9,6 +9,7 @@ Project purpose: to come. Read [docs/README.md](docs/README.md) (the docs index)
 - [docs/PROGRESS.md](docs/PROGRESS.md) for where work stands.
 - [docs/QUESTIONS.md](docs/QUESTIONS.md) for open questions.
 - [docs/BACKLOG.md](docs/BACKLOG.md) for open defects and gaps.
+- [docs/DECISIONS.md](docs/DECISIONS.md) for standing decisions.
 
 Do not invent features or stacks.
 
@@ -40,7 +41,12 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 
 ## Docs rules
 
-Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`. Keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it. Log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer a P1 question yourself: it goes to the maintainer. Log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
+Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`.
+
+- Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
+- Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer a P1 question yourself: it goes to the maintainer.
+- Backlog: log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
+- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover. Record each decision in that day's ledger and in the registry, and quote the maintainer verbatim. Never decide a P1 yourself.
 
 ## Conventions
 
