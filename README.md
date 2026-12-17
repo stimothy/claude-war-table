@@ -4,7 +4,7 @@
 
 Project description: to come.
 
-The [docs index](docs/README.md) lists all documentation: the design docs describe what the system is and how it works, and [docs/PROGRESS.md](docs/PROGRESS.md) tracks where work stands.
+The [docs index](docs/README.md) lists all documentation: the design docs describe what the system is and how it works, [docs/PROGRESS.md](docs/PROGRESS.md) tracks where work stands, and [docs/DECISIONS.md](docs/DECISIONS.md) registers the standing decisions.
 Two logs hold what is still open: [docs/QUESTIONS.md](docs/QUESTIONS.md) lists the questions that need answers, and [docs/BACKLOG.md](docs/BACKLOG.md) lists the defects and gaps.
 
 ## Getting started

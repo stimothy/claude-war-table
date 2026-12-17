@@ -9,6 +9,7 @@ paths:
 
 This file is the single source of truth for how CLAUDE.md, README.md and the docs under `docs/` are written, including `docs/README.md`, `docs/PROGRESS.md` and the design docs in `docs/design/`.
 It also covers the logs of open questions and open defects and gaps: `docs/QUESTIONS.md` with the question files in `docs/questions/`, and `docs/BACKLOG.md` with the item files in `docs/backlog/`.
+Finally, it covers the decision registry `docs/DECISIONS.md` and the daily ledgers in `docs/decisions/`.
 Read it before editing any of them.
 
 ## Shared rules
@@ -92,8 +93,13 @@ Mermaid diagrams are allowed where they help, following the diagram guidance in 
 
 ### Answering a question
 
+Answering a question takes these steps, all in the same PR:
+
+- Record the answer as a decision in that day's ledger and in the registry, as described in the [Decisions section](#decisions-docsdecisionsmd-and-docsdecisions).
 - Work the answer into the relevant design doc.
-- Delete the question file and its index row in the same PR. The log holds only open questions and is not a history.
+- Delete the question file and its index row. The log holds only open questions and is not a history.
+
+The decision's Context names the question's id as plain text, because the question file is deleted.
 
 ## Backlog (`docs/BACKLOG.md` and `docs/backlog/`)
 
@@ -136,6 +142,63 @@ Mermaid diagrams are allowed where they help, following the diagram guidance in 
 
 - Delete the item file and its index row in the same PR that fixes it. The log holds only open items and is not a history, because the generated release notes record landed work.
 - While an item is being worked on, its entry in `docs/PROGRESS.md` links to the item file.
+
+## Decisions (`docs/DECISIONS.md` and `docs/decisions/`)
+
+`docs/DECISIONS.md` is the registry of standing decisions, and `docs/decisions/` holds the daily ledgers that record every decision in full.
+Humans and agents read them alike, so write them in the same well-organized prose as README.md and the design docs: complete sentences, no agent-only shorthand and no run-ons.
+Agents may record only decisions they are allowed to make. P1 decisions are the maintainer's, as defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
+
+### Decision registry
+
+- `docs/DECISIONS.md` is the registry. It has no front matter.
+- It holds a table with the columns ID, Area, Decision (one or two sentences), Decided By and Created At (UTC, `YYYY-MM-DDTHH:MM:SSZ`).
+- The ID cell links to the decision's section in its ledger, such as `[D0001](decisions/2026-12-17.md#d0001-squash-merge-only)`.
+- It lists standing decisions only. Remove a row in the same change that replaces or removes its decision.
+- Keep each row in sync with the metadata of its ledger entry.
+
+### Decision ids
+
+- An id is `D` plus a 4-digit zero-padded number, such as `D0001`.
+- A new decision takes the next unused id. Ids are never reused.
+
+### Decision ledgers
+
+- There is one file per UTC day with at least one decision, named `YYYY-MM-DD.md`.
+- Its H1 is the date.
+- Its front matter holds exactly these keys. Their values are the ones shown in the ledger's index row:
+  - `date`: the date as a quoted string, such as `"2026-12-17"`.
+  - `decisions`: a YAML list of quoted ids, such as `["D0001", "D0002"]`.
+- `docs/decisions/README.md` is the index. It has no front matter and holds a table with the columns Date (linked to the ledger file) and Decisions, such as `D0001–D0004`, or a comma list when the ids are not contiguous.
+- Keep the index in sync in the same change that adds a decision.
+
+### Decision entries
+
+Each decision is one section in its day's ledger, headed `## DNNNN: <short title>`. The heading gives a stable anchor, such as `#d0001-short-title`, which the registry links to. Never rename a heading once it is linked.
+
+Directly under the heading, a list holds the metadata:
+
+- Area: the part of the system or project the decision concerns.
+- Decision: one or two sentences, the same as in the registry.
+- Decided by: the GitHub login of the decider, or `Claude` for an agent.
+- Created at: a UTC timestamp, `YYYY-MM-DDTHH:MM:SSZ`, from `date -u +%Y-%m-%dT%H:%M:%SZ`.
+- Status: `Standing`, `Replaced by [DNNNN](...)` on a UTC timestamp, or `Removed` on a UTC timestamp with the reason.
+
+The entry then has these subsections:
+
+- `### Context`: what led to the decision, including the question, recommendation or options it answered. Quote or summarize them so that a short answer can be understood.
+- `### Details`: the full specification of the decision.
+- `### Maintainer's words`: required when the maintainer decided. Quote their words verbatim as a blockquote, without fixing typos or wording. When the answer is short, such as "go with your recommendation", also quote the message they replied to. Omit this subsection for decisions made by an agent.
+- `### Consequences`: what changes as a result.
+
+These subheadings repeat across entries, so `.markdownlint-cli2.jsonc` sets MD024 to `siblings_only`.
+
+### Replacing or removing a decision
+
+A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes.
+
+- To replace a decision, record a new decision in that day's ledger. In the same change, set the old entry's Status to `Replaced by ...` and remove the old row from the registry.
+- To remove a decision, set its Status to `Removed` with the reason, and remove its registry row in the same change.
 
 ## Design docs (`docs/design/`)
 

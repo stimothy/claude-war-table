@@ -14,14 +14,14 @@ A defect's or gap's priority reflects how important it is and how much it affect
 
 | Priority | Impact |
 | --- | --- |
-| C1 | Critical: a security vulnerability, data loss, or something broken with no workaround. |
+| C1 | Critical: a security issue that is already public, data loss, or something broken with no workaround. |
 | C2 | High: a key workflow or feature is badly impaired, and any workaround is costly. |
 | C3 | Medium: limited impact, and a reasonable workaround exists. |
 | C4 | Low: cosmetic issues or minor polish. |
 
 To choose a priority, ask these questions in order and take the first that fits:
 
-1. Is it a security vulnerability, does it lose data, or is something broken with no workaround? It is C1.
+1. Is it a security issue that is already public, does it lose data, or is something broken with no workaround? It is C1.
 2. Is a key workflow or feature badly impaired, so that any workaround is costly? It is C2.
 3. Is the impact limited, with a reasonable workaround? It is C3.
 4. Otherwise, it is C4.
