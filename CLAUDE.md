@@ -24,7 +24,7 @@ Humans start at [README.md](README.md). `AGENTS.md` only points here.
 | `.github/ISSUE_TEMPLATE/` | Bug and feature forms; blank issues disabled |
 | `.github/workflows/lint.yml` | `Lint` workflow, job `markdownlint`, PRs only |
 | `.github/workflows/release-label.yml` | `Release label` workflow, job `release-label`; requires exactly one release label, bots exempt |
-| `.github/workflows/release.yml` | `Release` workflow (`pull_request_target`, never checks out PR code); creates the `vX.Y.Z` release on merge |
+| `.github/workflows/release.yml` | `Release` workflow (runs on push to `master`, never checks out code); finds the merged PR and its labels, then creates the `vX.Y.Z` release |
 | `.github/release.yml` | Categories for generated release notes |
 
 ## Commands
