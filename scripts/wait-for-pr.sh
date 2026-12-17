@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wait for something to happen on a pull request, polling GitHub with exponential backoff.
+# Wait for a condition on a pull request, polling GitHub with exponential backoff.
 #
 # Usage: scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]
 #
@@ -8,20 +8,30 @@
 #               Prints "rate-limited" or "reviewing". Default timeout: 1800 seconds.
 #   checks      Wait until no check is pending. Prints "pass", or "fail" and the names
 #               of the failing checks. Default timeout: 3600 seconds.
-#   change      Snapshot CodeRabbit's activity on the PR (its comments, reviews and
-#               reactions, the unresolved thread count and the review decision), then wait
-#               until the snapshot differs. Prints what changed. Default timeout: 3600 seconds.
+#   answered    Wait until every review thread that CodeRabbit opened is answered: the
+#               thread is resolved, or its last comment is by CodeRabbit, or its last
+#               comment has a reaction by CodeRabbit. Prints "answered" and the counts.
+#               Run it after replying to the threads. Default timeout: 3600 seconds.
 #   ready       Wait until the PR passes the merge gate: no unresolved review threads,
 #               review decision not CHANGES_REQUESTED, all checks passing and merge state
-#               CLEAN. Prints "ready". Default timeout: 3600 seconds.
+#               CLEAN. Prints "ready". Also use it to wait for CodeRabbit's approval after
+#               `@coderabbitai approve`. Default timeout: 3600 seconds.
 #
-# Polling starts at 5 seconds, doubles after each poll and stops growing at 300 seconds.
+# Polling starts at 5 seconds, doubles after each poll and stops growing at 60 seconds.
 # A short status line is printed to stderr on every poll; the result goes to stdout.
 # Run it in the background so that other work can continue while it waits.
 #
+# A failed lookup is retried on the next poll. After 3 failed lookups in a row the script
+# prints the error and exits 1. A successful lookup resets the count.
+#
+# The poller does not paginate. It reads the first 100 comments, reviews and review threads
+# of the PR. If a list that the mode depends on has more, it prints
+# "error: PR #N has more than 100 <items>; the poller does not paginate" to stderr and exits 1.
+#
 # Exit codes:
 #   0  The awaited condition was met (checks: all pass or skipped).
-#   1  A check failed or was cancelled (checks, ready), or the usage or a request was invalid.
+#   1  A check failed or was cancelled (checks, ready); or the usage, the PR or the lookups
+#      were invalid; or a list was too long to read.
 #   2  The timeout elapsed first. Prints "timeout".
 #   3  The branch is behind master (ready). Prints "behind". Rebase it; waiting cannot fix it.
 #
@@ -30,7 +40,7 @@
 set -u
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-  echo "usage: $0 <pr-number> <coderabbit|checks|change|ready> [timeout-seconds]" >&2
+  echo "usage: $0 <pr-number> <coderabbit|checks|answered|ready> [timeout-seconds]" >&2
   exit 1
 fi
 
@@ -41,17 +51,24 @@ case $PR in
 esac
 case $MODE in
   coderabbit) DEFAULT_TIMEOUT=1800 ;;
-  checks | change | ready) DEFAULT_TIMEOUT=3600 ;;
+  checks | answered | ready) DEFAULT_TIMEOUT=3600 ;;
   *) echo "error: unknown mode '$MODE'" >&2; exit 1 ;;
 esac
 TIMEOUT=${3:-$DEFAULT_TIMEOUT}
 case $TIMEOUT in
   '' | *[!0-9]*) echo "error: timeout must be a number of seconds" >&2; exit 1 ;;
 esac
+# Force base 10, so that a value such as 010 is not read as octal.
+TIMEOUT=$((10#$TIMEOUT))
 
 NWO=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || exit 1
 OWNER=${NWO%%/*}
 REPO=${NWO#*/}
+
+if ! gh pr view "$PR" --repo "$NWO" --json number >/dev/null 2>&1; then
+  echo "error: PR #$PR not found in $NWO" >&2
+  exit 1
+fi
 
 # shellcheck disable=SC2016  # The $ names are GraphQL and jq variables, not shell ones.
 # One query serves every mode. The page sizes keep the query under GitHub's node limit.
@@ -60,55 +77,114 @@ QUERY='query($owner:String!,$repo:String!,$pr:Int!){
     pullRequest(number:$pr){
       reviewDecision
       mergeStateStatus
-      comments(first:100){nodes{author{login} body}}
-      reviews(first:100){nodes{author{login} body}}
-      reviewThreads(first:100){nodes{
-        isResolved
-        comments(first:30){nodes{author{login} reactions(first:10){nodes{user{login}}}}}
-      }}
+      comments(first:100){pageInfo{hasNextPage} nodes{author{login} body}}
+      reviews(first:100){pageInfo{hasNextPage} nodes{author{login} body}}
+      reviewThreads(first:100){
+        pageInfo{hasNextPage}
+        nodes{
+          isResolved
+          opener:comments(first:1){nodes{author{login}}}
+          latest:comments(last:1){nodes{author{login} reactions(first:50){nodes{user{login}}}}}
+        }
+      }
     }
   }
 }'
 
-# Run a jq expression over the pull request data.
-query_pr() {
-  gh api graphql -f query="$QUERY" -f owner="$OWNER" -f repo="$REPO" -F pr="$PR" \
-    --jq ".data.repository.pullRequest | $1"
-}
+# Every result starts with three flags: whether the comments, the reviews and the review
+# threads have more than one page. The mode's own jq expression follows them.
+FLAGS_JQ='"\(.comments.pageInfo.hasNextPage) \(.reviews.pageInfo.hasNextPage) \(.reviewThreads.pageInfo.hasNextPage) "'
 
-# shellcheck disable=SC2016
 # Prints "<number of CodeRabbit comments and reviews> <1 if any is a rate-limit notice, else 0>".
+# shellcheck disable=SC2016
 CODERABBIT_JQ='
   [(.comments.nodes[], .reviews.nodes[]) | select(.author.login == "coderabbitai")] as $mine
   | "\($mine | length) \([$mine[] | select((.body // "") | test("rate limit|review limit reached"; "i"))] | length | if . > 0 then 1 else 0 end)"'
 
-# Prints a fingerprint of CodeRabbit activity and the thread and review state.
-FINGERPRINT_JQ='
-  "thread-comments=\([.reviewThreads.nodes[].comments.nodes[] | select(.author.login == "coderabbitai")] | length)"
-  + " issue-comments=\([.comments.nodes[] | select(.author.login == "coderabbitai")] | length)"
-  + " reviews=\([.reviews.nodes[] | select(.author.login == "coderabbitai")] | length)"
-  + " reactions=\([.reviewThreads.nodes[].comments.nodes[].reactions.nodes[] | select(.user.login == "coderabbitai")] | length)"
-  + " unresolved-threads=\([.reviewThreads.nodes[] | select(.isResolved | not)] | length)"
-  + " review-decision=\(.reviewDecision // "NONE")"'
+# Prints "<CodeRabbit threads> <threads not yet answered>".
+# shellcheck disable=SC2016
+ANSWERED_JQ='
+  [.reviewThreads.nodes[] | select(.opener.nodes[0].author.login == "coderabbitai")] as $mine
+  | [$mine[] | select(.isResolved | not)
+      | select((.latest.nodes[0].author.login == "coderabbitai") | not)
+      | select(([.latest.nodes[0].reactions.nodes[] | select(.user.login == "coderabbitai")] | length) == 0)] as $open
+  | "\($mine | length) \($open | length)"'
 
 # Prints "<unresolved threads> <review decision> <merge state>".
 GATE_JQ='"\([.reviewThreads.nodes[] | select(.isResolved | not)] | length) \(.reviewDecision // "NONE") \(.mergeStateStatus)"'
 
-# Prints "<pending count> <fail count> <names of failing checks, comma separated>".
-check_state() {
-  gh pr checks "$PR" --json name,bucket --jq '
-    "\([.[] | select(.bucket == "pending")] | length) \([.[] | select(.bucket == "fail" or .bucket == "cancel")] | length) \([.[] | select(.bucket == "fail" or .bucket == "cancel") | .name] | join(","))"' \
-    2>/dev/null || true
+# The fetch functions set RAW (the mode's values) or CHK and return 1 when the lookup failed.
+
+# Fetch the pull request data. $1 is the jq expression for the mode's values.
+fetch_pr() {
+  out=$(gh api graphql -f query="$QUERY" -f owner="$OWNER" -f repo="$REPO" -F pr="$PR" \
+    --jq ".data.repository.pullRequest | $FLAGS_JQ + ($1)" 2>/dev/null) || return 1
+  case $out in
+    "true "* | "false "*) ;;
+    *) return 1 ;;
+  esac
+  FLAG_COMMENTS=${out%% *}
+  out=${out#* }
+  FLAG_REVIEWS=${out%% *}
+  out=${out#* }
+  FLAG_THREADS=${out%% *}
+  RAW=${out#* }
+  return 0
+}
+
+# Exit 1 when a list that the mode depends on is truncated. Arguments: items to check.
+require_complete() {
+  for item in "$@"; do
+    case $item in
+      comments) flag=$FLAG_COMMENTS ;;
+      reviews) flag=$FLAG_REVIEWS ;;
+      *) flag=$FLAG_THREADS; item="review threads" ;;
+    esac
+    if [ "$flag" = "true" ]; then
+      echo "error: PR #$PR has more than 100 $item; the poller does not paginate" >&2
+      exit 1
+    fi
+  done
+}
+
+# Fetch the check state into CHK: "<pending count> <fail count> <names of failing checks>".
+# `gh pr checks` exits 8 while checks are pending, so valid output counts as success.
+fetch_checks() {
+  out=$(gh pr checks "$PR" --repo "$NWO" --json name,bucket --jq '
+    "\([.[] | select(.bucket == "pending")] | length) \([.[] | select(.bucket == "fail" or .bucket == "cancel")] | length) \([.[] | select(.bucket == "fail" or .bucket == "cancel") | .name] | join(","))"' 2>&1)
+  first=${out%% *}
+  case $first in
+    '' | *[!0-9]*)
+      case $out in
+        *"no checks reported"*) CHK="1 0 "; return 0 ;;
+      esac
+      return 1
+      ;;
+  esac
+  CHK=$out
+  return 0
 }
 
 DELAY=5
 START=$SECONDS
+FAILS=0
 
 log() {
   echo "[$(( SECONDS - START ))s] PR #$PR $MODE: $*" >&2
 }
 
-# Sleep for the current delay (at most the time left), then grow the delay up to 300 seconds.
+# Record the outcome of a poll's lookups. Exit 1 after 3 failures in a row.
+lookup_ok() { FAILS=0; }
+lookup_failed() {
+  FAILS=$(( FAILS + 1 ))
+  log "lookup failed ($FAILS of 3)"
+  if [ "$FAILS" -ge 3 ]; then
+    echo "error: 3 lookups of PR #$PR failed in a row" >&2
+    exit 1
+  fi
+}
+
+# Sleep for the current delay (at most the time left), then grow the delay up to 60 seconds.
 # Returns 1 when the timeout has elapsed.
 wait_next() {
   left=$(( TIMEOUT - (SECONDS - START) ))
@@ -120,72 +196,82 @@ wait_next() {
   [ "$nap" -gt "$left" ] && nap=$left
   sleep "$nap"
   DELAY=$(( DELAY * 2 ))
-  [ "$DELAY" -gt 300 ] && DELAY=300
+  [ "$DELAY" -gt 60 ] && DELAY=60
   return 0
 }
 
 case $MODE in
   coderabbit)
     while :; do
-      state=$(query_pr "$CODERABBIT_JQ") || state=""
-      count=${state%% *}
-      if [ -n "$state" ] && [ "$count" -gt 0 ]; then
-        if [ "${state#* }" = "1" ]; then
-          echo "rate-limited"
-        else
-          echo "reviewing"
+      if fetch_pr "$CODERABBIT_JQ"; then
+        lookup_ok
+        require_complete comments reviews
+        if [ "${RAW%% *}" -gt 0 ]; then
+          if [ "${RAW#* }" = "1" ]; then
+            echo "rate-limited"
+          else
+            echo "reviewing"
+          fi
+          exit 0
         fi
-        exit 0
+        log "no CodeRabbit comment yet"
+      else
+        lookup_failed
       fi
-      log "no CodeRabbit comment yet"
       wait_next || exit 2
     done
     ;;
   checks)
     while :; do
-      state=$(check_state)
-      pending=${state%% *}
-      if [ -n "$state" ] && [ "$pending" = "0" ]; then
-        rest=${state#* }
-        fails=${rest%% *}
-        if [ "$fails" != "0" ]; then
-          echo "fail"
-          echo "${rest#* }"
-          exit 1
+      if fetch_checks; then
+        lookup_ok
+        if [ "${CHK%% *}" = "0" ]; then
+          rest=${CHK#* }
+          if [ "${rest%% *}" != "0" ]; then
+            echo "fail"
+            echo "${rest#* }"
+            exit 1
+          fi
+          echo "pass"
+          exit 0
         fi
-        echo "pass"
-        exit 0
+        log "checks pending"
+      else
+        lookup_failed
       fi
-      log "checks pending or not yet reported"
       wait_next || exit 2
     done
     ;;
-  change)
-    before=$(query_pr "$FINGERPRINT_JQ") || { echo "error: could not read PR #$PR" >&2; exit 1; }
-    log "watching: $before"
+  answered)
     while :; do
-      wait_next || exit 2
-      now=$(query_pr "$FINGERPRINT_JQ") || now=""
-      if [ -n "$now" ] && [ "$now" != "$before" ]; then
-        echo "changed"
-        echo "before: $before"
-        echo "after:  $now"
-        exit 0
+      if fetch_pr "$ANSWERED_JQ"; then
+        lookup_ok
+        require_complete threads
+        total=${RAW%% *}
+        open=${RAW#* }
+        if [ "$open" = "0" ]; then
+          echo "answered"
+          echo "coderabbit-threads=$total unanswered=0"
+          exit 0
+        fi
+        log "coderabbit-threads=$total unanswered=$open"
+      else
+        lookup_failed
       fi
-      log "no change"
+      wait_next || exit 2
     done
     ;;
   ready)
     while :; do
-      gate=$(query_pr "$GATE_JQ") || gate=""
-      checks=$(check_state)
-      if [ -n "$gate" ] && [ -n "$checks" ]; then
-        threads=${gate%% *}
-        rest=${gate#* }
+      if fetch_pr "$GATE_JQ" && fetch_checks; then
+        lookup_ok
+        require_complete threads
+        threads=${RAW%% *}
+        rest=${RAW#* }
         decision=${rest%% *}
         merge_state=${rest#* }
-        pending=${checks%% *}
-        crest=${checks#* }
+        pending=${CHK%% *}
+        crest=${CHK#* }
         fails=${crest%% *}
         if [ "$merge_state" = "BEHIND" ]; then
           echo "behind"
@@ -203,7 +289,7 @@ case $MODE in
         fi
         log "unresolved-threads=$threads review-decision=$decision pending-checks=$pending merge-state=$merge_state"
       else
-        log "could not read PR state"
+        lookup_failed
       fi
       wait_next || exit 2
     done
