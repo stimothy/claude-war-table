@@ -21,7 +21,7 @@ Do not report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md).
 1. Fork the repository.
 2. Create a branch from `master` with a descriptive name (for example `fix/short-description`).
 3. Make your changes. For setup and development commands, see the [README](README.md#development).
-4. Run `npx markdownlint-cli2` and fix any errors. Markdown must pass before you open a pull request, and CI enforces the same check.
+4. Run `npx markdownlint-cli2` and fix any errors. Markdown must pass before you open a pull request, and CI enforces the same check on every pull request. Before merging, your branch must also be up to date with `master`.
 5. Open a pull request against `master` using the pull request template.
 
 Guidelines:

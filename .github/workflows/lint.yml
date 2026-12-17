@@ -2,14 +2,12 @@ name: Lint
 
 on:
   pull_request:
-  push:
-    branches: [master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
