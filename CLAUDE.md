@@ -5,7 +5,7 @@ Humans start at [README.md](README.md); `AGENTS.md` only points here.
 
 Project purpose: to come. Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then read:
 
-- `docs/design/` to understand the system.
+- [docs/design/](docs/design/README.md) to understand the system.
 - [docs/PROGRESS.md](docs/PROGRESS.md) for where work stands.
 - [docs/QUESTIONS.md](docs/QUESTIONS.md) for open questions.
 - [docs/BACKLOG.md](docs/BACKLOG.md) for open defects and gaps.
@@ -26,17 +26,18 @@ Do not invent features or stacks.
 - Exactly one release label per PR: `release:major` (breaking), `release:minor` (feature), `release:patch` (everything else). Set it with `gh pr edit <n> --add-label <label>`. Bot PRs are exempt and create no release.
 - Releases are automatic on merge. Never create tags or releases by hand.
 - Required approvals are 0, but CODEOWNERS (`* @stimothy`) needs the maintainer's approval on others' PRs. Merge with `gh pr merge <n> --squash`; never use `--admin`.
+- Dependabot pull requests upgrade dependencies, which is P1. Merge them only on the maintainer's instruction.
 - Merge only when acting for the maintainer, and only after the CodeRabbit process below.
 
 ## CodeRabbit process
 
 CodeRabbit is on the free tier and rate-limited. For each PR:
 
-1. Wait for its review.
+1. Wait up to about 30 minutes for its review. If none arrives, treat it as rate-limited.
 2. If it posts a rate-limit or "Review limit reached" message, merge once checks are green and the branch is up to date.
 3. Otherwise validate each comment critically. Fix the valid ones, commit and push.
 4. Reply to every thread: the fix (with commit SHA) or why it was declined.
-5. Resolve all CodeRabbit threads, post a PR comment with exactly `@coderabbitai approve` to clear its change request, then merge.
+5. Resolve all CodeRabbit threads. If CodeRabbit left threads or requested changes, post a PR comment with exactly `@coderabbitai approve` to clear its change request. Then merge.
 6. Never trigger a second round: no `@coderabbitai review` or `full review`. It does not re-review on push.
 
 ## Docs rules

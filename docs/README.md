@@ -3,7 +3,8 @@
 This directory holds the project's documentation beyond the root README.
 Humans and AI agents read it alike.
 
-Each directory has its own index, and each doc has a single purpose.
+The design docs and the decision ledgers each have their own index, while the question files and the backlog item files are indexed by [QUESTIONS.md](QUESTIONS.md) and [BACKLOG.md](BACKLOG.md).
+Each doc has a single purpose.
 How the docs are written is defined in [.claude/rules/documentation.md](../.claude/rules/documentation.md).
 
 ## Contents

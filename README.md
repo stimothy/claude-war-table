@@ -4,8 +4,7 @@
 
 Project description: to come.
 
-The [docs index](docs/README.md) lists all documentation: the design docs describe what the system is and how it works, [docs/PROGRESS.md](docs/PROGRESS.md) tracks where work stands, and [docs/DECISIONS.md](docs/DECISIONS.md) registers the standing decisions.
-Two logs hold what is still open: [docs/QUESTIONS.md](docs/QUESTIONS.md) lists the questions that need answers, and [docs/BACKLOG.md](docs/BACKLOG.md) lists the defects and gaps.
+The [docs index](docs/README.md) lists all other documentation, including the design docs that describe what the system is and how it works.
 
 ## Getting started
 
@@ -21,10 +20,10 @@ npx markdownlint-cli2          # check
 npx markdownlint-cli2 --fix    # auto-fix what it can
 ```
 
-- Nobody pushes to `master`; every change goes through a pull request.
+- Nobody pushes to `master`; every change goes through a pull request. Pull requests are squash-merged, and their titles follow [Conventional Commits](https://www.conventionalcommits.org/).
 - Two checks are required: `markdownlint` and `release-label`. The branch must be up to date with `master`.
-- Each pull request needs exactly one label: `release:major` (breaking), `release:minor` (feature) or `release:patch` (everything else). Bot pull requests are exempt.
-- Every merge to `master` publishes a `vX.Y.Z` release, and the label picks the bump.
+- Each pull request needs exactly one label: `release:major` (breaking), `release:minor` (feature) or `release:patch` (everything else).
+- Every merged pull request except a bot's publishes a `vX.Y.Z` release, and its label picks the bump.
 
 ## Community
 
