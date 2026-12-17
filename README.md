@@ -55,8 +55,8 @@ npx markdownlint-cli2 --fix
 Review the changes and fix any remaining errors by hand.
 The rules are configured in `.markdownlint-cli2.jsonc`.
 
-CI runs the same check as the `markdownlint` job of the `Lint` workflow, on
-pull requests only.
+The `markdownlint` job in the `Lint` workflow runs the same check on every
+pull request.
 It is a required check on pull requests to `master`, so a PR cannot be merged
 until it passes and its branch is up to date with `master`.
 Nobody pushes directly to `master`; all changes go through a pull request.
