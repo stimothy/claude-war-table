@@ -41,8 +41,8 @@ Humans start at [README.md](README.md). `AGENTS.md` only points here.
 - The `markdownlint` check (workflow `Lint`) is required. It runs only on pull requests.
 - The branch must be up to date with `master` before merging, for example `gh pr update-branch`.
 - All review threads must be resolved.
-- CODEOWNERS requires code-owner approval. The maintainer merges their own PRs through admin bypass: `gh pr merge --squash --admin`. Direct pushes stay impossible.
-- Do not merge unless the user tells you to.
+- Required approvals are 0, but CODEOWNERS (`* @stimothy`) requires code-owner approval, so PRs from other contributors need the maintainer's approval. The maintainer's own PRs merge through admin bypass on PR merge: `gh pr merge --squash --admin`. Direct pushes stay impossible.
+- Merge only when acting for the maintainer, and only after the CodeRabbit process below is complete.
 
 ## CodeRabbit review process
 
