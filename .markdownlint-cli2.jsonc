@@ -2,7 +2,7 @@
 // Run locally with `npx markdownlint-cli2` (add `--fix` to auto-fix).
 {
   "globs": ["**/*.md"],
-  "ignores": ["node_modules/**", ".claude/**", ".serena/**"],
+  "ignores": ["node_modules/**", ".claude/worktrees/**", ".serena/**"],
   "config": {
     // Start from all rules enabled.
     "default": true,

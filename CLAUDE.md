@@ -33,16 +33,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 
 ## Docs rules
 
-- README.md is for humans and stays lean. For README.md and design docs alike: no run-on sentences or paragraphs, and work each change into the existing text where it belongs, not onto the end.
-- CLAUDE.md stays agent-oriented and lean: dense, imperative, links over copies. AGENTS.md stays a pointer; never copy instructions into it.
-- Design docs live in `docs/design/` and describe what the system is and how it works:
-  - Design docs are for humans and agents alike: well-organized, well-written prose (proper sentences, logical headings, no run-ons, no agent-only shorthand).
-  - Name files `NNNN-<kebab-title>.md` (4-digit id). A new doc takes the next unused id. One major topic per file.
-  - Front matter has exactly: `id` (quoted 4-digit string), `title`, `description` (1-2 sentences), `createdAt`, `updatedAt` (UTC, `YYYY-MM-DDTHH:MM:SSZ`; get it with `date -u +%Y-%m-%dT%H:%M:%SZ`).
-  - `createdAt` never changes. Set `updatedAt` to the current UTC time on every edit.
-  - Past about 300 lines, split by subtopic: one keeps the original file and id, the others move to new files with the next ids, in order. Cross-link them.
-  - Keep the table in `docs/design/README.md` (ID, Title, Description, Created, Updated) in sync with front matter in the same change.
-- When behavior, commands or workflow change, update README.md, CLAUDE.md and design docs in the same PR (and CONTRIBUTING.md if affected).
+Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or `docs/design/`.
 
 ## Conventions
 
