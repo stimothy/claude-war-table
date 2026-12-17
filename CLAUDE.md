@@ -42,7 +42,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 4. Read every thread. Validate each comment critically and never accept it blindly. Fix the valid ones, commit and push. Reply to every thread with the fix and its commit SHA, or with why it was declined.
 5. Never resolve CodeRabbit threads yourself. CodeRabbit reads your replies, answers with an emoji or a reply, and resolves a thread itself when it deems it resolved. Wait for that with `scripts/wait-for-pr.sh <n> change`.
 6. A pushback reply from CodeRabbit is a new review round on that thread: validate it again, fix it if valid, and reply. Go at most 3 rounds per thread. After the third, reply that the thread is being bypassed, resolve it so the merge gate can pass, and tell the maintainer.
-7. CodeRabbit does not remove its change request on its own. Once all its threads are resolved, post a PR comment with exactly `@coderabbitai approve`. Wait for the approval with `scripts/wait-for-pr.sh <n> change`, then merge.
+7. CodeRabbit does not remove its change request on its own. If it is still requesting changes once all its threads are resolved, post a PR comment with exactly `@coderabbitai approve`; a review with no findings is already approved. Wait for the approval with `scripts/wait-for-pr.sh <n> change`, then merge.
 8. Never request another full review: no `@coderabbitai review` or `@coderabbitai full review`. It does not re-review on push.
 
 ## Docs rules
