@@ -1,7 +1,7 @@
 # Design docs
 
 Design docs describe what the system in this repo is and how it works.
-Both humans and AI agents read them.
+Both humans and AI agents read them. For the other docs, see the [docs index](../README.md).
 
 Naming, front matter, splitting and writing conventions are defined in [.claude/rules/documentation.md](../../.claude/rules/documentation.md).
 

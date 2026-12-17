@@ -2,12 +2,12 @@
 paths:
   - "CLAUDE.md"
   - "README.md"
-  - "docs/design/**"
+  - "docs/**"
 ---
 
 # Documentation rules
 
-This file is the single source of truth for how CLAUDE.md, README.md and the design docs in `docs/design/` are written.
+This file is the single source of truth for how CLAUDE.md, README.md and the docs under `docs/` are written, including `docs/README.md`, `docs/PROGRESS.md` and the design docs in `docs/design/`.
 Read it before editing any of them.
 
 ## Shared rules
@@ -16,20 +16,41 @@ Read it before editing any of them.
 - Avoid run-on sentences and run-on paragraphs.
 - Work each change into the existing document, in the paragraph or sentence where it belongs. Never tack it onto the end.
 - Keep files lean. Link to other files rather than copying their content.
-- When behavior, commands or workflow change, update README.md, CLAUDE.md and the design docs in the same PR. Update CONTRIBUTING.md too if it is affected.
+- When behavior, commands or workflow change, update README.md, CLAUDE.md and the design docs in the same PR. Update CONTRIBUTING.md too if it is affected. Keep `docs/PROGRESS.md` current in the same PR as the work it tracks.
 
 ## CLAUDE.md
 
 - It is the entry point for AI agents: how to work in the repo and find your way around it.
 - Write it for agents: dense and imperative, with exact commands and paths.
-- It points to `docs/design/` for what the system is.
+- It points to `docs/README.md` (the docs index) for finding your way around the docs.
 - AGENTS.md stays a pointer to CLAUDE.md and holds no instructions of its own.
 
 ## README.md
 
 - It is the entry point for humans: what the repo is, how to set it up, how to find your way around, and how to develop in it.
 - Write it for humans, in well-written prose.
-- It points to `docs/design/` for the system design.
+- It points to `docs/README.md` (the docs index) for the design docs and where work stands.
+
+## Docs index (`docs/README.md`)
+
+- It is the index of `docs/`: it links each directory and doc and explains what each is for.
+- It has no front matter.
+- Update it in the same change that adds, renames or removes a directory or doc under `docs/`.
+
+## Progress (`docs/PROGRESS.md`)
+
+Humans and agents read it alike, so write it in the same well-written prose as README.md and the design docs: complete sentences, no agent-only shorthand.
+
+- It holds where work stands, in four fixed sections, in this order:
+  - `## In progress`: work being done now.
+  - `## Waiting on the maintainer`: work that needs a decision or input from the maintainer.
+  - `## Up next`: work that can start once something in progress finishes.
+  - `## Blocked`: work that cannot start or continue, with its blocker.
+- Each section opens with one short sentence on what belongs there. An empty section then says "Nothing right now."
+- It holds only current work. The PR that lands an item on `master` removes it, because the generated release notes record landed work. Never keep finished items or history.
+- Update it when work starts, when it waits on the maintainer, and when it gets blocked or unblocked.
+- Use short bullets, each a complete sentence. Each blocked item names its blocker.
+- It has no front matter.
 
 ## Design docs (`docs/design/`)
 
