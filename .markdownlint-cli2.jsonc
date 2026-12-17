@@ -2,10 +2,13 @@
 // Run locally with `npx markdownlint-cli2` (add `--fix` to auto-fix).
 {
   "globs": ["**/*.md"],
-  "ignores": ["node_modules/**", ".claude/**", ".serena/**"],
+  "ignores": ["node_modules/**", ".claude/worktrees/**", ".serena/**"],
   "config": {
     // Start from all rules enabled.
     "default": true,
+    // MD025 (single H1): design docs have a front-matter `title` and a body H1.
+    // Ignore the front-matter title so the body H1 (which GitHub renders) is the only one counted.
+    "MD025": { "front_matter_title": "" },
     // MD013 (line length): prose is wrapped by hand, so a fixed limit is not enforced.
     "MD013": false,
     // MD041 (first line heading): the PR template deliberately starts at "## Summary",

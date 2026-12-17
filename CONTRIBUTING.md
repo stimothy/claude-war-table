@@ -48,9 +48,6 @@ Pull requests are reviewed by the maintainer and by an automated reviewer ([Code
 ## Documentation
 
 The [README](README.md) is the entry point for humans. It explains what the repository is, how to set it up, how to find your way around it, and how to develop in it. This guide does not repeat that material, so keep setup and development details in the README.
+Design docs, which describe what the system is and how it works, live in [`docs/design/`](docs/design/README.md).
 
-When you write or change documentation:
-
-- Write for humans. Keep the structure clear, and avoid run-on paragraphs and sentences.
-- Work changes into the existing paragraphs and sentences instead of adding them to the end of the file.
-- Keep the README and this guide from duplicating each other. Link instead.
+When you write or change documentation, follow [.claude/rules/documentation.md](.claude/rules/documentation.md). It defines how README.md, CLAUDE.md and the design docs are written, including the conventions for design docs in [`docs/design/`](docs/design/README.md).
