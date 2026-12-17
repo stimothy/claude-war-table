@@ -36,6 +36,15 @@ Read it before editing any of them.
 Design docs describe what the system is and how it works.
 Humans and agents read them alike, so write them in well-written prose with complete sentences and no agent-only shorthand.
 
+### Diagrams
+
+Use Mermaid diagrams wherever a visual aid helps explain architecture, components, flows, sequences, state, data relationships or charts.
+Write them as fenced `mermaid` code blocks, which GitHub renders natively.
+
+- A diagram supports the prose and never replaces it. Introduce it with a sentence.
+- Keep each diagram small and focused, and split large ones.
+- Pick the fitting type: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`, `classDiagram` and so on.
+
 ### Naming
 
 - Name files `NNNN-<kebab-title>.md`, with a 4-digit zero-padded id.

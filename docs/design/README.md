@@ -9,4 +9,4 @@ Naming, front matter, splitting and writing conventions are defined in [.claude/
 
 | ID | Title | Description | Created | Updated |
 | --- | --- | --- | --- | --- |
-| 0001 | [Architecture](0001-architecture.md) | Overall architecture of the system: what it is, its major components and how they fit together. Placeholder until the project's purpose is defined. | 2026-12-17T06:21:02Z | 2026-12-17T06:23:36Z |
+| 0001 | [Architecture](0001-architecture.md) | Overall architecture of the system: what it is, its major components and how they fit together. Placeholder until the project's purpose is defined. | 2026-12-17T06:21:02Z | 2026-12-17T06:24:21Z |
