@@ -1,0 +1,15 @@
+// markdownlint-cli2 configuration.
+// Run locally with `npx markdownlint-cli2` (add `--fix` to auto-fix).
+{
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", ".claude/**", ".serena/**"],
+  "config": {
+    // Start from all rules enabled.
+    "default": true,
+    // MD013 (line length): prose is wrapped by hand, so a fixed limit is not enforced.
+    "MD013": false,
+    // MD041 (first line heading): the PR template deliberately starts at "## Summary",
+    // because GitHub shows the PR title above the body as the top-level heading.
+    "MD041": false
+  }
+}

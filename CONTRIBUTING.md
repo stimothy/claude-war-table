@@ -20,8 +20,9 @@ Do not report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md).
 
 1. Fork the repository.
 2. Create a branch from `master` with a descriptive name (for example `fix/short-description`).
-3. Make your changes.
-4. Open a pull request against `master` using the pull request template.
+3. Make your changes. For setup and development commands, see the [README](README.md#development).
+4. Run `npx markdownlint-cli2` and fix any errors. Markdown must pass before you open a pull request, and CI enforces the same check on every pull request. Before merging, your branch must also be up to date with `master`.
+5. Open a pull request against `master` using the pull request template.
 
 Guidelines:
 
@@ -33,6 +34,12 @@ Guidelines:
 
 Pull requests are reviewed by the maintainer and by an automated reviewer ([CodeRabbit](https://coderabbit.ai)). Please address feedback from both where it applies.
 
-## Development setup
+## Documentation
 
-Setup and development instructions: to come.
+The [README](README.md) is the entry point for humans. It explains what the repository is, how to set it up, how to find your way around it, and how to develop in it. This guide does not repeat that material, so keep setup and development details in the README.
+
+When you write or change documentation:
+
+- Write for humans. Keep the structure clear, and avoid run-on paragraphs and sentences.
+- Work changes into the existing paragraphs and sentences instead of adding them to the end of the file.
+- Keep the README and this guide from duplicating each other. Link instead.

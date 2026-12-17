@@ -1,20 +1,81 @@
 # claude-war-table
 
-Information to come.
+[![Lint](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml/badge.svg)](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml)
 
-## Project details coming soon
+Project description: information to come.
 
-> Project details coming soon.
+## Getting started
+
+Setup instructions will be added once the project's purpose and stack are
+settled.
+
+Prerequisites available today:
+
+- [Node.js](https://nodejs.org/), which provides `npx` for running the
+  Markdown linter. No install step is needed beyond Node.js itself.
+
+## Repository layout
+
+```text
+.
+├── README.md                 Entry point: what this is, setup, layout, development
+├── CONTRIBUTING.md           How to report issues and submit changes
+├── CODE_OF_CONDUCT.md        Community standards (Contributor Covenant 2.1)
+├── SECURITY.md               How to report a vulnerability
+├── LICENSE                   MIT License
+├── .markdownlint-cli2.jsonc  Markdown linter configuration
+├── .editorconfig             Editor settings
+├── .gitattributes            Git attribute settings
+├── .gitignore                Ignored files
+└── .github/
+    ├── CODEOWNERS            Code ownership for review requests
+    ├── dependabot.yml        Dependabot updates for GitHub Actions
+    ├── pull_request_template.md
+    ├── ISSUE_TEMPLATE/       Issue forms: bug report, feature request
+    └── workflows/
+        └── lint.yml          CI workflow that runs the Markdown linter
+```
+
+## Development
+
+All Markdown files must pass
+[markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2).
+Run it from the repository root:
+
+```sh
+npx markdownlint-cli2
+```
+
+To fix what can be fixed automatically, run:
+
+```sh
+npx markdownlint-cli2 --fix
+```
+
+Review the changes and fix any remaining errors by hand.
+The rules are configured in `.markdownlint-cli2.jsonc`.
+
+The `markdownlint` job in the `Lint` workflow runs the same check on every
+pull request.
+It is a required check on pull requests to `master`, so a PR cannot be merged
+until it passes and its branch is up to date with `master`.
+Nobody pushes directly to `master`; all changes go through a pull request.
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+Contributions are welcome.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or
+pull request.
 
-This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to uphold it.
+## Code of Conduct
+
+This project follows a [Code of Conduct](CODE_OF_CONDUCT.md).
+By participating, you agree to uphold it.
 
 ## Security
 
-To report a vulnerability, please see [SECURITY.md](SECURITY.md). Do not open public issues for security problems.
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Do not open public issues for security problems.
 
 ## License
 
