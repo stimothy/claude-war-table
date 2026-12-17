@@ -4,7 +4,7 @@
 
 Project description: to come.
 
-What the system is and how it works lives in the design docs: see [docs/design/](docs/design/README.md).
+The [docs index](docs/README.md) lists all documentation: the design docs describe what the system is and how it works, and [docs/PROGRESS.md](docs/PROGRESS.md) tracks where work stands.
 
 ## Getting started
 

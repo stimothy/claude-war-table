@@ -3,7 +3,7 @@
 Agent entry point. Read it fully before changing anything.
 Humans start at [README.md](README.md); `AGENTS.md` only points here.
 
-Project purpose: to come. Read `docs/design/` (index: [docs/design/README.md](docs/design/README.md)) to understand the system. Do not invent features or stacks.
+Project purpose: to come. Read [docs/README.md](docs/README.md) (the docs index) to orient yourself, `docs/design/` to understand the system and [docs/PROGRESS.md](docs/PROGRESS.md) for where work stands. Do not invent features or stacks.
 
 ## Commands
 
@@ -33,7 +33,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 
 ## Docs rules
 
-Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or `docs/design/`.
+Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`. Keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
 
 ## Conventions
 
