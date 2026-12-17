@@ -60,7 +60,10 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement by contacting the
-maintainer privately via GitHub: <https://github.com/stimothy>.
+maintainer privately through this repository's
+[private reporting form](https://github.com/stimothy/claude-war-table/security/advisories/new).
+Please start the report title with "Code of Conduct" so it is routed correctly.
+Only the maintainers can see reports submitted this way.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

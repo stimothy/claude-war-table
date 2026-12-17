@@ -1,21 +1,84 @@
 # OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
 # Editors / IDEs
 .idea/
+*.iml
+*.iws
+*.ipr
+out/
 .vscode/
+!.vscode/extensions.json
 *.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-workspace
+.fleet/
+.history/
 
-# Logs
+# Logs / runtime
 *.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.seed
+*.pid.lock
 
 # Environment / secrets
 .env
 .env.*
+!.env.example
+*.pem
+*.key
 
 # Dependencies
 node_modules/
+bower_components/
+jspm_packages/
+.pnp.*
 
-# Local tool config
+# Build output / caches
+dist/
+build/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.cache/
+.parcel-cache/
+.next/
+.turbo/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Local tool / agent config
 .serena/
+.claude/worktrees/
+.claude/settings.local.json
