@@ -17,7 +17,7 @@ Project purpose: to come. Read `docs/design/` (index: [docs/design/README.md](do
 - Required checks: `markdownlint` and `release-label`. The branch must be up to date with `master` (`gh pr update-branch`). Resolve all review threads.
 - Exactly one release label per PR: `release:major` (breaking), `release:minor` (feature), `release:patch` (everything else). Set it with `gh pr edit <n> --add-label <label>`. Bot PRs are exempt and create no release.
 - Releases are automatic on merge. Never create tags or releases by hand.
-- Required approvals are 0, but CODEOWNERS (`* @stimothy`) needs the maintainer's approval on others' PRs. The maintainer's own PRs merge with `gh pr merge --squash --admin`.
+- Required approvals are 0, but CODEOWNERS (`* @stimothy`) needs the maintainer's approval on others' PRs. Merge with `gh pr merge <n> --squash`; never use `--admin`.
 - Merge only when acting for the maintainer, and only after the CodeRabbit process below.
 
 ## CodeRabbit process
