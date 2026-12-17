@@ -3,7 +3,7 @@ id: "0002"
 title: Commander
 description: "Who the commander is, what the commander does and decides, and what the commander never has to do. It also defines the proof mark and lists what is still to come."
 createdAt: 2026-12-17T22:48:43Z
-updatedAt: 2026-12-17T22:48:43Z
+updatedAt: 2026-12-17T22:52:29Z
 ---
 
 # Commander
@@ -60,21 +60,19 @@ When the Quartermaster goes idle or uses up its token budget, the commander resu
 
 ## What only the commander decides
 
-These decisions are rank R1, the commander's alone. This list is the canonical one, and the [Ranks section of QUESTIONS.md](../QUESTIONS.md#ranks) points here.
+These decisions are rank R1, the commander's alone, whether the question is logged in [QUESTIONS.md](../QUESTIONS.md) or comes up in a live session with the Quartermaster. This list is the canonical one, and the [Ranks section of QUESTIONS.md](../QUESTIONS.md#ranks) points here.
 
-1. Every R1 question, whether it is logged in [QUESTIONS.md](../QUESTIONS.md) or comes up in a live session with the Quartermaster.
-2. Anything that would take more than about an hour of work to undo.
-3. Any work outside the project the agents were launched in. Claude's own job and temporary directories are the exception.
-4. When to publish, release, package or deploy. In this repo the commander has approved automatic releases through GitHub Actions when a pull request is merged, as recorded in [D0010](../decisions/2026-12-17.md#d0010-releases-on-merge).
-5. Adding or upgrading a dependency, whether in the project or as a tool on the commander's computer. Agents may suggest one, and the commander decides.
-6. Skipping, weakening or removing a check.
-7. Which GitHub checks are required for a pull request to be merged.
-8. The project's taste, look and feel.
+1. Security.
+2. The project's direction, taste, look and feel.
+3. Anything that would take more than about an hour of work to undo, including irreversible actions such as deletions.
+4. Any work outside the project the agents were launched in. Claude's own job and temporary directories are the exception.
+5. When to publish, release, package or deploy. In this repo the commander has approved automatic releases through GitHub Actions when a pull request is merged, as recorded in [D0010](../decisions/2026-12-17.md#d0010-releases-on-merge).
+6. Adding, upgrading or removing a dependency, whether in the project or as a tool on the commander's computer. Agents may suggest one, and the commander decides.
+7. Skipping, weakening or removing a check.
+8. Which GitHub checks are required for a pull request to be merged.
 9. Stalemates. When the Proofmaster pushes back on a decision the Quartermaster made and they still disagree after 2 rounds, the decision goes to the commander with both arguments.
 10. A change the Proofmaster has reviewed 3 times that still has an F1 or F2 finding, which are the high and medium findings.
 11. Any check that still fails after 3 attempts to fix it.
-
-Security also stays R1. It was P1 before ranks and priorities were split.
 
 ## What the commander does not do
 

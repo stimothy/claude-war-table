@@ -13,7 +13,7 @@ The rank also sets who answers it: only the commander answers R1 questions, whil
 
 | Rank | Decision |
 | --- | --- |
-| R1 | A decision only the commander makes. The canonical list is in [What only the commander decides](design/0002-commander.md#what-only-the-commander-decides). In short, it covers anything that would take more than about an hour of work to undo, work outside the project, publishing and deploying, dependencies, checks, security, the project's taste, and the stalemates and repeated failures that the list names. The pull request workflow in CLAUDE.md is not R1, and neither is the release that GitHub Actions generates on merge. |
+| R1 | A decision only the commander makes. The canonical list is in [What only the commander decides](design/0002-commander.md#what-only-the-commander-decides). In short, it covers security, the project's direction and taste, anything hard to undo (more than about an hour of work, including deletions), work outside the project, publishing and deploying, adding, upgrading or removing dependencies, checks, and stalemates and repeated failures. The pull request workflow in CLAUDE.md is not R1, and neither is the release that GitHub Actions generates on merge. |
 | R2 | A decision that shapes behavior or design and takes more than a few minutes, up to about an hour, to undo. |
 | R3 | A decision that shapes behavior or design and can be undone in a few minutes. |
 | R4 | A minor choice, such as wording, naming or formatting, that can be undone in a few minutes with no effect beyond the change itself. |
