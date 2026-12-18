@@ -2,14 +2,14 @@
 
 [![Lint](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml/badge.svg)](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml)
 
-Project description: to come.
+The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo currently holds the War Table's design as documents, covering its roles, its process and its records. Start with the [architecture](docs/design/0001-architecture.md).
 
 The [docs index](docs/README.md) lists all other documentation, including the design docs that describe what the system is and how it works.
 
 ## Getting started
 
 [Node.js](https://nodejs.org/) is the only prerequisite today. It provides `npx`, which runs the Markdown linter.
-Setup instructions will be added once the project's purpose and stack are settled.
+There is nothing to install yet, because how the agents are run is not defined yet.
 
 ## Development
 

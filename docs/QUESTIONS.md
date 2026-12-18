@@ -6,30 +6,38 @@ Only open questions are listed here. When a question is answered or withdrawn, i
 The ID cell of each row links to that question's file.
 How questions are written and indexed is defined in [.claude/rules/documentation.md](../.claude/rules/documentation.md).
 
+## Ranks
+
+A question's rank says who settles it, from R1, which only the Commander settles, to R6, which any agent settles as a mechanical choice.
+The ranks are the chain of command, which is defined in [Studies and decisions](design/0003-studies-and-decisions.md#the-chain-of-command).
+In short, R1 and R2 questions are the Commander's alone, the Quartermaster may settle an R3 or R4 question once a Proofmaster has attacked the decision it suggests, and an agent settles an R5 or R6 question alone.
+When more than one rank fits a question, the one nearest R1 counts.
+
+In this repo the pull request workflow in [CLAUDE.md](../CLAUDE.md) is already approved and is not R1 or R2. That covers pushing a branch, opening, commenting on and merging a pull request, and the release that is generated on merge.
+
 ## Priorities
 
-A question's priority reflects how important its decision is and how hard that decision would be to undo, not what work it blocks.
-The priority also sets who answers it: only the Commander answers P1 questions, while an AI agent may answer P2 to P4 questions when needed.
+A question's priority says how urgently it needs an answer, judged by what it blocks. It says nothing about who decides, which is the rank's job.
 
-| Priority | Decision |
+| Priority | Meaning |
 | --- | --- |
-| P1 | Hard to undo, because undoing it would take more than about an hour of work. It also covers anything the Commander owns: security, the project's direction and taste, adding, upgrading or removing dependencies, and actions outside the repository that cannot be taken back, such as deletions, manual releases and deploys. The pull request workflow in CLAUDE.md is the exception and is not P1. That covers pushing a branch, opening, commenting on and merging a pull request, and the release generated on merge. |
-| P2 | A decision that shapes behavior or design and takes more than a few minutes, up to about an hour, to undo. |
-| P3 | A decision that shapes behavior or design and can be undone in a few minutes. |
-| P4 | A minor choice, such as wording, naming or formatting, that can be undone in a few minutes with no effect beyond the change itself. |
+| P1 | It blocks all work, so nothing else can proceed. |
+| P2 | It blocks the current work, though other work can continue. |
+| P3 | It is needed before upcoming work starts. |
+| P4 | No work is waiting on it yet. |
 
 To choose a priority, ask these questions in order and take the first that fits:
 
-1. Does the decision involve security, the project's direction or taste, adding, upgrading or removing a dependency, or an action outside the repository that cannot be taken back (such as a deletion, manual release or deploy), or would undoing it take more than about an hour? It is P1. The pull request workflow in CLAUDE.md is not P1.
-2. Would undoing it take more than a few minutes, up to about an hour? It is P2.
-3. Does it shape behavior or design? It is P3.
+1. Does it block all work, so that nothing else can proceed? It is P1.
+2. Does it block the current work? It is P2.
+3. Is it needed before upcoming work starts? It is P3.
 4. Otherwise, it is P4.
 
-When a question sits between two priorities, choose the higher one.
+When a question sits between two priorities, choose the higher one. Among open questions, the highest priority is settled first.
 
 ## Open questions
 
 There are no open questions yet.
 
-| ID | Area | Question | Priority | Raised By | Created At |
-| --- | --- | --- | --- | --- | --- |
+| ID | Area | Question | Rank | Priority | Raised By | Created At |
+| --- | --- | --- | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ Design studies are written before the work they study begins, and each one is me
 Both humans and AI agents read them. For the other docs, see the [docs index](../README.md).
 
 Naming, front matter and writing conventions are defined in [.claude/rules/documentation.md](../../.claude/rules/documentation.md).
-What a study contains is still to be defined.
+A study sets out a request, what exists today, the approach, the split into small changes and the decisions the work needs. A [Scout](../design/0011-scout.md) writes it for a large topic, or the Quartermaster for a small one. It leaves when its series lands, in the last pull request of that series.
 
 ## Index
 

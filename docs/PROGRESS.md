@@ -15,10 +15,7 @@ Nothing right now.
 
 This section lists work that needs a decision or input from the Commander.
 
-- The Commander needs to explain the project's purpose and stack. Until then, the work below cannot start.
-  - Writing the architecture design doc ([design/0001-architecture.md](design/0001-architecture.md)) waits on it.
-  - Filling in the project description in README.md and the project purpose in CLAUDE.md waits on it too.
-- The Commander will go over what a design study contains. Until then, no study can be written, although its naming, front matter and [index](study/README.md) are defined.
+- The Commander has not yet defined how the war party's agents are run: their models, tools and setup in a project. Until then, nothing can be built or installed from the design.
 
 ## Up next
 
