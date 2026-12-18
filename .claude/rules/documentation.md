@@ -53,8 +53,8 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 
 ### Who decides
 
-Priorities are defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
-P1 decisions are the Commander's alone. An agent may still record a decision the Commander made, quoting the Commander's words.
+Ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
+R1 and R2 decisions are the Commander's alone. An agent may still record a decision the Commander made, quoting the Commander's words.
 
 ## Entry points
 
@@ -119,8 +119,6 @@ Its ID is never reused.
 Design studies in `docs/study/` are written before the work they study begins.
 `docs/study/README.md` is their index, not a study: it has no front matter and no `SNNNN` name, and the rules below do not apply to it.
 
-What a study contains is still to be defined. Until it is, no study is written.
-
 ### Index
 
 `docs/study/README.md` holds a table with the columns ID (linked to the file), Title, Description, Created At and Updated At. Each row holds the values of its study's front matter.
@@ -139,9 +137,23 @@ Every study starts with YAML front matter holding exactly these keys:
 - `createdAt`: a UTC timestamp. It never changes.
 - `updatedAt`: a UTC timestamp. Set it to the current time on every edit.
 
+### Body
+
+The body is written in prose and follows the front matter with an H1 that repeats the title. It has these sections, in this order:
+
+- `## Request`: what is being studied and its goal.
+- `## Current state`: what exists today that the work touches.
+- `## Approach`: the approach proposed, and the alternatives that were weighed.
+- `## Changes`: the split into small changes, each reviewable alone.
+- `## Questions`: each decision the work needs, with a suggested rank and priority. Once a question is logged, link its file.
+- `## Risks and out of scope`.
+
+The Scout writes a study for a large topic, as described in [the Scout doc](../../docs/design/0011-scout.md).
+
 ### Lifecycle
 
 A study is committed and merged to `master` before the work it studies begins.
+It is a working artifact: the last pull request of the series it studied deletes the file and its index row, once what is worth keeping has moved into the design docs and the decisions.
 
 ## Progress
 
@@ -177,7 +189,7 @@ Each section opens with one short sentence on what belongs there. An empty secti
 ### Index
 
 - `docs/QUESTIONS.md` is the index. It has no front matter, and `docs/questions/` has no README.
-- It holds a table with the columns ID (linked to the question file), Area, Question (one or two sentences), Priority (`P1` to `P4`), Raised By and Created At.
+- It holds a table with the columns ID (linked to the question file), Area, Question (one or two sentences), Rank (`R1` to `R6`), Priority (`P1` to `P4`), Raised By and Created At.
 
 ### Naming
 
@@ -190,6 +202,7 @@ Every question file starts with YAML front matter holding exactly these keys. Th
 - `id`: the ID as a quoted string, such as `"Q0001"`.
 - `area`: the part of the system or project the question concerns.
 - `question`: one or two sentences. Quote the value if it contains a colon.
+- `rank`: `R1` to `R6`, as defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command).
 - `priority`: `P1` to `P4`, as defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
 - `raisedBy`: `Commander` when it is the Commander, the agent's name such as `Claude` for an agent, or the GitHub login for any other person.
 - `createdAt`: a UTC timestamp.
