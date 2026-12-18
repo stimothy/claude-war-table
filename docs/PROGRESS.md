@@ -16,7 +16,6 @@ Nothing right now.
 This section lists work that needs a decision or input from the Commander.
 
 - The Commander has not yet defined which tools the war party's agents have or how they are set up in a project. Until then, nothing can be built or installed from the design.
-- The default model for each role whose model the spawner chooses waits on the Commander's answer to [Q0001](questions/Q0001-default-models-for-spawned-roles.md).
 
 ## Up next
 
