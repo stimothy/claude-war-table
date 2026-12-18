@@ -50,11 +50,6 @@ jobs:
           PR_NUMBER="$(jq -r '.number' <<<"$pr")"
           PR_TITLE="$(jq -r '.title' <<<"$pr")"
 
-          if [ "$AUTHOR_TYPE" = "Bot" ]; then
-            echo "bot PR #$PR_NUMBER, no release"
-            exit 0
-          fi
-
           labels="$(jq -r '.[]' <<<"$LABELS_JSON")"
           if grep -qx 'release:major' <<<"$labels"; then bump="major"
           elif grep -qx 'release:minor' <<<"$labels"; then bump="minor"
@@ -63,7 +58,11 @@ jobs:
           fi
 
           if [ -z "$bump" ]; then
-            echo "::warning::PR #$PR_NUMBER was merged without a release label; no release created."
+            if [ "$AUTHOR_TYPE" = "Bot" ]; then
+              echo "bot PR, no release"
+            else
+              echo "::warning::PR #$PR_NUMBER was merged without a release label; no release created."
+            fi
             exit 0
           fi
 

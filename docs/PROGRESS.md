@@ -11,16 +11,13 @@ This section lists work being done now.
 
 Nothing right now.
 
-## Waiting on the commander
+## Waiting on the maintainer
 
-This section lists work that needs a decision or input from the commander.
+This section lists work that needs a decision or input from the maintainer.
 
-- The commander defines the Quartermaster, including how it calls out the decisions it made on its own (see the To come section of [design/0002-commander.md](design/0002-commander.md#to-come)).
-  - Writing the architecture design doc ([design/0001-architecture.md](design/0001-architecture.md)) waits on the war party being defined.
-- The commander defines the Proofmaster and the F1–F4 finding scale (see the To come section of [design/0002-commander.md](design/0002-commander.md#to-come)).
-- The commander defines the chain of command (see the To come section of [design/0002-commander.md](design/0002-commander.md#to-come)).
-- The commander defines how the war table is installed in other projects (see the To come section of [design/0002-commander.md](design/0002-commander.md#to-come)).
-- The commander defines the decision process: how agents and the commander decide and what gets recorded (see the To come section of [design/0002-commander.md](design/0002-commander.md#to-come)).
+- The maintainer needs to explain the project's purpose and stack. Until then, the work below cannot start.
+  - Writing the architecture design doc ([design/0001-architecture.md](design/0001-architecture.md)) waits on it.
+  - Filling in the project description in README.md and the project purpose in CLAUDE.md waits on it too.
 
 ## Up next
 
@@ -30,6 +27,6 @@ Nothing right now.
 
 ## Blocked
 
-This section lists work that cannot start or continue because of something other than the commander, together with what blocks it.
+This section lists work that cannot start or continue because of something other than the maintainer, together with what blocks it.
 
 Nothing right now.
