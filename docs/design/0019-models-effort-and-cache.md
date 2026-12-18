@@ -3,7 +3,7 @@ id: "0019"
 title: Models, effort and cache
 description: How the model, the effort level and the cache duration of each agent in the war party are chosen, and who chooses them.
 createdAt: 2026-12-18T06:56:22Z
-updatedAt: 2026-12-18T07:08:52Z
+updatedAt: 2026-12-18T07:16:48Z
 ---
 
 # Models, effort and cache
@@ -46,12 +46,14 @@ The table below is the decision, role by role.
 | Role | Model | Effort | Cache duration |
 | --- | --- | --- | --- |
 | [Quartermaster](0010-quartermaster.md) | The Commander chooses it when starting the session, and it stays the same for the whole session. | The Commander chooses it. | One hour |
-| [Scout](0011-scout.md) | The Quartermaster chooses, by the size of the study. | The Quartermaster chooses. | Five minutes |
-| [Forgemaster](0012-forgemaster.md) | The Quartermaster chooses, by the difficulty of the change. | The Quartermaster chooses. | One hour |
+| [Scout](0011-scout.md) | Opus by default. The Quartermaster moves off it for a reason, such as the size of the study. | The Quartermaster chooses. | Five minutes |
+| [Forgemaster](0012-forgemaster.md) | Opus by default. The Quartermaster moves off it for a reason, such as the difficulty of the change. | The Quartermaster chooses. | One hour |
 | [Journeyman](0013-journeyman.md) | Sonnet, fixed. | The Forgemaster chooses. | Five minutes |
 | [Apprentice](0014-apprentice.md) | Haiku, fixed. | The Forgemaster chooses. | Five minutes |
-| [Proofmaster](0015-proofmaster.md), [Raider](0016-raider.md) and [Assayer](0017-assayer.md) | The Quartermaster chooses, never below the agent whose work is under review. | The Quartermaster chooses. | Five minutes |
-| [Recruit](0018-recruit.md) | The Quartermaster chooses. | The Quartermaster chooses. | Five minutes |
+| [Proofmaster](0015-proofmaster.md), [Raider](0016-raider.md) and [Assayer](0017-assayer.md) | Opus by default, and never below the agent whose work is under review. | The Quartermaster chooses. | Five minutes |
+| [Recruit](0018-recruit.md) | Sonnet by default. | The Quartermaster chooses. | Five minutes |
+
+The reviewers share the Forgemaster's default, so the rule below that a reviewer is never weaker than what it reviews rarely forces a change of model. The Recruit tries the result as a first-time user would, which does not need the strongest model.
 
 ## Rules for choosing
 
@@ -92,5 +94,4 @@ The sources are [Claude Code: subagents](https://code.claude.com/docs/en/sub-age
 
 ## What is still open
 
-- Which model is the default for each role whose model the spawner chooses is not decided yet. That is question [Q0001](../questions/Q0001-default-models-for-spawned-roles.md). Until it is answered, a spawner has no default to start from and chooses by what the job needs.
-- An agent's tools, and how it is set up in a project, are still not defined.
+An agent's tools, and how it is set up in a project, are still not defined.
