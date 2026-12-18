@@ -37,7 +37,7 @@ Keep each index in sync with the front matter of the files it lists.
 ### Timestamps and IDs
 
 - A timestamp is UTC, in the form `YYYY-MM-DDTHH:MM:SSZ`. Get the current one with `date -u +%Y-%m-%dT%H:%M:%SZ`.
-- An ID is a 4-digit zero-padded number. Design doc and design study IDs are bare, such as `0001`, and the two are numbered independently. All others carry a prefix: `Q` for a question, `B` for a defect, `G` for a gap and `D` for a decision, such as `Q0001`.
+- An ID is a 4-digit zero-padded number. Design IDs are bare, such as `0001`. All others carry a prefix: `S` for a design study, `Q` for a question, `B` for a defect, `G` for a gap and `D` for a decision, such as `Q0001`.
 - A new item takes the next unused ID of its kind. Defects and gaps are numbered independently. An ID is never reused.
 - Write "ID" in prose. `id` is only the front matter key.
 - Rows in every index are in ID order.
@@ -117,7 +117,7 @@ Its ID is never reused.
 ## Design studies
 
 Design studies in `docs/study/` are written before the work they study begins.
-`docs/study/README.md` is their index, not a study: it has no front matter and no `NNNN` name, and the rules below do not apply to it.
+`docs/study/README.md` is their index, not a study: it has no front matter and no `SNNNN` name, and the rules below do not apply to it.
 
 What a study contains is still to be defined. Until it is, no study is written.
 
@@ -127,13 +127,13 @@ What a study contains is still to be defined. Until it is, no study is written.
 
 ### Naming
 
-Name files `NNNN-<kebab-title>.md`, such as `0001-short-title.md`.
+Name files `SNNNN-<kebab-title>.md`, such as `S0001-short-title.md`.
 
 ### Front matter
 
 Every study starts with YAML front matter holding exactly these keys:
 
-- `id`: the ID as a quoted string, such as `"0001"`.
+- `id`: the ID as a quoted string, such as `"S0001"`.
 - `title`: the study title.
 - `description`: one or two sentences. Quote the value if it contains a colon.
 - `createdAt`: a UTC timestamp. It never changes.
