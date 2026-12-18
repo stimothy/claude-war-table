@@ -3,7 +3,7 @@ id: "0019"
 title: Models, effort and cache
 description: How the model, the effort level and the cache duration of each agent in the war party are chosen, and who chooses them.
 createdAt: 2026-12-18T06:56:22Z
-updatedAt: 2026-12-18T06:56:22Z
+updatedAt: 2026-12-18T07:08:52Z
 ---
 
 # Models, effort and cache
@@ -58,7 +58,7 @@ The table below is the decision, role by role.
 These rules bind whoever chooses.
 
 1. **Always name both.** A spawner names the model and the effort every time it starts an agent. An agent with no model named anywhere runs on its spawner's model, so leaving it out would quietly put every agent on the Quartermaster's model, which is likely the most expensive one in use.
-2. **Turn effort first.** Effort is set freely for each task. The model is the coarser choice, made from what the job needs: the size of a study, the difficulty of a change.
+2. **Turn effort first.** Effort is set freely for each task. The model is the coarser choice. Each role whose model the spawner chooses has a default model to start from, and the spawner moves off it only for a reason it states in the brief, such as the size of a study or the difficulty of a change.
 3. **A reviewer is never weaker than what it reviews.** The Gauntlet never runs on a less capable model than the Forgemaster that built the change, and an Assayer that validates findings follows the same rule. A Proofmaster that attacks a decision the Quartermaster suggested never runs on a less capable model than the Quartermaster, because the Quartermaster is choosing the strength of the check on its own suggestion. For a final Gauntlet over a whole series, the bar is the most capable model any Forgemaster in that series ran on. The rule covers the model only, not effort.
 4. **The Quartermaster's model does not change mid-session.** The cache is kept per model, so switching models makes the next turn read the whole of a long session again at full price.
 
@@ -92,5 +92,5 @@ The sources are [Claude Code: subagents](https://code.claude.com/docs/en/sub-age
 
 ## What is still open
 
-- The default models for the roles whose model the spawner chooses are not named yet. That is question [Q0001](../questions/Q0001-default-models-for-spawned-roles.md).
+- Which model is the default for each role whose model the spawner chooses is not decided yet. That is question [Q0001](../questions/Q0001-default-models-for-spawned-roles.md). Until it is answered, a spawner has no default to start from and chooses by what the job needs.
 - An agent's tools, and how it is set up in a project, are still not defined.
