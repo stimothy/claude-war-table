@@ -3,7 +3,7 @@ id: "0009"
 title: War party
 description: The team of Claude agents that does the work, who starts whom, and the rules every agent shares.
 createdAt: 2026-12-18T06:27:12Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # War party
@@ -32,7 +32,7 @@ The table below lists every role. Each role has its own doc, which says why it e
 
 ## Who starts whom
 
-Only two agents start other agents: the Quartermaster and the Forgemaster. The Commander starts the Quartermaster, and the Quartermaster starts everyone else except the Forgemaster's helpers. The diagram below shows the whole tree.
+Only two agents start other agents: the Quartermaster and the Forgemaster. The Commander starts the Quartermaster, and the Quartermaster starts everyone else except the Forgemaster's helpers. The agent that starts another also chooses its model and effort for the job, as [Models, effort and cache](0019-models-effort-and-cache.md#who-chooses-what) sets out. The diagram below shows the whole tree.
 
 ```mermaid
 flowchart TD
@@ -130,6 +130,6 @@ Sending questions up the chain gives the Commander one voice to listen to. It al
 When an agent is needed again, for example a Forgemaster to fix confirmed findings, the agent that started it chooses between resuming it and starting a fresh one. This is a judgment call, made each time.
 
 - Resuming keeps everything the agent has learned, which is worth most when it was busy a moment ago and its work is still in mind.
-- An agent's whole context is carried again when it resumes. After an agent has been idle for a while, resuming it can cost about as much as starting over, and a fresh agent with a good brief is often the better choice.
+- An agent's whole context is carried again when it resumes. After an agent has been idle for longer than its [cache duration](0019-models-effort-and-cache.md#cache-duration), resuming it can cost about as much as starting over, and a fresh agent with a good brief is often the better choice.
 - A fresh agent's brief names the earlier verdicts, which say what was confirmed, and what was rejected and why, so the new agent does not repeat old arguments.
 - An agent whose worktree has since been removed is not resumed, because it would wake up without the place its work was in. A fresh agent is put on the existing branch instead.

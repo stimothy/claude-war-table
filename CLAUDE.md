@@ -5,7 +5,7 @@ Humans start at [README.md](README.md); `AGENTS.md` only points here.
 
 The Commander is the person this repo works for and who owns it (GitHub `stimothy`).
 
-This repo defines the Claude War Table, a team of Claude agents (the war party) led by the Commander, as design docs covering the roles, the process and the records. Start at [docs/design/0001-architecture.md](docs/design/0001-architecture.md). How the agents are run (models, tools, setup) is not defined yet. The design docs describe the War Table, not how this repo is worked on today: the rules below still apply.
+This repo defines the Claude War Table, a team of Claude agents (the war party) led by the Commander, as design docs covering the roles, the process and the records. Start at [docs/design/0001-architecture.md](docs/design/0001-architecture.md). How each role's model, effort and cache duration are chosen is defined in [docs/design/0019-models-effort-and-cache.md](docs/design/0019-models-effort-and-cache.md). The agents' tools and setup are not defined yet. The design docs describe the War Table, not how this repo is worked on today: the rules below still apply.
 
 Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then read:
 

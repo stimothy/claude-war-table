@@ -37,7 +37,6 @@ When a question sits between two priorities, choose the higher one. Among open q
 
 ## Open questions
 
-There are no open questions yet.
-
 | ID | Area | Question | Rank | Priority | Raised By | Created At |
 | --- | --- | --- | --- | --- | --- | --- |
+| [Q0001](questions/Q0001-default-models-for-spawned-roles.md) | Design | Should the roles whose model the spawner chooses have a named default model, and if so, which model for each? | R3 | P3 | Claude | 2026-12-18T06:56:21Z |

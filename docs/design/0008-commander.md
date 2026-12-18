@@ -3,7 +3,7 @@ id: "0008"
 title: Commander
 description: The human the War Table works for, what they do and decide, what comes back to them, and what they never have to do.
 createdAt: 2026-12-18T06:27:12Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # Commander
@@ -34,6 +34,8 @@ No other agent talks to the Commander. A question from any agent goes up to whoe
 ## What the Commander does
 
 **Brings the work.** The Commander brings an idea, a request or a standing directive, which is an instruction that stays in force until they change it. They design it together with the Quartermaster, which asks about what only the Commander can answer and finds out the rest itself. What the Commander asks for always goes ahead of the backlog. [Studies and decisions](0003-studies-and-decisions.md#how-work-starts) describes how a request becomes work.
+
+**Starts the Quartermaster.** When starting the session, the Commander chooses the Quartermaster's model and effort, as [Models, effort and cache](0019-models-effort-and-cache.md#who-chooses-what) describes.
 
 **Makes the decisions that are theirs.** For each such decision the Quartermaster offers up to four options, A to D, with a short reason for each and a recommendation. An answer can be as short as "1A, 2B". The Commander's words are recorded verbatim with the decision, so that the reason for it survives the conversation.
 

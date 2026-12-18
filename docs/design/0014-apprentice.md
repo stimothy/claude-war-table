@@ -3,7 +3,7 @@ id: "0014"
 title: Apprentice
 description: The helper that searches the project and runs commands for a Forgemaster, and returns the answer instead of the raw material.
 createdAt: 2026-12-18T06:26:38Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # Apprentice
@@ -12,7 +12,7 @@ The Apprentice searches and runs commands for a Forgemaster. It changes nothing.
 
 ## Where it sits
 
-Only a Forgemaster starts an Apprentice, and it answers only to that Forgemaster. Like the [Journeyman](0013-journeyman.md), it starts cold, knowing only its brief and the project's instructions. The difference is that the Journeyman writes and the Apprentice only looks.
+Only a Forgemaster starts an Apprentice, and it answers only to that Forgemaster. Like the [Journeyman](0013-journeyman.md), it starts cold, knowing only its brief and the project's instructions. The difference is that the Journeyman writes and the Apprentice only looks. It always runs on Haiku, and the Forgemaster sets its effort, as [Models, effort and cache](0019-models-effort-and-cache.md#who-chooses-what) sets out.
 
 The diagram below shows one job passing from the Forgemaster to the Apprentice and back.
 

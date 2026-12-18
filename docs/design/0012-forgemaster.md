@@ -3,7 +3,7 @@ id: "0012"
 title: Forgemaster
 description: "The agent that builds one change in its own worktree: code, tests and documentation together, with helpers for routine jobs."
 createdAt: 2026-12-18T06:26:38Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # Forgemaster
@@ -50,8 +50,10 @@ When the Forgemaster comes back to a branch to fix confirmed findings or a faile
 
 The Forgemaster keeps the design, the tricky logic and the final judgment. Everything else can go to helpers, but as whole jobs and not single commands. A job that takes less time to do than to explain is done by the Forgemaster itself.
 
-- The [Journeyman](0013-journeyman.md) makes routine edits, such as the same clear change in many places.
-- The [Apprentice](0014-apprentice.md) does broad searches and runs commands with long output.
+- The [Journeyman](0013-journeyman.md) makes routine edits, such as the same clear change in many places. It runs on Sonnet.
+- The [Apprentice](0014-apprentice.md) does broad searches and runs commands with long output. It runs on Haiku.
+
+The Forgemaster sets the effort for each job, as [Models, effort and cache](0019-models-effort-and-cache.md#who-chooses-what) describes.
 
 The Forgemaster answers for what its helpers do. It reads a Journeyman's whole diff and opens the places an Apprentice's answer rests on before it builds on them. It gives no two helpers the same files, and it waits for every helper to report before it finishes. Helpers install nothing, so the Forgemaster installs the project's dependencies before it starts them.
 

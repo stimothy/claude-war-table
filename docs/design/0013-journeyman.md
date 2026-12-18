@@ -3,7 +3,7 @@ id: "0013"
 title: Journeyman
 description: The helper that makes routine edits for a Forgemaster, such as the same clear change in many places.
 createdAt: 2026-12-18T06:26:38Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # Journeyman
@@ -14,7 +14,7 @@ The role exists so that the Forgemaster's attention stays on the parts of a chan
 
 ## Where it sits
 
-Only a Forgemaster starts a Journeyman, and it answers only to that Forgemaster. It works in the Forgemaster's own worktree, on the same files, and it sees nothing but its brief and the project's instructions. It does not know why the change looks the way it does. This is deliberate: the Forgemaster owns the design, and the Journeyman owns only the execution.
+Only a Forgemaster starts a Journeyman, and it answers only to that Forgemaster. It works in the Forgemaster's own worktree, on the same files, and it sees nothing but its brief and the project's instructions. It does not know why the change looks the way it does. This is deliberate: the Forgemaster owns the design, and the Journeyman owns only the execution. It always runs on Sonnet, and the Forgemaster sets its effort, as [Models, effort and cache](0019-models-effort-and-cache.md#who-chooses-what) sets out.
 
 The diagram below shows one job passing from the Forgemaster to the Journeyman and back.
 
