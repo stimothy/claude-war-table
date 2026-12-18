@@ -119,11 +119,25 @@ Its ID is never reused.
 Design studies in `docs/study/` are written before the work they study begins.
 `docs/study/README.md` is their index, not a study: it has no front matter and no `NNNN` name, and the rules below do not apply to it.
 
-What a study contains, its front matter and the columns of its index are still to be defined. Until they are, no study is written.
+What a study contains is still to be defined. Until it is, no study is written.
+
+### Index
+
+`docs/study/README.md` holds a table with the columns ID (linked to the file), Title, Description, Created At and Updated At. Each row holds the values of its study's front matter.
 
 ### Naming
 
 Name files `NNNN-<kebab-title>.md`, such as `0001-short-title.md`.
+
+### Front matter
+
+Every study starts with YAML front matter holding exactly these keys:
+
+- `id`: the ID as a quoted string, such as `"0001"`.
+- `title`: the study title.
+- `description`: one or two sentences. Quote the value if it contains a colon.
+- `createdAt`: a UTC timestamp. It never changes.
+- `updatedAt`: a UTC timestamp. Set it to the current time on every edit.
 
 ### Lifecycle
 
