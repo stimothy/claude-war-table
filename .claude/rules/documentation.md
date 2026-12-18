@@ -12,7 +12,7 @@ This file is the single source of truth for how the repo's documentation is writ
 
 - `CLAUDE.md` and `AGENTS.md`.
 - `README.md`.
-- Everything under `docs/`: the docs index, the design docs, progress, the questions log, the backlog, and the decision registry with its ledgers.
+- Everything under `docs/`: the docs index, the design docs, the design studies, progress, the questions log, the backlog, and the decision registry with its ledgers.
 
 ## Shared rules
 
@@ -25,7 +25,7 @@ This file is the single source of truth for how the repo's documentation is writ
 
 ### Shared docs
 
-The design docs, progress, the questions log, the backlog and the decisions are read by humans and AI agents alike.
+The design docs, the design studies, progress, the questions log, the backlog and the decisions are read by humans and AI agents alike.
 Write them in well-organized prose, in complete sentences, with no agent-only shorthand and no run-ons.
 
 ### Keeping docs in sync
@@ -37,7 +37,7 @@ Keep each index in sync with the front matter of the files it lists.
 ### Timestamps and IDs
 
 - A timestamp is UTC, in the form `YYYY-MM-DDTHH:MM:SSZ`. Get the current one with `date -u +%Y-%m-%dT%H:%M:%SZ`.
-- An ID is a 4-digit zero-padded number. Design IDs are bare, such as `0001`. All others carry a prefix: `Q` for a question, `B` for a defect, `G` for a gap and `D` for a decision, such as `Q0001`.
+- An ID is a 4-digit zero-padded number. Design IDs are bare, such as `0001`. All others carry a prefix: `S` for a design study, `Q` for a question, `B` for a defect, `G` for a gap and `D` for a decision, such as `Q0001`.
 - A new item takes the next unused ID of its kind. Defects and gaps are numbered independently. An ID is never reused.
 - Write "ID" in prose. `id` is only the front matter key.
 - Rows in every index are in ID order.
@@ -113,6 +113,35 @@ When a file grows past about 300 lines, split it by subtopic:
 
 To retire a doc, delete it and its index row in the same pull request, and say why in the pull request description.
 Its ID is never reused.
+
+## Design studies
+
+Design studies in `docs/study/` are written before the work they study begins.
+`docs/study/README.md` is their index, not a study: it has no front matter and no `SNNNN` name, and the rules below do not apply to it.
+
+What a study contains is still to be defined. Until it is, no study is written.
+
+### Index
+
+`docs/study/README.md` holds a table with the columns ID (linked to the file), Title, Description, Created At and Updated At. Each row holds the values of its study's front matter.
+
+### Naming
+
+Name files `SNNNN-<kebab-title>.md`, such as `S0001-short-title.md`.
+
+### Front matter
+
+Every study starts with YAML front matter holding exactly these keys:
+
+- `id`: the ID as a quoted string, such as `"S0001"`.
+- `title`: the study title.
+- `description`: one or two sentences. Quote the value if it contains a colon.
+- `createdAt`: a UTC timestamp. It never changes.
+- `updatedAt`: a UTC timestamp. Set it to the current time on every edit.
+
+### Lifecycle
+
+A study is committed and merged to `master` before the work it studies begins.
 
 ## Progress
 
@@ -239,7 +268,7 @@ See [Who decides](#who-decides) for whose decisions these are.
 ### Registry
 
 - `docs/DECISIONS.md` is the registry. It has no front matter.
-- It holds a table with the columns ID, Area, Decision (one or two sentences), Decided By and Created At.
+- It holds a table with the columns ID, Area, Decision (one or two short sentences that summarize the decision), Decided By and Created At. The decision's context, specification and details belong in its ledger entry, not in the registry.
 - The ID cell links to the decision's section in its ledger, such as `[D0001](decisions/2026-12-17.md#d0001-short-title)`.
 - It lists standing decisions only. Remove a row in the same pull request that replaces or removes its decision.
 - Keep each row in sync with the metadata of its ledger entry.
@@ -260,7 +289,7 @@ Each decision is one section in its day's ledger, headed `## DNNNN: <short title
 Directly under the heading, a list holds the metadata:
 
 - Area: the part of the system or project the decision concerns.
-- Decision: one or two sentences, the same as in the registry.
+- Decision: the same one or two short sentences as in the registry. Entries D0001 to D0007 predate this rule and keep their longer Decision lines, because ledgers are append-only, so only their registry rows are shortened.
 - Decided By: the GitHub login of the person, or the agent's name, such as `Claude`.
 - Created At: a UTC timestamp.
 - Status: one of these three forms, where the ID and dates are illustrative:

@@ -6,6 +6,7 @@ Humans start at [README.md](README.md); `AGENTS.md` only points here.
 Project purpose: to come. Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then read:
 
 - [docs/design/](docs/design/README.md) to understand the system.
+- [docs/study/](docs/study/README.md) for design studies of upcoming work.
 - [docs/PROGRESS.md](docs/PROGRESS.md) for where work stands.
 - [docs/QUESTIONS.md](docs/QUESTIONS.md) for open questions.
 - [docs/BACKLOG.md](docs/BACKLOG.md) for open defects and gaps.
@@ -52,6 +53,7 @@ Docs are written per [.claude/rules/documentation.md](.claude/rules/documentatio
 - Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
 - Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, and remove a question in the PR that answers it. Never answer a P1 question yourself: it goes to the maintainer.
 - Backlog: log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
+- Studies: merge a design study in `docs/study/` before the work it studies begins.
 - Same PR: update every doc a change affects in the same PR as the change. The squash merge lands them in one commit.
 - Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover, including the rationale for the Git and CodeRabbit rules above. Record each decision in that day's ledger and in the registry, and quote the maintainer verbatim. Never decide a P1 yourself.
 
