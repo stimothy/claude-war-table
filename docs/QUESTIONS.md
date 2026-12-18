@@ -9,11 +9,11 @@ How questions are written and indexed is defined in [.claude/rules/documentation
 ## Priorities
 
 A question's priority reflects how important its decision is and how hard that decision would be to undo, not what work it blocks.
-The priority also sets who answers it: only the maintainer answers P1 questions, while an AI agent may answer P2 to P4 questions when needed.
+The priority also sets who answers it: only the Commander answers P1 questions, while an AI agent may answer P2 to P4 questions when needed.
 
 | Priority | Decision |
 | --- | --- |
-| P1 | Hard to undo, because undoing it would take more than about an hour of work. It also covers anything the maintainer owns: security, the project's direction and taste, adding, upgrading or removing dependencies, and actions outside the repository that cannot be taken back, such as deletions, manual releases and deploys. The pull request workflow in CLAUDE.md is the exception and is not P1. That covers pushing a branch, opening, commenting on and merging a pull request, and the release generated on merge. |
+| P1 | Hard to undo, because undoing it would take more than about an hour of work. It also covers anything the Commander owns: security, the project's direction and taste, adding, upgrading or removing dependencies, and actions outside the repository that cannot be taken back, such as deletions, manual releases and deploys. The pull request workflow in CLAUDE.md is the exception and is not P1. That covers pushing a branch, opening, commenting on and merging a pull request, and the release generated on merge. |
 | P2 | A decision that shapes behavior or design and takes more than a few minutes, up to about an hour, to undo. |
 | P3 | A decision that shapes behavior or design and can be undone in a few minutes. |
 | P4 | A minor choice, such as wording, naming or formatting, that can be undone in a few minutes with no effect beyond the change itself. |
