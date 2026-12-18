@@ -30,10 +30,9 @@ When an item sits between two priorities, choose the higher one.
 
 ## Defects
 
-There are no open defects yet.
-
 | ID | Area | Defect | Priority | Found By | Created At |
 | --- | --- | --- | --- | --- | --- |
+| [B0001](backlog/B0001-wait-script-reads-a-skipped-review-as-reviewing.md) | Scripts | `scripts/wait-for-pr.sh <n> coderabbit` prints `reviewing` when CodeRabbit's first comment says the review was skipped, as it does on a pull request whose base is not `master`. | C3 | Claude | 2026-12-18T07:07:05Z |
 
 ## Gaps
 
