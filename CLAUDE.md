@@ -55,7 +55,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`.
 
 - Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
-- Ranks: every question and decision has a rank, R1 to R6 ([docs/QUESTIONS.md](docs/QUESTIONS.md#ranks)). R1 to R4 go to the Commander. This repo has no Quartermaster or Proofmaster yet, so put an R3 or R4 to the Commander with the decision you suggest. Decide an R5 yourself, record it as a decision under your own name, and tell the Commander it is theirs to change. Just do an R6.
+- Ranks: every question and decision has a rank, R1 to R6 ([docs/QUESTIONS.md](docs/QUESTIONS.md#ranks)). R1 to R4 go to the Commander. This repo has no Quartermaster or Proofmaster yet, so put an R3 or R4 question to the Commander with the decision you suggest. Decide an R5 yourself, record it as a decision under your own name, and tell the Commander it is theirs to change. Just do an R6.
 - Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, give each a rank and a priority, and remove a question in the PR that answers it. Never answer an R1 to R4 question yourself.
 - Backlog: log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
 - Studies: work that spans more than one PR needs a design study in `docs/study/`, merged before that work begins and removed in the last PR of its series. Work that fits in one PR needs none.

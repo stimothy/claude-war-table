@@ -24,7 +24,8 @@ The `coderabbit` mode of `scripts/wait-for-pr.sh` looks only for a rate-limit no
 To reproduce, open a pull request against a branch other than `master` and run `scripts/wait-for-pr.sh <n> coderabbit`. The expected output is a word that says the review was skipped. The actual output is `reviewing`.
 
 This was found on pull request 21, which was stacked on pull request 20.
-The CodeRabbit process in CLAUDE.md does not cover stacked pull requests either: it does not say whether CodeRabbit reviews one once its base changes to `master`, or what to do if it does not.
+When pull request 20 merged and the base of pull request 21 changed to `master`, CodeRabbit answered again, that time with a rate-limit notice. So it does respond to the change of base, but whether it would then have reviewed is not known.
+The CodeRabbit process in CLAUDE.md does not cover stacked pull requests either: it does not say what to expect once the base changes to `master`, or what to do if no review follows.
 
 ## Proposed fix
 
