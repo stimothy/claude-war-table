@@ -12,7 +12,7 @@ This file is the single source of truth for how the repo's documentation is writ
 
 - `CLAUDE.md` and `AGENTS.md`.
 - `README.md`.
-- Everything under `docs/`: the docs index, the design docs, progress, the questions log, the backlog, and the decision registry with its ledgers.
+- Everything under `docs/`: the docs index, the design docs, the design studies, progress, the questions log, the backlog, and the decision registry with its ledgers.
 
 ## Shared rules
 
@@ -25,7 +25,7 @@ This file is the single source of truth for how the repo's documentation is writ
 
 ### Shared docs
 
-The design docs, progress, the questions log, the backlog and the decisions are read by humans and AI agents alike.
+The design docs, the design studies, progress, the questions log, the backlog and the decisions are read by humans and AI agents alike.
 Write them in well-organized prose, in complete sentences, with no agent-only shorthand and no run-ons.
 
 ### Keeping docs in sync
@@ -37,7 +37,7 @@ Keep each index in sync with the front matter of the files it lists.
 ### Timestamps and IDs
 
 - A timestamp is UTC, in the form `YYYY-MM-DDTHH:MM:SSZ`. Get the current one with `date -u +%Y-%m-%dT%H:%M:%SZ`.
-- An ID is a 4-digit zero-padded number. Design IDs are bare, such as `0001`. All others carry a prefix: `Q` for a question, `B` for a defect, `G` for a gap and `D` for a decision, such as `Q0001`.
+- An ID is a 4-digit zero-padded number. Design doc and design study IDs are bare, such as `0001`, and the two are numbered independently. All others carry a prefix: `Q` for a question, `B` for a defect, `G` for a gap and `D` for a decision, such as `Q0001`.
 - A new item takes the next unused ID of its kind. Defects and gaps are numbered independently. An ID is never reused.
 - Write "ID" in prose. `id` is only the front matter key.
 - Rows in every index are in ID order.
@@ -113,6 +113,21 @@ When a file grows past about 300 lines, split it by subtopic:
 
 To retire a doc, delete it and its index row in the same pull request, and say why in the pull request description.
 Its ID is never reused.
+
+## Design studies
+
+Design studies in `docs/study/` are written before the work they study begins.
+`docs/study/README.md` is their index, not a study: it has no front matter and no `NNNN` name, and the rules below do not apply to it.
+
+What a study contains, its front matter and the columns of its index are still to be defined. Until they are, no study is written.
+
+### Naming
+
+Name files `NNNN-<kebab-title>.md`, such as `0001-short-title.md`.
+
+### Lifecycle
+
+A study is committed and merged to `master` before the work it studies begins.
 
 ## Progress
 
