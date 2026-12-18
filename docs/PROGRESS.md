@@ -11,14 +11,14 @@ This section lists work being done now.
 
 Nothing right now.
 
-## Waiting on the maintainer
+## Waiting on the Commander
 
-This section lists work that needs a decision or input from the maintainer.
+This section lists work that needs a decision or input from the Commander.
 
-- The maintainer needs to explain the project's purpose and stack. Until then, the work below cannot start.
+- The Commander needs to explain the project's purpose and stack. Until then, the work below cannot start.
   - Writing the architecture design doc ([design/0001-architecture.md](design/0001-architecture.md)) waits on it.
   - Filling in the project description in README.md and the project purpose in CLAUDE.md waits on it too.
-- The maintainer will go over what a design study contains. Until then, no study can be written, although its naming, front matter and [index](study/README.md) are defined.
+- The Commander will go over what a design study contains. Until then, no study can be written, although its naming, front matter and [index](study/README.md) are defined.
 
 ## Up next
 
@@ -28,6 +28,6 @@ Nothing right now.
 
 ## Blocked
 
-This section lists work that cannot start or continue because of something other than the maintainer, together with what blocks it.
+This section lists work that cannot start or continue because of something other than the Commander, together with what blocks it.
 
 Nothing right now.
