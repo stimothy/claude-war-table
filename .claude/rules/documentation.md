@@ -254,7 +254,7 @@ See [Who decides](#who-decides) for whose decisions these are.
 ### Registry
 
 - `docs/DECISIONS.md` is the registry. It has no front matter.
-- It holds a table with the columns ID, Area, Decision (one or two sentences), Decided By and Created At.
+- It holds a table with the columns ID, Area, Decision (one or two short sentences that summarize the decision), Decided By and Created At. The decision's context, specification and details belong in its ledger entry, not in the registry.
 - The ID cell links to the decision's section in its ledger, such as `[D0001](decisions/2026-12-17.md#d0001-short-title)`.
 - It lists standing decisions only. Remove a row in the same pull request that replaces or removes its decision.
 - Keep each row in sync with the metadata of its ledger entry.
@@ -275,7 +275,7 @@ Each decision is one section in its day's ledger, headed `## DNNNN: <short title
 Directly under the heading, a list holds the metadata:
 
 - Area: the part of the system or project the decision concerns.
-- Decision: one or two sentences, the same as in the registry.
+- Decision: the same one or two short sentences as in the registry. Entries D0001 to D0007 predate this rule and keep their longer Decision lines, because ledgers are append-only, so only their registry rows are shortened.
 - Decided By: the GitHub login of the person, or the agent's name, such as `Claude`.
 - Created At: a UTC timestamp.
 - Status: one of these three forms, where the ID and dates are illustrative:
