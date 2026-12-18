@@ -5,7 +5,7 @@ Humans start at [README.md](README.md); `AGENTS.md` only points here.
 
 The Commander is the person this repo works for and who owns it (GitHub `stimothy`).
 
-This repo defines the Claude War Table, a team of Claude agents (the war party) led by the Commander, as design docs covering the roles, the process and the records. Start at [docs/design/0001-architecture.md](docs/design/0001-architecture.md). How each role's model, effort and cache duration are chosen is defined in [docs/design/0019-models-effort-and-cache.md](docs/design/0019-models-effort-and-cache.md). The agents' tools and setup are not defined yet. The design docs describe the War Table, not how this repo is worked on today: the rules below still apply.
+This repo defines the Claude War Table, a team of Claude agents (the war party) led by the Commander, as design docs covering the roles, the process and the records. Start at [docs/design/0001-architecture.md](docs/design/0001-architecture.md). How the agents are run is only partly defined: see [What is not defined here](docs/design/0001-architecture.md#what-is-not-defined-here). The design docs describe the War Table, not how this repo is worked on today: the rules below still apply.
 
 Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then read:
 
@@ -55,11 +55,12 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`.
 
 - Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
-- Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, give each a rank and a priority, and remove a question in the PR that answers it. Never answer an R1 or R2 question yourself: it goes to the Commander.
+- Ranks: every question and decision has a rank, R1 to R6 ([docs/QUESTIONS.md](docs/QUESTIONS.md#ranks)). R1 to R4 go to the Commander. This repo has no Quartermaster or Proofmaster yet, so put an R3 or R4 to the Commander with the decision you suggest. Decide an R5 yourself, record it as a decision under your own name, and tell the Commander it is theirs to change. Just do an R6.
+- Questions: log open questions in `docs/QUESTIONS.md` instead of guessing, give each a rank and a priority, and remove a question in the PR that answers it. Never answer an R1 to R4 question yourself.
 - Backlog: log defects and gaps you find but are not fixing in `docs/BACKLOG.md`, and remove an item in the PR that fixes it. Never log an undisclosed security vulnerability there: report it privately ([SECURITY.md](SECURITY.md)).
-- Studies: merge a design study in `docs/study/` before the work it studies begins, and remove it in the last PR of its series.
+- Studies: work that spans more than one PR needs a design study in `docs/study/`, merged before that work begins and removed in the last PR of its series. Work that fits in one PR needs none.
 - Same PR: update every doc a change affects in the same PR as the change. The squash merge lands them in one commit.
-- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover, including the rationale for the Git and CodeRabbit rules above. Record each decision in that day's ledger and in the registry, and quote the Commander verbatim. Never decide an R1 or R2 yourself.
+- Decisions: check the standing decisions in `docs/DECISIONS.md` before changing what they cover, including the rationale for the Git and CodeRabbit rules above. Record each decision in that day's ledger and in the registry, and quote the Commander verbatim. Never decide an R1 to R4 yourself.
 
 ## Conventions
 

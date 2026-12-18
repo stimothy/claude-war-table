@@ -54,7 +54,9 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 ### Who decides
 
 Ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
-R1 and R2 decisions are the Commander's alone. An agent may still record a decision the Commander made, quoting the Commander's words.
+R1 and R2 decisions are the Commander's alone. This repo has no Quartermaster or Proofmaster yet, so R3 and R4 decisions also go to the Commander, with the decision the agent suggests.
+An agent makes an R5 decision alone, records it under its own name, and tells the Commander it is theirs to change. An R6 choice is not recorded.
+An agent may still record a decision the Commander made, quoting the Commander's words.
 
 ## Entry points
 
@@ -117,6 +119,7 @@ Its ID is never reused.
 ## Design studies
 
 Design studies in `docs/study/` are written before the work they study begins.
+Work that spans more than one pull request needs a study. Work that fits in one pull request needs none.
 `docs/study/README.md` is their index, not a study: it has no front matter and no `SNNNN` name, and the rules below do not apply to it.
 
 ### Index

@@ -1,6 +1,7 @@
 # Design studies
 
 Design studies are written before the work they study begins, and each one is merged to `master` before that work starts.
+Work that spans more than one pull request needs a study, and work that fits in one pull request needs none.
 Both humans and AI agents read them. For the other docs, see the [docs index](../README.md).
 
 Naming, front matter and writing conventions are defined in [.claude/rules/documentation.md](../../.claude/rules/documentation.md).

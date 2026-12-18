@@ -13,6 +13,8 @@ The ranks are the chain of command, which is defined in [Studies and decisions](
 In short, R1 and R2 questions are the Commander's alone, the Quartermaster may settle an R3 or R4 question once a Proofmaster has attacked the decision it suggests, and an agent settles an R5 or R6 question alone.
 When more than one rank fits a question, the one nearest R1 counts.
 
+This repo has no Quartermaster or Proofmaster yet. Until it does, an R3 or R4 question also goes to the Commander, with the decision the agent suggests, and an agent still settles an R5 or R6 question alone.
+
 In this repo the pull request workflow in [CLAUDE.md](../CLAUDE.md) is already approved and is not R1 or R2. That covers pushing a branch, opening, commenting on and merging a pull request, and the release that is generated on merge.
 
 ## Priorities

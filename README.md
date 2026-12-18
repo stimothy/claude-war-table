@@ -2,9 +2,16 @@
 
 [![Lint](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml/badge.svg)](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml)
 
-The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo currently holds the War Table's design as documents, covering its roles, its process and its records. Start with the [architecture](docs/design/0001-architecture.md).
+The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo currently holds the War Table's design as documents, covering its roles, its process and its records.
 
-The [docs index](docs/README.md) lists all other documentation, including the design docs that describe what the system is and how it works.
+## Finding your way around
+
+- [Architecture](docs/design/0001-architecture.md) is where to start. It names the parts of the War Table and shows the whole process in one diagram.
+- [Process](docs/design/0002-process.md) follows a piece of work from the Commander's request to the last merged change.
+- [War party](docs/design/0009-war-party.md) introduces each agent and the rules they all share.
+- [Decisions](docs/DECISIONS.md) lists the standing decisions, and [progress](docs/PROGRESS.md) shows where work stands.
+
+The [docs index](docs/README.md) lists all other documentation.
 
 ## Getting started
 
