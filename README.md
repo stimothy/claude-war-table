@@ -9,7 +9,7 @@ The [docs index](docs/README.md) lists all other documentation, including the de
 ## Getting started
 
 [Node.js](https://nodejs.org/) is the only prerequisite today. It provides `npx`, which runs the Markdown linter.
-There is nothing to install yet, because how the agents are run is not defined yet.
+There is nothing to install yet, because the agents' tools and setup are not defined yet.
 
 ## Development
 

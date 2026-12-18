@@ -37,7 +37,6 @@ When a question sits between two priorities, choose the higher one. Among open q
 
 ## Open questions
 
-There are no open questions yet.
-
 | ID | Area | Question | Rank | Priority | Raised By | Created At |
 | --- | --- | --- | --- | --- | --- | --- |
+| [Q0001](questions/Q0001-default-models-for-spawned-roles.md) | Design | Which model is the default for each role whose model the spawner chooses: the Scout, the Forgemaster, the Proofmaster, the Raider, the Assayer and the Recruit? | R3 | P3 | Claude | 2026-12-18T06:56:21Z |

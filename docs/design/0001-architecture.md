@@ -3,7 +3,7 @@ id: "0001"
 title: Architecture
 description: "What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here."
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # Architecture
@@ -153,8 +153,8 @@ A few ideas explain most of the rules in the other documents.
 ## What is not defined here
 
 These documents define the roles, the process and the rules.
-They do not say how an agent is run: which model it uses, which tools it has, or how it is set up in a project.
-Those choices are still open.
+They say only part of how an agent is run. How each role's model, effort and cache duration are chosen is defined in [Models, effort and cache](0019-models-effort-and-cache.md).
+Which tools an agent has, and how it is set up in a project, are still open.
 
 ## The design documents
 
@@ -168,4 +168,5 @@ Those choices are still open.
 | [Records](0007-records.md) | What a project keeps on record, and who keeps it. |
 | [Commander](0008-commander.md) | The person the War Table works for. |
 | [War party](0009-war-party.md) | The team as a whole, and the rules every agent shares. |
+| [Models, effort and cache](0019-models-effort-and-cache.md) | How each role's model, effort level and cache duration are chosen, and by whom. |
 | [Quartermaster](0010-quartermaster.md) to [Recruit](0018-recruit.md) | One document for each role, listed in [the table above](#the-war-party-at-a-glance). |

@@ -15,7 +15,7 @@ Nothing right now.
 
 This section lists work that needs a decision or input from the Commander.
 
-- The Commander has not yet defined how the war party's agents are run: their models, tools and setup in a project. Until then, nothing can be built or installed from the design.
+- The Commander has not yet defined which tools the war party's agents have or how they are set up in a project. Until then, nothing can be built or installed from the design.
 
 ## Up next
 

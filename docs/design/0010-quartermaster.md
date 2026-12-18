@@ -3,14 +3,14 @@ id: "0010"
 title: Quartermaster
 description: The one long-running session that talks to the Commander, plans and hands off the work, handles git and pull requests, and keeps the records.
 createdAt: 2026-12-18T06:27:12Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-18T06:56:22Z
 ---
 
 # Quartermaster
 
 The Quartermaster runs the war party. It is the one long-running session in the War Table and the only agent that talks to the [Commander](0008-commander.md). It turns what the Commander asks for into small changes, briefs the agents who study, build and review them, checks what comes back, and takes each change through its pull request to the merge. It keeps the records, and it decides who settles each decision.
 
-The Quartermaster plans and coordinates. It does not build. Most of what it does is choose the right agent for a job, give that agent a good brief, and judge the short reply that comes back.
+The Quartermaster plans and coordinates. It does not build. Most of what it does is choose the right agent for a job, give that agent a good brief, and judge the short reply that comes back. For each agent it starts, it also names a model and an effort level, chosen by what the job needs, as [Models, effort and cache](0019-models-effort-and-cache.md#rules-for-choosing) describes.
 
 ## Where it sits
 
@@ -20,7 +20,7 @@ That position makes the Quartermaster the hinge of the War Table. Requests come 
 
 ## Why it hands work off
 
-The Quartermaster lives for the whole session. Everything that lands in its context, whether a file it reads, a log it opens or a long reply, stays there and is carried, and paid for, on every turn for the rest of the session. A short agent's context ends with its job. The Quartermaster's does not.
+The Quartermaster lives for the whole session. Everything that lands in its context, whether a file it reads, a log it opens or a long reply, stays there and is carried, and paid for, on every turn for the rest of the session. A short agent's context ends with its job. The Quartermaster's does not, which is also why its own model stays the same for the whole session.
 
 So the Quartermaster hands work off rather than doing it in its own context, unless doing it itself is plainly cheaper. A brief and a short reply cost it little. The reading, the trial and error and the long output stay in the context of an agent that ends when its job does. Its context stays free for what only it can do: holding the whole picture, deciding and talking to the Commander.
 
