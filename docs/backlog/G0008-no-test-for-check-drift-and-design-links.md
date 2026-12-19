@@ -1,7 +1,7 @@
 ---
 id: "G0008"
 area: Installer
-summary: "The installer's test does not cover `--check`'s drifted-copy comparison ([D0036](../decisions/2026-12-19.md#d0036-this-repo-installs-the-war-table-on-itself)) or its report of links into `docs/design/`, so either could break with every case still passing."
+summary: "The installer's test does not cover `--check`'s drifted-copy comparison (D0036) or its report of links into `docs/design/`, so either could break with every case still passing."
 priority: C3
 foundBy: Assayer
 createdAt: 2026-12-19T09:22:50Z

@@ -1,7 +1,7 @@
 ---
 id: "G0010"
 area: Installer
-summary: "No test checks the final report's sections on kept dropped files, the recording of a dropped owned path that is a link, or the README pointer, though [D0044](../decisions/2026-12-19.md#d0044-the-installer-deletes-only-files-git-tracks) requires the report to say why a file was kept."
+summary: "No test checks the final report's sections on kept dropped files, the recording of a dropped owned path that is a link, or the README pointer, though D0044 requires the report to say why a file was kept."
 priority: C3
 foundBy: Assayer
 createdAt: 2026-12-19T09:22:50Z
