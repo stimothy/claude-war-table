@@ -3,7 +3,7 @@ id: "0020"
 title: Documentation system
 description: How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project.
 createdAt: 2026-12-19T04:24:59Z
-updatedAt: 2026-12-19T04:24:59Z
+updatedAt: 2026-12-19T04:35:46Z
 ---
 
 # Documentation system
@@ -155,7 +155,6 @@ If a project already keeps something that clashes with these documents, such as 
 Some of what this repository's files say is particular to this repository and does not carry over.
 
 - The Git and CodeRabbit rules in [CLAUDE.md](../../CLAUDE.md) are this repository's pull request workflow.
-- The rule that R3 and R4 questions go to the Commander with a suggested decision holds only because this repository has no Quartermaster or Proofmaster yet. The [chain of command](0003-studies-and-decisions.md#the-chain-of-command) is how those questions are settled in the design.
 - Decision [D0010](../decisions/2026-12-18.md#d0010-the-commander) renamed the Commander's title inside existing ledger entries, once, as the one exception to the append-only rule.
 - Decisions D0001 to D0007 keep longer Decision lines in their ledger entries, because they predate the rule that keeps a decision to one or two short sentences.
 

@@ -3,12 +3,12 @@ id: "0019"
 title: Models, effort and cache
 description: How the model, the effort level and the cache duration of each agent in the war party are chosen, and who chooses them.
 createdAt: 2026-12-18T06:56:22Z
-updatedAt: 2026-12-18T07:16:48Z
+updatedAt: 2026-12-19T04:27:38Z
 ---
 
 # Models, effort and cache
 
-Each agent in the [war party](0009-war-party.md) runs with three settings: a model, an effort level and a cache duration. This document says what each setting is, who chooses it and by what rule. It is the one part of how an agent is run that the design defines. Which tools an agent has, and how it is set up in a project, are still open.
+Each agent in the [war party](0009-war-party.md) runs with three settings: a model, an effort level and a cache duration. This document says what each setting is, who chooses it and by what rule. Each role's default model and the Forgemaster's cache duration are also written into its agent file, as [Agent files](0021-agent-files.md) describes. An agent has no tool restrictions and is bounded by its instructions alone.
 
 ## The three settings
 
@@ -94,4 +94,4 @@ The sources are [Claude Code: subagents](https://code.claude.com/docs/en/sub-age
 
 ## What is still open
 
-An agent's tools, and how it is set up in a project, are still not defined.
+How the agent files are installed into a project, which an installer will do, is not defined yet. [Agent files](0021-agent-files.md#what-is-still-open) says what is known of its scope.

@@ -31,6 +31,7 @@ Write them in well-organized prose, in complete sentences, with no agent-only sh
 ### Keeping docs in sync
 
 Update in the same pull request every doc that the change affects: `README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the design docs and this rule.
+The agent files in `agents/` are written from the design docs, so a change to a design doc also updates every agent file it affects.
 Pull requests are squash merged, so the change and its docs land together in one commit on `master`.
 Keep each index in sync with the front matter of the files it lists.
 
@@ -54,7 +55,7 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 ### Who decides
 
 Ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
-R1 and R2 decisions are the Commander's alone. This repo has no Quartermaster or Proofmaster yet, so R3 and R4 decisions also go to the Commander, with the decision the agent suggests.
+R1 and R2 decisions are the Commander's alone. R3 and R4 decisions are settled as the chain of command says, by the Quartermaster suggesting a decision that a fresh Proofmaster attacks.
 An agent makes an R5 decision alone, records it under its own name, and tells the Commander it is theirs to change. An R6 choice is not recorded.
 An agent may still record a decision the Commander made, quoting the Commander's words.
 
