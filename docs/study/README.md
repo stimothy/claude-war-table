@@ -11,4 +11,4 @@ A study sets out a request, what exists today, the approach, the split into smal
 
 | ID | Title | Description | Created At | Updated At |
 | --- | --- | --- | --- | --- |
-| [S0001](S0001-war-table-installer.md) | War Table installer | How a command on the Commander's PATH installs and updates the War Table in any project, what it writes there, what must become portable in this repo first, and how the work splits into pull requests. | 2026-12-19T04:45:40Z | 2026-12-19T05:23:32Z |
+| [S0001](S0001-war-table-installer.md) | War Table installer | How a command on the Commander's PATH installs and updates the War Table in any project, what it writes there, what must become portable in this repo first, and how the work splits into pull requests. | 2026-12-19T04:45:40Z | 2026-12-19T05:59:13Z |

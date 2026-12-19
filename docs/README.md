@@ -5,7 +5,7 @@ Humans and AI agents read it alike.
 
 The design docs, the design studies and the decision ledgers each have their own index, while the question files and the backlog item files are indexed by [QUESTIONS.md](QUESTIONS.md) and [BACKLOG.md](BACKLOG.md).
 Each doc has a single purpose.
-How the docs are written is defined in [.claude/rules/documentation.md](../.claude/rules/documentation.md).
+How the docs are written is defined in [.claude/rules/documentation.md](../.claude/rules/documentation.md), with this repo's own additions in [.claude/rules/documentation-this-repo.md](../.claude/rules/documentation-this-repo.md).
 
 ## Contents
 

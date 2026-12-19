@@ -1,6 +1,7 @@
 ---
 paths:
   - "CLAUDE.md"
+  - ".claude/CLAUDE.md"
   - "AGENTS.md"
   - "README.md"
   - "docs/**"
@@ -8,11 +9,15 @@ paths:
 
 # Documentation rules
 
-This file is the single source of truth for how the repo's documentation is written. The design of the documentation system, and the reasons for its shape, are in [Documentation system](../../docs/design/0020-documentation-system.md). Read this file before editing any of these files:
+This file sets how the repo's documentation is written. What the records are for, and how the War Table uses them, is described in the [war party's guide](../war-table/README.md#the-records). Read this file before editing any of these files:
 
-- `CLAUDE.md` and `AGENTS.md`.
+- `CLAUDE.md` or `.claude/CLAUDE.md`, and `AGENTS.md`.
 - `README.md`.
 - Everything under `docs/`: the docs index, the design docs, the design studies, progress, the questions log, the backlog, and the decision registry with its ledgers.
+
+These rules make one assumption about where the repo is hosted: on GitHub. The diagrams, the logins and the issues named below rely on it.
+
+In a project the War Table is installed in, this file is replaced whenever the War Table is updated, so the project does not edit it. The project keeps its own additions to these rules, such as a process answer that changes how its docs are written, in a rule file of its own in `.claude/rules/` whose name starts with `documentation-`. These rules call it the project's own documentation rule. Read it together with this file. Where the two differ, the project's own documentation rule governs, and it names the rule of this file that it changes. A project that has none creates `.claude/rules/documentation-project.md` when it first needs one, with `paths` front matter that covers at least the files listed above, and with an opening sentence saying that it is read together with this file and governs where the two differ.
 
 ## Shared rules
 
@@ -30,9 +35,8 @@ Write them in well-organized prose, in complete sentences, with no agent-only sh
 
 ### Keeping docs in sync
 
-Update in the same pull request every doc that the change affects: `README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the design docs and this rule.
-The agent files in `agents/` are written from the design docs, so a change to a design doc also updates every agent file it affects.
-Pull requests are squash merged, so the change and its docs land together in one commit on `master`.
+Update in the same pull request every doc that the change affects: `README.md`, the project's instructions in `CLAUDE.md` or `AGENTS.md`, the design docs and the project's own documentation rule.
+That way the change and its docs land on the default branch together.
 Keep each index in sync with the front matter of the files it lists.
 
 ### Timestamps and IDs
@@ -54,7 +58,7 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 
 ### Who decides
 
-Ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
+Ranks are defined by the [chain of command](../war-table/README.md#the-chain-of-command) in the war party's guide.
 R1 and R2 decisions are the Commander's alone. R3 and R4 decisions are settled as the chain of command says, by the Quartermaster suggesting a decision that a fresh Proofmaster attacks.
 An agent makes an R5 decision alone, records it under its own role, such as `Quartermaster`, and tells the Commander it is theirs to change. An agent's role is the one it is acting in, such as `Forgemaster` or `Scout`. An agent that deals with the Commander directly is acting as the Quartermaster, whether or not it was started as one. An R6 choice is not recorded.
 An agent may still record a decision the Commander made, quoting the Commander's words.
@@ -63,9 +67,11 @@ An agent may still record a decision the Commander made, quoting the Commander's
 
 ### CLAUDE.md and AGENTS.md
 
-- `CLAUDE.md` is the entry point for AI agents: how to work in the repo and find your way around it.
+- One of `CLAUDE.md` and `AGENTS.md` holds the project's instructions. Here `CLAUDE.md` means the one at the root of the project or `.claude/CLAUDE.md`, whichever the project uses. A project needs only the one that holds its instructions.
+- When `CLAUDE.md` holds the instructions and the project also has an `AGENTS.md`, that `AGENTS.md` points to `CLAUDE.md` and holds no instructions of its own.
+- When `AGENTS.md` holds the instructions and the project also has a `CLAUDE.md`, that `CLAUDE.md` imports `AGENTS.md` and holds no instructions of its own. The import is the path after an `@`, written outside backticks, such as `@AGENTS.md` in a root `CLAUDE.md` or `@../AGENTS.md` in `.claude/CLAUDE.md`. A sentence or a link is not enough, because when both files exist Claude Code reads only `CLAUDE.md`, and it reads `AGENTS.md` only through the import.
+- The file that holds the instructions is the entry point for AI agents: how to work in the repo and find your way around it.
 - Write it dense and imperative, with exact commands and paths. It points to `docs/README.md` (the docs index) for the docs.
-- `AGENTS.md` stays a pointer to `CLAUDE.md` and holds no instructions of its own.
 
 ### README.md
 
@@ -152,11 +158,11 @@ The body is written in prose and follows the front matter with an H1 that repeat
 - `## Questions`: each decision the work needs, with a suggested rank and priority. Once a question is logged, link its file.
 - `## Risks and out of scope`.
 
-The Scout writes a study for a large topic, as described in [the Scout doc](../../docs/design/0011-scout.md).
+The Scout writes a study for a large topic.
 
 ### Lifecycle
 
-A study is committed and merged to `master` before the work it studies begins.
+A study is committed and merged to the default branch before the work it studies begins.
 It is a working artifact: the last pull request of the series it studied deletes the file and its index row, once what is worth keeping has moved into the design docs and the decisions.
 
 ## Progress
@@ -184,7 +190,7 @@ Each section opens with one short sentence on what belongs there. An empty secti
 ### Lifecycle
 
 - Update the file when work starts, when it waits on the Commander, and when it gets blocked or unblocked.
-- The pull request that lands an item on `master` removes it, because the generated release notes record landed work. Never keep finished items or history.
+- The pull request that lands an item on the default branch removes it. Never keep finished items or history.
 
 ## Questions
 
@@ -206,8 +212,8 @@ Every question file starts with YAML front matter holding exactly these keys. Th
 - `id`: the ID as a quoted string, such as `"Q0001"`.
 - `area`: the part of the system or project the question concerns.
 - `question`: one or two sentences. Quote the value if it contains a colon.
-- `rank`: `R1` to `R6`, as defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command).
-- `priority`: `P1` to `P4`, as defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
+- `rank`: `R1` to `R6`, as defined by the [chain of command](../war-table/README.md#the-chain-of-command).
+- `priority`: `P1` to `P4`, as defined in the [question priorities](../war-table/README.md#question-priorities) of the war party's guide.
 - `raisedBy`: `Commander` when it is the Commander, the agent's role such as `Quartermaster` for an agent, or the GitHub login for any other person. An agent is never named by its model, so never `Claude`.
 - `createdAt`: a UTC timestamp.
 
@@ -228,7 +234,7 @@ The log holds only open questions and is not a history. A question leaves it in 
 Answering a question takes these steps, all in the same pull request:
 
 - Record the answer as a decision in that day's ledger and in the registry, as described under [Decisions](#decisions). The decision's Context names the question's ID as plain text, because the question file is deleted.
-- Work the answer into the docs it affects: the relevant design doc, or `CLAUDE.md`, `README.md` or this rule for a process answer.
+- Work the answer into the docs it affects: the relevant design doc or, for a process answer, the project's instructions, `README.md` or the project's own documentation rule.
 - Update each `docs/PROGRESS.md` item that links to the question. Point it at the decision's ledger entry and move it to the section it now belongs in.
 - Delete the question file and its index row.
 
@@ -254,7 +260,7 @@ Every item file starts with YAML front matter holding exactly these keys. Their 
 - `id`: the ID as a quoted string, such as `"B0001"` or `"G0001"`.
 - `area`: the part of the system or project the item concerns.
 - `summary`: one or two sentences. Quote the value if it contains a colon.
-- `priority`: `C1` to `C4`, as defined in the [Priorities section of `docs/BACKLOG.md`](../../docs/BACKLOG.md#priorities).
+- `priority`: `C1` to `C4`, as defined in the [backlog priorities](../war-table/README.md#backlog-priorities) of the war party's guide.
 - `foundBy`: `Commander` when it is the Commander, the agent's role such as `Quartermaster` for an agent, or the GitHub login for any other person. An agent is never named by its model, so never `Claude`.
 - `createdAt`: a UTC timestamp.
 
@@ -306,7 +312,7 @@ Each decision is one section in its day's ledger, headed `## DNNNN: <short title
 Directly under the heading, a list holds the metadata:
 
 - Area: the part of the system or project the decision concerns.
-- Decision: the same one or two short sentences as in the registry. Entries D0001 to D0007 predate this rule and keep their longer Decision lines, because ledgers are append-only, so only their registry rows are shortened.
+- Decision: the same one or two short sentences as in the registry.
 - Decided By: `Commander` when it is the Commander, the agent's role such as `Quartermaster` for an agent, or the GitHub login for any other person. An agent is never named by its model, so never `Claude`.
 - Created At: a UTC timestamp.
 - Status: one of these three forms, where the ID and dates are illustrative:
@@ -321,11 +327,9 @@ The entry then has these subsections:
 - `### Commander's words`: required when the Commander decided. Quote their words verbatim as a blockquote, without fixing typos or wording. When the answer is short, such as "go with your recommendation", also quote the message they replied to. Omit this subsection for decisions made by an agent.
 - `### Consequences`: what changes as a result, linking each doc the decision updated.
 
-These subheadings repeat across entries, so `.markdownlint-cli2.jsonc` sets MD024 to `siblings_only`.
-
 ### Lifecycle
 
-A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes. There are two exceptions, each made once, on the Commander's explicit instruction: [D0010](../../docs/decisions/2026-12-18.md#d0010-the-commander), which renamed the Commander's title inside existing entries, and [D0039](../../docs/decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role), which changed the Decided By line of each entry an agent had decided, so that it names the agent's role.
+A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes.
 
 - To replace a decision, record a new decision in today's ledger, and have its Context link the old entry. In the same pull request, set the old entry's Status to the `Replaced by` form and remove the old row from the registry.
 - To remove a decision, set its Status to the `Removed` form with the reason, and remove its registry row in the same pull request.
