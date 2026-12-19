@@ -24,6 +24,7 @@ The steps that put findings in the backlog have no such exception:
 - `agents/quartermaster.md`, written from those documents, tells the Quartermaster to log each confirmed finding and snag, and a serious problem that was there before the change, in the backlog.
 
 What is missing is the exception at those steps, and what the Quartermaster does with such a finding instead. No design doc says.
+The war party's guide at `.claude/war-table/README.md` and the seeded `docs/BACKLOG.md` already state the proposed fix below, so they are ahead of the design docs until this gap is fixed.
 
 ## Proposed fix
 

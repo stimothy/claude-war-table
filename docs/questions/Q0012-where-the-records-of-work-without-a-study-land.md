@@ -25,7 +25,7 @@ For work without a study, [Studies and decisions](../design/0003-studies-and-dec
 
 What must be decided is which pull request that is when there is no study to carry the records. The answer goes into `docs/design/0003-studies-and-decisions.md` and `agents/quartermaster.md`.
 
-The rank is R3, because it shapes how the war party works in every project and is not hard to undo. The priority is P3, because the answer is needed before upcoming work starts: the audit of `README.md` and `CLAUDE.md` that [docs/PROGRESS.md](../PROGRESS.md) lists as up next is likely to fit in one pull request, and it needs the answer as soon as it raises a question.
+The rank is R3, because it shapes how the war party works in every project and is not hard to undo. The priority is P3, because the next work that fits in one pull request and raises a question needs the answer. The audit of `README.md` and `CLAUDE.md` recorded a decision in its own pull request, as option A would.
 
 ## Options
 

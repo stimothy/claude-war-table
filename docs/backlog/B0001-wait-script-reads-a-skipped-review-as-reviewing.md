@@ -27,6 +27,8 @@ This was found on pull request 21, which was stacked on pull request 20.
 When pull request 20 merged and the base of pull request 21 changed to `master`, CodeRabbit answered again, that time with a rate-limit notice. So it does respond to the change of base, but whether it would then have reviewed is not known.
 The CodeRabbit process in CLAUDE.md does not cover stacked pull requests either: it does not say what to expect once the base changes to `master`, or what to do if no review follows.
 
+The same misreading would follow on a pull request opened as a draft, if CodeRabbit skips drafts with a "Review skipped" comment, which its default settings are believed to do. This has not been confirmed on this repository. The War Table's process opens each pull request as a draft and marks it ready later.
+
 ## Proposed fix
 
 - Have the `coderabbit` mode recognize the "Review skipped" comment and print a third word, such as `skipped`, and document that word in the script's header and in CLAUDE.md.

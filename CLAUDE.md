@@ -23,13 +23,15 @@ Where things live: `agents/` is the source of the agent files, and `.claude/agen
 ## Commands
 
 - Lint: `npx markdownlint-cli2` (`--fix`, then review the diff and fix the rest by hand). Every `.md` file must pass before a PR.
-- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `checks` (until no check is pending), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until the merge gate below is met). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
+- Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `checks` (until no check is pending; a check that has not appeared yet is not waited for), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until no review thread is unresolved, CodeRabbit is not requesting changes, no check is pending and the branch merges cleanly; it prints `fail` and stops as soon as any check has failed, required or not, and `behind` when the branch is behind `master`). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
 - The poller and the `gh` commands below need the GitHub CLI, signed in.
 - Check the installer's shipped files: `bin/war-table --check`. Test the installer end to end: `scripts/test-war-table.sh` (it works only in throwaway repositories under a temporary folder; set `WAR_TABLE_TEST_SHELL=dash` to run the installer under `dash`). Run `bin/war-table --check` and `scripts/test-war-table.sh` in every PR that touches the installer, its test, `agents/`, `seed/`, `.claude/rules/documentation.md` or `.claude/war-table/`, and run `shellcheck bin/war-table scripts/*.sh`, where `shellcheck` is installed, in every PR that touches a shell script.
 - Never run `bin/war-table` on another project unless the Commander asks: that is work outside this repo, which is R1.
 - Do not invent build or test commands. There are none beyond these.
 
 ## Git and PR rules
+
+Git remotes and pull requests belong to the Quartermaster: it pushes, opens and merges pull requests and runs the CodeRabbit process below. Any other agent commits only to the branch its brief names, and never pushes, opens, changes or merges a pull request.
 
 - Work on a branch and open a PR. Name the branch `<type>/<short-kebab-summary>` with the Conventional Commits type of the PR title, such as `docs/record-initial-decisions`. Never push to `master` (a ruleset blocks it) and never force-push it. Open the PR with the template in `.github/pull_request_template.md`.
 - Squash merge only. PR titles and commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`).
@@ -47,7 +49,7 @@ Where things live: `agents/` is the source of the agent files, and `.claude/agen
 CodeRabbit is on the free tier and rate-limited. For each PR:
 
 1. After opening the PR, run `scripts/wait-for-pr.sh <n> coderabbit` in the background. It waits up to about 30 minutes for CodeRabbit's first comment. `reviewing` means a review is coming. `rate-limited`, or a timeout, means treat the PR as rate-limited.
-2. When rate-limited, CodeRabbit's status check is skipped and does not block the PR. Merge once the merge gate above is met (`scripts/wait-for-pr.sh <n> ready`).
+2. When rate-limited, CodeRabbit's status check is skipped and does not block the PR. Merge once the merge gate above is met (`scripts/wait-for-pr.sh <n> ready`). If `ready` prints `fail` for a check that is not required, handle the failure as [When a check fails](docs/design/0005-pull-request-and-merge.md#when-a-check-fails) says.
 3. A review with no findings is approved by CodeRabbit automatically. With findings, it usually requests changes.
 4. Read every thread. Validate each comment critically and never accept it blindly. Fix the valid ones, commit and push. Reply to every thread with the fix and its commit SHA, or with why it was declined.
 5. Never resolve CodeRabbit threads yourself. CodeRabbit reads your replies, answers with an emoji or a reply, and resolves a thread itself when it deems it resolved. After replying, wait for that with `scripts/wait-for-pr.sh <n> answered`.
