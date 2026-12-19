@@ -21,7 +21,6 @@ Nothing right now.
 
 This section lists work that is ready to start, in the order it should be picked up.
 
-- Once the agent files and the installer have landed, the Commander wants an audit of the root `README.md` and `CLAUDE.md`, to make sure each covers what it is supposed to.
 - After that audit, the Commander wants a review of the entire repo on Opus, to find contradictions, missing documentation, stale documentation and alignment issues.
 
 ## Blocked
