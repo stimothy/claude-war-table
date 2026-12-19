@@ -52,7 +52,7 @@ CodeRabbit is on the free tier and rate-limited. For each PR:
 
 ## Docs rules
 
-Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md). Read it before editing CLAUDE.md, README.md or anything under `docs/`.
+Docs are written per [.claude/rules/documentation.md](.claude/rules/documentation.md), the portable rule, and [.claude/rules/documentation-this-repo.md](.claude/rules/documentation-this-repo.md), this repo's own additions. Read both before editing CLAUDE.md, README.md or anything under `docs/` or `seed/`.
 
 - Progress: keep `docs/PROGRESS.md` current, and remove an item in the PR that lands it.
 - Ranks: every question and decision has a rank, R1 to R6, and is settled as the [chain of command](docs/design/0003-studies-and-decisions.md#the-chain-of-command) says ([docs/QUESTIONS.md](docs/QUESTIONS.md#ranks) summarizes it). R1 and R2 go to the Commander. The Quartermaster settles an R3, or an R4 whose date in the Commander's queue has passed, by suggesting a decision that a fresh Proofmaster attacks. Decide an R5 yourself, record it as a decision under your own role, such as `Quartermaster`, and tell the Commander it is theirs to change. Just do an R6.

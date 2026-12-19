@@ -37,8 +37,8 @@ flowchart TD
     person(["A person, such as the Commander"])
     agent(["An agent"])
     readme["README.md"]
-    claudemd["CLAUDE.md"]
-    agentsmd["AGENTS.md"]
+    instructions["CLAUDE.md or AGENTS.md: the project's instructions"]
+    other["The other of the two, where there is one"]
     index["docs/README.md: the docs index"]
     design["Design documents"]
     studies["Design studies"]
@@ -47,10 +47,10 @@ flowchart TD
     backlog["Backlog"]
     decisions["Decisions"]
     person -->|"starts at"| readme
-    agent -->|"starts at"| claudemd
-    agentsmd -->|"points to"| claudemd
+    agent -->|"starts at"| instructions
+    other -->|"points to or imports"| instructions
     readme -->|"points to"| index
-    claudemd -->|"points to"| index
+    instructions -->|"points to"| index
     index --> design
     index --> studies
     index --> progress
@@ -63,8 +63,8 @@ flowchart TD
 
 A project has two entry points, one for each kind of reader.
 `README.md` is for people. It says what the project is, how to set it up, how to find your way around it and how to develop in it, in well-written prose.
-`CLAUDE.md` is for agents. It is dense and imperative, with the exact commands and paths an agent needs to work in the project.
-`AGENTS.md` is only a pointer to `CLAUDE.md`, for an agent that looks for that name first, and it holds no instructions of its own so that the two can never disagree.
+The project's instructions are for agents. They are dense and imperative, with the exact commands and paths an agent needs to work in the project.
+They are kept in one of `CLAUDE.md` and `AGENTS.md`. When a project has both, the one that does not hold the instructions points to the other or imports it, so that an agent that looks for either name finds them. It holds no instructions of its own, so that the two can never disagree.
 
 Both entry points point to the docs index for everything else, so neither has to list every document.
 
@@ -91,7 +91,7 @@ By then, what was worth keeping has moved into the design documents and the deci
 
 `docs/PROGRESS.md` says where work stands right now: what is in progress, what waits on the Commander, what is next and what is blocked.
 It holds only unfinished work, and only work that spans more than one pull request or session, or that waits or is blocked.
-Work leaves it in the pull request that lands it, because the generated release notes already record what has landed.
+Work leaves it in the pull request that lands it, because progress keeps no history. In this repository, the generated release notes record what has landed.
 It is one of the records a restarted session reads to pick the work back up.
 
 ### Questions
@@ -120,7 +120,7 @@ This lets anyone trace why the project is the way it is, long after the conversa
 
 The parts differ most in what they keep.
 The design documents describe the system as it is now. Progress, the questions, the backlog and the registry hold only what is open or in force, and a study lives only as long as its series.
-The ledgers alone keep history, and the Git history and the generated release notes keep the rest.
+The ledgers alone keep history, and the Git history keeps the rest, together with the generated release notes in this repository.
 So a reader never has to work out which part of a document is still true: whatever a document holds, apart from a ledger, is current.
 
 ## The conventions
@@ -133,23 +133,28 @@ A few conventions run through every document in the system, and each has a reaso
 - **UTC timestamps.** Every timestamp is in UTC, and the ledgers are named by UTC day, so that times written by different people and agents on different machines can be compared directly.
 - **Link instead of copy.** A document links to the one that holds a fact rather than repeating it, because a copy goes out of date the first time the original changes.
 - **Work a change in where it belongs.** A change is written into the sentence, paragraph or section it concerns, never tacked onto the end, so that a document reads as one account rather than a pile of amendments. Index tables and the append-only ledger are the exceptions.
-- **The same pull request.** Every document a change affects is updated in the same pull request as the change, and the squash merge lands them together, so the default branch never holds a change without its documentation.
-- **Written for people and agents alike.** The shared documents are clear prose in complete sentences, with no shorthand that only an agent would follow, so that the Commander can read everything the agents read. The exception is `CLAUDE.md`, which is written for agents.
+- **The same pull request.** Every document a change affects is updated in the same pull request as the change, so they land on the default branch together, and the default branch never holds a change without its documentation.
+- **Written for people and agents alike.** The shared documents are clear prose in complete sentences, with no shorthand that only an agent would follow, so that the Commander can read everything the agents read. The exception is the project's instructions in `CLAUDE.md` or `AGENTS.md`, which are written for agents.
 - **Mermaid diagrams.** Where a picture explains better than words, the documents use a small Mermaid diagram, introduced by a sentence and with no colors or styles, so that it renders on GitHub in any theme.
 
-## The rule file
+## The rule files
 
 The [documentation rules](../../.claude/rules/documentation.md), in `.claude/rules/documentation.md`, are the single source of truth for how each document is written: its name, its front matter, its sections and its lifecycle.
-The rule file's `paths` front matter names the files it governs, so an agent has the rules loaded whenever it works on one of those files.
+They are the portable rule. Every sentence in them holds in any project, so the file can be copied into another project as it is. They assume only that the project is hosted on GitHub, they say "the default branch" and name no merge method, and they link to the war party's guide, `.claude/war-table/README.md`, for the chain of command and the priorities.
 
-This document and the rule file have different jobs.
+This repository's own additions are in a second rule file, [.claude/rules/documentation-this-repo.md](../../.claude/rules/documentation-this-repo.md), which is read together with the portable rule and is never copied into another project.
+It holds what is true only here: the squash merge onto `master`, `CONTRIBUTING.md` among the documents kept in sync, the agent files in `agents/` and the war party's guide being written from the design documents, how the seeds in `seed/` are written, the markdownlint setting, the exceptions in older ledger entries, the generated release notes as the reason finished work leaves progress, and the links to this repository's design documents and to the Ranks and Priorities sections of its questions log and backlog.
+
+Each rule file's `paths` front matter names the files it governs, so an agent has the rules loaded whenever it works on one of those files. This repository's own rule also names `seed/`, and tells an agent editing a seed to read the portable rule too.
+
+This document and the rule files have different jobs.
 This document explains the system and the reasons for its shape, and it changes only when the design changes.
-The rule file holds the exact formats an author follows while writing, and it is the only place they are written down, so that they cannot drift between two copies.
+The rule files hold the exact formats an author follows while writing, and each format is written down in only one of them, so that it cannot drift between two copies.
 
 ## What carries over and what is a project's own
 
-What carries over to every project is the structure and the conventions above: the entry points, the docs index, each kind of document with its purpose and its lifecycle, and the rules for writing them.
-What a project writes in them is its own: its design, its decisions, its questions, its backlog and its progress, and the commands and workflow in its `CLAUDE.md`.
+What carries over to every project is the structure and the conventions above: the entry points, the docs index, each kind of document with its purpose and its lifecycle, and the rules for writing them in the portable rule.
+What a project writes in them is its own: its design, its decisions, its questions, its backlog and its progress, and the commands and workflow in its instructions.
 If a project already keeps something that clashes with these documents, such as a decision log in another form, the Quartermaster asks the Commander before it changes it, as [What a project keeps](0007-records.md#what-a-project-keeps) says.
 
 Some of what this repository's files say is particular to this repository and does not carry over.
@@ -157,5 +162,6 @@ Some of what this repository's files say is particular to this repository and do
 - The Git and CodeRabbit rules in [CLAUDE.md](../../CLAUDE.md) are this repository's pull request workflow.
 - Two decisions, each made once on the Commander's instruction, are the exceptions to the append-only rule. Decision [D0010](../decisions/2026-12-18.md#d0010-the-commander) renamed the Commander's title inside existing ledger entries. Decision [D0039](../decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role) changed the Decided By line of each entry an agent had decided, so that it names the agent's role.
 - Decisions D0001 to D0007 keep longer Decision lines in their ledger entries, because they predate the rule that keeps a decision to one or two short sentences.
+- This repository's own rule file, which [The rule files](#the-rule-files) describes, and which records the two exceptions above.
 
 How the documentation system is set up in another project, including how the rule file gets there, is not defined yet. It is part of how the War Table is set up in a project, which is still open, as [What is not defined here](0001-architecture.md#what-is-not-defined-here) says.
