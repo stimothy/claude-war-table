@@ -73,14 +73,14 @@ npx markdownlint-cli2          # check
 npx markdownlint-cli2 --fix    # auto-fix what it can
 ```
 
-A change to the installer, or to any file it ships, also runs its check and its end-to-end test, which need only Git and a POSIX shell:
+After changing `agents/`, `seed/`, `.claude/rules/documentation.md` or anything in `.claude/war-table/`, commit the change, run `bin/war-table .` in the clone and commit what it writes, because `bin/war-table --check` compares this repository's own installed copy.
+
+Then run the installer's check and its end-to-end test, which need only Git and a POSIX shell. They apply to a change to the installer, or to any file it ships:
 
 ```sh
 bin/war-table --check          # check the files the installer ships
 scripts/test-war-table.sh      # install into throwaway repositories and check the results
 ```
-
-After changing `agents/`, `seed/`, `.claude/rules/documentation.md` or anything in `.claude/war-table/`, commit the change, run `bin/war-table .` in the clone and commit what it writes, because `bin/war-table --check` compares this repository's own installed copy.
 
 - Nobody pushes to `master`; every change is made on a branch named `<type>/<short-kebab-summary>` and goes through a pull request. Pull requests are squash-merged, and their titles follow [Conventional Commits](https://www.conventionalcommits.org/), whose type, such as `docs` or `fix`, also starts the branch name.
 - Two checks are required: `markdownlint` and `release-label`. The `installer` check, which checks and tests the installer, and the `shellcheck` check, which lints every shell script, also run on every pull request, and are not required. The branch must be up to date with `master`, which you do by rebasing onto it and pushing with `git push --force-with-lease`.

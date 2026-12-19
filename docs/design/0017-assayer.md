@@ -3,7 +3,7 @@ id: "0017"
 title: Assayer
 description: "The agent with two distinct jobs: reviewing a change for soundness, tests and simplicity, and, as a fresh instance, validating other reviewers' findings."
 createdAt: 2026-12-18T06:26:38Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-19T08:43:00Z
 ---
 
 # Assayer
@@ -70,5 +70,5 @@ If every reviewer found no issues, no validating Assayer is needed. If a reviewe
 
 - **Fix anything.** It reports. It may break a copy of the code and write test files, but only in its own worktree or scratch folder, and it undoes them before it reports.
 - **Re-review the change while validating.** That is the whole reason for a separate instance.
-- **Read files that its brief does not list.** Reviewers do not read each other's files, and only the validator reads them all, as the [war party](0009-war-party.md#files-and-handoffs) document explains.
+- **Read files in the job's folder that its brief does not list.** Reviewers do not read each other's files, and only the validator reads them all, as the [war party](0009-war-party.md#files-and-handoffs) document explains.
 - **Report to look busy.** "No issues found" is a good result.

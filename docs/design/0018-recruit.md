@@ -3,7 +3,7 @@ id: "0018"
 title: Recruit
 description: The agent that tries what a finished series added, as a first-time user would, and reports the snags it meets.
 createdAt: 2026-12-18T06:26:38Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-19T08:43:00Z
 ---
 
 # Recruit
@@ -58,4 +58,4 @@ A fresh [Assayer](0017-assayer.md#job-two-validating-findings) checks each snag 
 - **Learn the product from its internals.** Reading the source would make it an insider, and then it would miss what an outsider cannot find.
 - **Touch what lies outside its trial.** If the product writes outside the Recruit's worktree, such as settings in a home directory, it points the product at its scratch folder. If the product changes git state or configuration, it uses the product in a new repository there. Live services, real data and real credentials are never touched.
 - **Report to look busy.** It does not invent a snag to have one.
-- **Read files that its brief does not list.** The rest could tell it what a first-time user would not know. The [war party](0009-war-party.md#briefs) document describes what a brief lists.
+- **Read files in the job's folder that its brief does not list.** The others there could tell it what a first-time user would not know. The [war party](0009-war-party.md#briefs) document describes what a brief lists.
