@@ -3,7 +3,7 @@ id: "0022"
 title: Installer
 description: How the war-table command installs the War Table into a project and updates it there, what it writes and never touches, how a re-run decides for each file, the install record, the safety limits, and how the installer is checked.
 createdAt: 2026-12-19T06:14:25Z
-updatedAt: 2026-12-19T06:23:14Z
+updatedAt: 2026-12-19T07:03:10Z
 ---
 
 # Installer
@@ -74,12 +74,14 @@ seed docs/README.md
 
 - Lines starting with `#` are comments. Every other line is a keyword, a space and a value.
 - `version` and `commit` come first. They are described under [Updating and the recorded version](#updating-and-the-recorded-version).
-- Each `owned` line holds the hash of the content the installer wrote, a space and the path, in order of path. The hash comes from `git hash-object --no-filters`, computed in the project's repository, so git's line-ending conversion never changes it. Where both files are at hand, the installer compares their bytes with `cmp` instead.
+- Each `owned` line holds the hash of the content the installer wrote, a space and the path, in order of path. The hash comes from `git hash-object --no-filters`, computed in the project's repository, so no filter of the project's runs. Where both files are at hand, the installer compares their bytes with `cmp` instead.
 - Each `seed` line holds a path on the handled list, in order of path.
 
 The record holds no time of the run, and the installer rewrites it only when its content differs. So running the same version twice leaves `git status` clean.
 
-The record is also the boundary for deletions, so the installer validates it before using it for anything. Every line must have one of the forms above. Every path must be relative, must hold no `.` or `..` component, and must use only letters, digits, `.`, `_`, `-` and `/`. Every owned path must lie under `.claude/`, and must be neither the record itself nor a project's own documentation rule. A path listed twice is refused. If the record fails, the run stops with an error before anything is written or deleted.
+The hash is of the bytes on disk. In a project whose git converts line endings when it checks files out, the record and the owned files arrive with carriage returns, so the installer refuses the record and would see every owned file as edited. Its message names the remedy: add the line `.claude/** -text` to the project's `.gitattributes`, so that git checks those files out unchanged, check the files under `.claude/` out again, and run the installer again.
+
+The record is also the boundary for updates and deletions, so the installer validates it before using it for anything. Every line must have one of the forms above. Every path must be relative, must hold no `.` or `..` component, and must use only letters, digits, `.`, `_`, `-` and `/`. An owned path must be one of three forms, which are the only places the War Table installs: `.claude/rules/documentation.md`, or a Markdown file directly in `.claude/agents/` or in `.claude/war-table/`. So the record itself and a project's own documentation rule are never owned, and an older installer refuses a newer record that owns a file anywhere else. An owned path that differs from a file this version ships only by case is refused, because on a file system that ignores case it would name that file. A path listed twice is refused. If the record fails, the run stops with an error before anything is written or deleted.
 
 ## How a re-run decides
 
@@ -122,7 +124,7 @@ flowchart TD
 - **An identical file** that is missing from the record, or recorded with an older hash, is adopted into the record without asking, because nothing is lost.
 - **An owned file the project edited, or a file at an owned path that the installer never wrote**, is kept unless the person says to overwrite it. The installer asks only when both its input and its output are a terminal. With none, such as when an agent runs it, it keeps the file. It reports every kept file, so the person can compare it with the new version. The record keeps the old hash of a kept file, or no line for one it never installed, so the next run asks again.
 - **A kept `.claude/rules/documentation.md`** makes the install incomplete, because the agents and the seeds point to that rule. The installer says so prominently, and tells the person to move the project's own rules into a file such as `.claude/rules/documentation-project.md` and run it again.
-- **A file the record owns that this version no longer ships** is deleted only when it is as installed. Otherwise it is kept and reported, and the record keeps its line, so it is reported on every run until the person removes it.
+- **A file the record owns that this version no longer ships** is deleted only when it is as installed, is a regular file, and no folder on its way is a symbolic link. Otherwise it is kept and reported, and the record keeps its line, so it is reported on every run until the person removes it.
 - **A seed** is written only when its path is missing and is not on the handled list. A path goes on the list when the installer writes the seed or finds a file already there, and the list is never used to delete. So a seed the project deleted, renamed or retired does not come back, while a seed that is new in a later version still arrives. The installer lists the `docs/` files it found already there, because reconciling them with the War Table's records is the Quartermaster's work in the project.
 - **A lost record** means the installer cannot tell what it installed. Every owned file is then adopted when identical or kept when not, and the seeds the project deleted come back once.
 
@@ -148,11 +150,11 @@ flowchart TD
     suggest --> mark
 ```
 
-A project has an entry point when it has a root `CLAUDE.md`, a `.claude/CLAUDE.md`, or an `AGENTS.md` anywhere in the repository, tracked or untracked and not ignored. Only a project with none of these gets the seeded `CLAUDE.md`, which points to the docs index, the guide and the rule and says how to start the Quartermaster, and the seeded `AGENTS.md`, a one-line pointer to it. The installer generates no `@AGENTS.md` import, because once a `CLAUDE.md` exists, Claude Code reads the `CLAUDE.md` files only, so every nested `AGENTS.md` would silently stop loading.
+A project has an entry point when it has a root `CLAUDE.md`, a `.claude/CLAUDE.md` or a root `AGENTS.md`, whether or not git ignores it, or an `AGENTS.md` anywhere else in the repository that is tracked, or untracked and not ignored. A root `AGENTS.md` counts even when ignored, because the installer would otherwise overwrite it. Only a project with none of these gets the seeded `CLAUDE.md`, which points to the docs index, the guide and the rule and says how to start the Quartermaster, and the seeded `AGENTS.md`, a one-line pointer to it. The installer generates no `@AGENTS.md` import, because once a `CLAUDE.md` exists, Claude Code reads the `CLAUDE.md` files only, so every nested `AGENTS.md` would silently stop loading.
 
 In every other case it writes neither and prints the lines it suggests adding to whichever file holds the project's instructions. It adds that when the project keeps its instructions in `AGENTS.md` beside a `CLAUDE.md`, that `CLAUDE.md` must import `AGENTS.md` with an `@` line, because a sentence or a link is not enough.
 
-Both paths go on the handled list either way. So an entry point is never seeded twice, and a project that later removes its own entry point does not get a lone pointer to a file that is gone. On the run that decides the entry points, the installer also prints a line the person could add to the project's `README.md`.
+The two are written only to paths that are still missing when the installer writes them. If either appeared in the meantime, the run stops, so the pair is never split. Both paths go on the handled list either way. So an entry point is never seeded twice, and a project that later removes its own entry point does not get a lone pointer to a file that is gone. On the run that decides the entry points, the installer also prints a line the person could add to the project's `README.md`.
 
 ## Updating and the recorded version
 
@@ -168,11 +170,13 @@ The record's first lines name the version installed:
 
 The installer writes into other projects on the Commander's machine, so it holds to these limits.
 
-- **It writes only inside the project.** Before it writes or deletes anything, it checks that every folder on the way to every path it ships, and to the record, resolves inside the project, so a `.claude` or `docs` folder that is a symbolic link out of the project is refused. Each file it will write or delete must be a regular file or missing, never a symbolic link. One path that fails stops the whole run before anything is written. A symbolic link at an owned path is kept and reported, and one at a seed path counts as a file already there, so the installer never writes through a link.
+- **It must know the home directory.** `HOME` must be set to the absolute path of an existing folder, or the run stops, so that the refusal of the home directory can never be skipped.
+- **It writes only inside the project.** Before it writes or deletes anything, it checks that every folder on the way to every path it ships, and to the record, resolves inside the project, so a `.claude` or `docs` folder that is a symbolic link out of the project is refused. Each file it will write or delete must be a regular file or missing, never a symbolic link. One path that fails stops the whole run before anything is written. It runs these checks again right before it writes, after any question it asks, and a file it means to create must still be missing then, so a change to the project while it waited is never written over. A symbolic link at an owned path is kept and reported, and one at a seed path counts as a file already there, so the installer never writes through a link. It never deletes a link, or through a folder link.
 - **It writes only the fixed list of files** that the clone defines, and the seeds.
 - **It never overwrites a file it did not install, or that was edited since, without asking.** With no terminal to ask on, it keeps the file.
 - **It never edits an entry point**, and seeds the two only in a project that has none.
 - **It deletes only owned files that are as installed**, listed in a record it has validated.
+- **It trusts the record.** The record is the boundary for updates and deletions: within the three places the War Table installs, the installer overwrites or deletes what the record says it installed, when the file still matches. So a change to the record deserves the same review as a change to code.
 - **It runs nothing downloaded and nothing from the project.** It makes no network request, sources nothing, and treats every file in the project as data. The git commands it runs in the project only read, turn off `core.fsmonitor` and hash with `--no-filters`, so the project's git configuration cannot make them start a file system monitor or a clean filter. Every expansion is quoted, and every path it writes comes from the clone and uses only plain characters.
 - **It prints what it will do before it writes**, and `--dry-run` stops there.
 - **It contains no secrets and writes none**, and it adds no hook, permission rule, permission mode or settings file.
@@ -183,7 +187,7 @@ Running the installer on another project is work outside this repository, so thi
 
 `war-table --check`, run from the clone, checks the files the installer ships, writes nothing, and lists every problem it finds:
 
-- **An owned file that is not self-contained**: a link into `docs/design/`, a link that leaves the installed files when resolved from the path it is installed at, or a decision, question, study, defect or gap ID. IDs in code spans and code blocks are ignored, because the rule shows examples there.
+- **An owned file that is not self-contained**: a link that resolves into `docs/design/`, a full URL into a `docs/design/` folder, a link that leaves the installed files when resolved from the path it is installed at, or a decision, question, study, defect or gap ID. IDs in code spans and code blocks are ignored, because the rule shows examples there.
 - **A seed link that lands nowhere**: a link in a seed, resolved from the path the seed is installed at, that does not land on a file the installer puts in a project.
 - **A drifted copy**: when this repository has its own install record, anything a run of the installer on this repository would change, apart from the record's version lines. This catches a copy in `.claude/agents/` that differs from `agents/`. This repository has no install record yet, so this part is skipped, and the check says so.
 
@@ -191,7 +195,7 @@ The check does not run the Markdown linter. The required `markdownlint` check al
 
 ## How the installer is tested
 
-`scripts/test-war-table.sh` runs the installer against throwaway git repositories and prints a pass or fail line for each case. It makes every repository under one temporary folder, sets `HOME` to a folder under it for the whole run, removes the folder at the end, and runs the installer with no terminal. It covers a fresh install, a second run that changes nothing, each kind of existing entry point, edited and foreign files, an adopted identical file, deleted seeds and a lost record, a version that drops a file, the refusals, an invalid record, a `.claude` or `docs` folder that leads out of the project, symbolic links at an owned or a seed path, `--dry-run`, a project path with a space reached through a link to the installer, and a project's own documentation rule. Asking on a terminal is the one behavior it does not cover, because it runs with no terminal. The installer runs under the shell named by `WAR_TABLE_TEST_SHELL`, which defaults to `sh`.
+`scripts/test-war-table.sh` runs the installer against throwaway git repositories and prints a pass or fail line for each case. It makes every repository under one temporary folder, sets `HOME` to a folder under it for the whole run, removes the folder at the end, and runs the installer with no terminal. It covers a fresh install, a second run that changes nothing, each kind of existing entry point, edited and foreign files, an adopted identical file, deleted seeds and a lost record, a version that drops a file, the refusals, an invalid record, a `.claude` or `docs` folder that leads out of the project, symbolic links at an owned or a seed path, `--dry-run`, a project path with a space reached through a link to the installer, and a project's own documentation rule. It also covers updating a file as installed and adopting one recorded with an older hash, the recorded version and its `-dirty` mark, a record that would reach outside the War Table's folders or through a folder link, an ignored root `AGENTS.md`, `HOME` unset, empty or relative, a placeholder in an owned file, and input on a run that has no terminal. It does not cover asking on a terminal, because it runs with none, a file system that ignores case, because the workflow runs on Linux, or a project whose git converts line endings on checkout. The installer runs under the shell named by `WAR_TABLE_TEST_SHELL`, which defaults to `sh`.
 
 The workflow job `installer`, in `.github/workflows/installer.yml`, runs on every pull request. It runs `bin/war-table --check`, then the test, on Ubuntu, where `sh` is `dash`. The `shellcheck` job of the Lint workflow, in `.github/workflows/lint.yml`, lints the installer, its test and every other shell script in `scripts/` on every pull request. Neither job is a required check.
 

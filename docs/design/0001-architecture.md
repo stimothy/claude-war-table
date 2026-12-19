@@ -3,7 +3,7 @@ id: "0001"
 title: Architecture
 description: "What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here."
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-19T06:14:25Z
+updatedAt: 2026-12-19T07:03:10Z
 ---
 
 # Architecture
@@ -152,7 +152,7 @@ A few ideas explain most of the rules in the other documents.
 - **Context is a cost.** The Quartermaster's session lasts for the whole of the work, so everything it reads is carried along from then on. It hands work to other agents and takes back short results, unless doing a small job itself is plainly cheaper.
 - **A failure becomes a rule.** When something goes wrong, the fix covers the whole class of mistake, and the lesson is built into a check or a written rule so that it does not come back.
 
-## What is not defined here
+## Models, agent files and the installer
 
 These documents define the roles, the process and the rules.
 How each role's model, effort and cache duration are chosen is defined in [Models, effort and cache](0019-models-effort-and-cache.md).

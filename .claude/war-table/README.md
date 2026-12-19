@@ -160,7 +160,7 @@ The War Table was put into this project by the `war-table` command, run from a c
 - **Owned files**, which the installer updates on every run: the agent files in `.claude/agents/`, the documentation rule `.claude/rules/documentation.md`, and this guide. The project does not edit them, because an update replaces them. The project keeps its own additions to the documentation rule in a rule file of its own in `.claude/rules/` whose name starts with `documentation-`, such as `.claude/rules/documentation-project.md`, which the installer never touches.
 - **Seeds**, written once and the project's own from then on: the records under `docs/` that were missing, and, only when the project had no `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` at all, a root `CLAUDE.md` and an `AGENTS.md` that points to it.
 
-It also wrote its record, `.claude/war-table/installed.txt`, which names the version installed, lists each owned file with the hash of what was installed, and lists the seed paths it has handled. Commit the record with the rest.
+It also wrote its record, `.claude/war-table/installed.txt`, which names the version installed, lists each owned file with the hash of what was installed, and lists the seed paths it has handled. Commit the record with the rest. The installer trusts the record: it updates and deletes the files the record says it installed, when they still match. So review a change to the record as carefully as a change to code.
 
 The installer never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, and never writes a settings file, a hook or a permission rule. When the project already had an entry point, it printed the lines to add to the file that holds the project's instructions. It never overwrites a file it did not install, or one edited since, unless the person running it says so on a terminal, and it reports every file it kept. If it kept the project's own `.claude/rules/documentation.md`, the install is incomplete until that file is replaced, because the agents and the records point to the War Table's rule.
 
@@ -169,6 +169,8 @@ The installer never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, a
 To update the War Table here, update the clone, usually with `git pull`, and run `war-table` again in this project. It overwrites each owned file that is unchanged since it was installed, keeps and reports each one that was edited, deletes an owned file that the new version no longer ships only when it is unchanged, and adds any seed that is new in that version. It never brings back a seed the project deleted. Run `war-table --dry-run` first to see what it would do. Review the changes with `git status` and commit them, record included.
 
 If the record is lost, the installer no longer knows which seeds it handled, so each seed the project deleted comes back once, on the next run.
+
+If the project's git converts line endings when it checks files out, the installer refuses the record and would see every owned file as edited. Add the line `.claude/** -text` to the project's `.gitattributes`, check the files under `.claude/` out again, and run `war-table` again.
 
 ## Removing the War Table
 

@@ -104,6 +104,16 @@ run() {
   RC=$?
 }
 
+# run_input INPUT DIR ARGS...: run the installer in DIR with INPUT on its
+# standard input, which is still not a terminal.
+run_input() {
+  _in=$1
+  _dir=$2
+  shift 2
+  (cd "$_dir" && printf '%s' "$_in" | "$SH" "$INSTALLER" "$@") >"$OUT" 2>&1
+  RC=$?
+}
+
 # run_with INSTALLER DIR ARGS...: run another copy of the installer.
 run_with() {
   _inst=$1
@@ -169,6 +179,7 @@ check "2. a second run exits 0" rc_is 0
 check "2. a second run leaves git status clean" is_clean "$R"
 check "2. a second run says there is nothing to do" out_has "nothing to do"
 check "2. a second run does not rewrite the record" out_lacks "record   $REC"
+check "2. a second run says that nothing changed" out_has "Done. Nothing changed."
 
 # 3. A project that already has an entry point gets none written.
 R=$TMP/r3a
@@ -241,6 +252,12 @@ check "4. an edited owned file keeps its old hash in the record" test "$(recorde
 run "$R" "$R"
 check "4. an edited owned file is still kept on the next run" grep -q '^A local edit.$' "$R/.claude/agents/scout.md"
 check "4. an edited owned file is still reported on the next run" out_has "  .claude/agents/scout.md"
+check "4. the report names the file to compare with" out_has ".claude/agents/scout.md (this version: $CLONE/agents/scout.md)"
+run_input 'y
+y
+y
+' "$R" "$R"
+check "4. with no terminal, a y on the input does not overwrite an edited file" grep -q '^A local edit.$' "$R/.claude/agents/scout.md"
 
 # 5. A file the installer never wrote is kept, and a kept rule means an
 # incomplete install.
@@ -308,8 +325,16 @@ commit_all "$R"
 echo "A local edit." >>"$R2/.claude/agents/recruit.md"
 commit_all "$R2"
 rm "$C2/agents/recruit.md"
+before=$(recorded_hash "$R" .claude/agents/scout.md)
+echo "A change in the newer version." >>"$C2/agents/scout.md"
+echo "A change in the newer version." >>"$C2/agents/raider.md"
+cp "$C2/agents/raider.md" "$R/.claude/agents/raider.md"
 run_with "$C2/bin/war-table" "$R" "$R"
 check "8. a dropped file that is unchanged: exits 0" rc_is 0
+check "8. an owned file as installed is updated to the newer version" cmp -s "$C2/agents/scout.md" "$R/.claude/agents/scout.md"
+check "8. ... and its recorded hash changes" test "$(recorded_hash "$R" .claude/agents/scout.md)" != "$before"
+check "8. a file identical to the newer version but recorded with an older hash is adopted" out_has "adopt    .claude/agents/raider.md"
+check "8. ... and nothing is reported as kept" out_lacks "Kept, not overwritten"
 check "8. a dropped file that is unchanged is deleted" test ! -e "$R/.claude/agents/recruit.md"
 check "8. a dropped file that is unchanged leaves the record" not_recorded "$R" .claude/agents/recruit.md
 run_with "$C2/bin/war-table" "$R2" "$R2"
@@ -336,6 +361,20 @@ run "$TMP" "$TMP/home-link"
 check "9. a symbolic link to the home directory is refused" rc_fails
 run "$TMP" --dry-run /
 check "9. / is refused" rc_fails
+check "9. / is refused by name" out_has "refusing to install into /"
+R=$TMP/r9b
+newrepo "$R"
+(unset HOME && cd "$R" && "$SH" "$INSTALLER" "$R") </dev/null >"$OUT" 2>&1
+RC=$?
+check "9. with HOME unset, the run stops" rc_fails
+check "9. ... and says why" out_has "HOME is not set"
+(cd "$R" && HOME='' "$SH" "$INSTALLER" "$R") </dev/null >"$OUT" 2>&1
+RC=$?
+check "9. with HOME empty, the run stops" rc_fails
+(cd "$R" && HOME=home "$SH" "$INSTALLER" "$R") </dev/null >"$OUT" 2>&1
+RC=$?
+check "9. with HOME relative, the run stops" rc_fails
+check "9. ... and nothing is written" test ! -e "$R/.claude"
 
 # 10. An invalid record stops the run before anything is written or deleted.
 R=$TMP/r10
@@ -344,9 +383,11 @@ echo "A file of the project." >"$R/README.md"
 echo "Outside." >"$TMP/sentinel.md"
 mkdir -p "$R/.claude/rules"
 echo "The project's own rule." >"$R/.claude/rules/documentation-project.md"
+echo '{}' >"$R/.claude/settings.json"
 run "$R" "$R"
 commit_all "$R"
 cp "$R/$REC" "$TMP/good-record"
+h_settings=$(git -C "$R" hash-object --no-filters "$R/.claude/settings.json")
 h_readme=$(git -C "$R" hash-object --no-filters "$R/README.md")
 h_sentinel=$(git -C "$R" hash-object --no-filters "$TMP/sentinel.md")
 h_rule=$(git -C "$R" hash-object --no-filters "$R/.claude/rules/documentation-project.md")
@@ -358,7 +399,7 @@ bad_record() {
   check "10. a record holding $1 stops the run" rc_fails
   check "10. ... and says the record is not valid" out_has "is not valid"
   check "10. ... and nothing is written: a missing owned file stays missing" test ! -e "$R/.claude/agents/scout.md"
-  check "10. ... and nothing is deleted" test -f "$TMP/sentinel.md" -a -f "$R/README.md" -a -f "$R/.claude/rules/documentation-project.md"
+  check "10. ... and nothing is deleted" test -f "$TMP/sentinel.md" -a -f "$R/README.md" -a -f "$R/.claude/rules/documentation-project.md" -a -f "$R/.claude/settings.json"
   git -C "$R" checkout -q -- .
 }
 bad_record "an absolute owned path" "owned $h_sentinel $TMP/sentinel.md"
@@ -368,6 +409,15 @@ bad_record "a project's own documentation rule" "owned $h_rule .claude/rules/doc
 bad_record "an absolute seed path" "seed /etc/passwd"
 bad_record "an unknown line" "delete README.md"
 bad_record "a path listed twice" "$(grep '^owned .* .claude/agents/scout.md$' "$TMP/good-record")"
+bad_record "a .claude/ file war-table never ships" "owned $h_settings .claude/settings.json"
+bad_record "a file in a subfolder of .claude/agents/" "owned $h_settings .claude/agents/sub/x.md"
+bad_record "a path that differs from a shipped one only by case" "owned $h_settings .claude/agents/Scout.md"
+sed 's/$/'"$(printf '\r')"'/' "$TMP/good-record" >"$R/$REC"
+run "$R" "$R"
+check "10. a record with Windows line endings stops the run" rc_fails
+check "10. ... and names the cause and the remedy" out_has ".claude/** -text"
+check "10. ... and does not suggest removing the record" out_lacks "remove it"
+git -C "$R" checkout -q -- .
 
 # 11. A .claude or docs folder that is a symbolic link out of the project.
 R=$TMP/r11a
@@ -444,6 +494,86 @@ check "14. a project's own documentation rule is left untouched" grep -q "^The p
 check "14. a project's own documentation rule is not in the record" not_recorded "$R" .claude/rules/documentation-project.md
 check "14. the install writes only one rule file" test "$(ls "$R/.claude/rules")" = "documentation-project.md
 documentation.md"
+
+# 15. A root AGENTS.md that git ignores is an entry point all the same.
+R=$TMP/r15
+newrepo "$R"
+echo "AGENTS.md" >"$R/.gitignore"
+echo "My own agent instructions." >"$R/AGENTS.md"
+cp "$R/AGENTS.md" "$TMP/agents-before"
+commit_all "$R"
+run "$R" "$R"
+check "15. an ignored root AGENTS.md: exits 0" rc_is 0
+check "15. an ignored root AGENTS.md is left as it was" cmp -s "$TMP/agents-before" "$R/AGENTS.md"
+check "15. an ignored root AGENTS.md: no CLAUDE.md is written" no_root_entry_points "$R"
+check "15. an ignored root AGENTS.md: the lines to add are suggested" out_has "claude --agent quartermaster"
+
+# 16. A record never makes the installer delete through a folder link.
+R=$TMP/r16
+newrepo "$R"
+echo "A file of the project." >"$R/README.md"
+run "$R" "$R"
+commit_all "$R"
+rm -rf "$R/.claude/agents"
+ln -s .. "$R/.claude/agents"
+echo "owned $(git -C "$R" hash-object --no-filters "$R/README.md") .claude/agents/README.md" >>"$R/$REC"
+commit_all "$R"
+run "$R" "$R"
+check "16. a file under a folder link is never deleted" grep -q '^A file of the project.$' "$R/README.md"
+check "16. ... and the plan says why" out_has "never deletes a link, through a folder link"
+
+# 17. A folder or a record that is a link out of the project.
+R=$TMP/r17a
+newrepo "$R"
+mkdir "$TMP/outside5"
+mkdir -p "$R/.claude"
+ln -s "$TMP/outside5" "$R/.claude/agents"
+run "$R" "$R"
+check "17. a .claude/agents link out of the project is refused" rc_fails
+check "17. nothing is written through the .claude/agents link" test -z "$(ls -A "$TMP/outside5")"
+R=$TMP/r17b
+newrepo "$R"
+# An empty file outside, which would pass as an empty record.
+: >"$TMP/outside6.txt"
+mkdir -p "$R/.claude/war-table"
+ln -s "$TMP/outside6.txt" "$R/$REC"
+run "$R" "$R"
+check "17. a record that is a link out of the project is refused" rc_fails
+check "17. nothing is written through the record link" test ! -s "$TMP/outside6.txt"
+check "17. nothing else is written in the project" test ! -e "$R/docs" -a ! -e "$R/CLAUDE.md"
+
+# 18. The install-time placeholder in an owned file is copied as it is.
+C4=$TMP/clone4
+mkdir -p "$C4/.claude/rules" "$C4/.claude/war-table"
+cp -R "$CLONE/bin" "$CLONE/agents" "$CLONE/seed" "$C4/"
+cp "$CLONE/.claude/rules/documentation.md" "$C4/.claude/rules/"
+cp "$CLONE"/.claude/war-table/*.md "$C4/.claude/war-table/"
+echo "The token WAR_TABLE_INSTALLED_AT is replaced only in seeds." >>"$C4/.claude/war-table/README.md"
+R=$TMP/r18
+newrepo "$R"
+run_with "$C4/bin/war-table" "$R" "$R"
+check "18. an owned file holding the placeholder is copied as it is" cmp -s "$C4/.claude/war-table/README.md" "$R/.claude/war-table/README.md"
+commit_all "$R"
+run_with "$C4/bin/war-table" "$R" "$R"
+check "18. ... and a re-run does not report it as edited" out_has "nothing to do"
+
+# 19. The version recorded from a tagged clone, and the mark for changes.
+C3=$TMP/clone3
+mkdir -p "$C3/.claude/rules" "$C3/.claude/war-table"
+cp -R "$CLONE/bin" "$CLONE/agents" "$CLONE/seed" "$C3/"
+cp "$CLONE/.claude/rules/documentation.md" "$C3/.claude/rules/"
+cp "$CLONE"/.claude/war-table/*.md "$C3/.claude/war-table/"
+newrepo "$C3"
+git -C "$C3" tag v9.9.9
+R=$TMP/r19
+newrepo "$R"
+run_with "$C3/bin/war-table" "$R" "$R"
+check "19. a tagged clone records its tag" grep -q '^version v9.9.9$' "$R/$REC"
+check "19. ... and its full commit" grep -q "^commit $(git -C "$C3" rev-parse HEAD)\$" "$R/$REC"
+commit_all "$R"
+echo "An untracked file." >"$C3/untracked.txt"
+run_with "$C3/bin/war-table" "$R" "$R"
+check "19. a clone with uncommitted changes records the -dirty mark" grep -q '^version v9.9.9-dirty$' "$R/$REC"
 
 echo
 echo "$PASSED passed, $FAILED failed (installer run with $SH)."

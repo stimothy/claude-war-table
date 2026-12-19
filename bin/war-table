@@ -23,6 +23,7 @@ unset CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR \
 
 nl='
 '
+cr=$(printf '\r')
 REC=.claude/war-table/installed.txt
 REPLY=
 
@@ -221,9 +222,12 @@ check_target() {
   physical "$1" || die "cannot enter $1"
   T=$REPLY
   [ "$T" != / ] || die "refusing to install into /"
-  if [ -n "${HOME-}" ] && physical "$HOME"; then
-    [ "$T" != "$REPLY" ] || die "refusing to install into the home directory ($T)"
-  fi
+  case ${HOME-} in
+    /*) ;;
+    *) die "HOME is not set to an absolute path, so war-table cannot tell the home directory, which it never installs into; set HOME and run it again" ;;
+  esac
+  physical "$HOME" || die "HOME ($HOME) is not a folder war-table can enter, so it cannot tell the home directory, which it never installs into"
+  [ "$T" != "$REPLY" ] || die "refusing to install into the home directory ($T)"
   _top=$(git -C "$T" -c core.fsmonitor=false rev-parse --show-toplevel 2>/dev/null </dev/null) ||
     die "$T is not in a git work tree; war-table installs only into the top level of one"
   physical "$_top" || die "cannot enter $_top"
@@ -291,10 +295,13 @@ check_shipped_folders() {
   done
 }
 
-# check_plan ACTIONS: stop unless every path whose action is one of ACTIONS
-# (a space-separated list) can be written or deleted safely.
+# check_plan ACTIONS NEW-ACTIONS: stop unless every path whose action is one
+# of ACTIONS (a space-separated list) can be written or deleted safely, and
+# every path whose action is one of NEW-ACTIONS is still missing, so that a
+# file that appeared since the plan was made is never overwritten.
 check_plan() {
   _acts=" $1 "
+  _new=" $2 "
   set -f
   _ifs=$IFS
   IFS=$nl
@@ -306,6 +313,31 @@ check_plan() {
     case $_acts in
       *" ${_line%% *} "*) check_dest "${_line##* }" ;;
     esac
+    case $_new in
+      *" ${_line%% *} "*)
+        if [ -e "$T/${_line##* }" ] || [ -L "$T/${_line##* }" ]; then
+          unsafe "${_line##* }" "it already exists"
+        fi
+        ;;
+    esac
+  done
+}
+
+# under_link PATH: succeed when a folder on the way to PATH in T is a
+# symbolic link.
+under_link() {
+  _cur=$T
+  _rest=$1
+  while :; do
+    case $_rest in
+      */*)
+        _comp=${_rest%%/*}
+        _rest=${_rest#*/}
+        ;;
+      *) return 1 ;;
+    esac
+    _cur=$_cur/$_comp
+    if [ -L "$_cur" ]; then return 0; fi
   done
 }
 
@@ -321,17 +353,28 @@ bad_record() {
   die "the install record $REC is not valid (line $1: $2). Nothing was written or deleted. Fix the record, or remove it, which brings back once any seed the project deleted, and run war-table again."
 }
 
+# crlf_record LINE: stop, because the record was checked out with Windows line
+# endings.
+crlf_record() {
+  die "the install record $REC is not valid (line $1 ends in a carriage return). The project's git converts line endings when it checks files out, so the War Table's files there no longer match what was installed. Nothing was written or deleted. Add the line '.claude/** -text' to the project's .gitattributes, check the files under .claude/ out again, and run war-table again."
+}
+
 # read_record: validate the record in T, if any, and set OLD_OWNED ("hash
 # path" lines), OLD_SEEDS (path lines) and HAD_RECORD.
 read_record() {
   OLD_OWNED=
   OLD_SEEDS=
   HAD_RECORD=0
+  _paths=
   if [ ! -e "$T/$REC" ]; then return 0; fi
+  [ -r "$T/$REC" ] || die "cannot read the install record $REC. Nothing was written or deleted."
   HAD_RECORD=1
   _n=0
   while IFS= read -r _line || [ -n "$_line" ]; do
     _n=$((_n + 1))
+    case $_line in
+      *"$cr") crlf_record "$_n" ;;
+    esac
     case $_line in
       '' | '#'*) ;;
       'version '* | 'commit '*)
@@ -349,17 +392,14 @@ read_record() {
         esac
         [ "${#_h}" -eq 40 ] || [ "${#_h}" -eq 64 ] || bad_record "$_n" "the hash has the wrong length"
         safe_path "$_p" || bad_record "$_n" "the path is absolute, has a '..' or is not plain"
+        # war-table owns only the rule and the files directly in its two folders.
         case $_p in
-          .claude/?*) ;;
-          *) bad_record "$_n" "an owned path must lie under .claude/" ;;
+          .claude/agents/*/* | .claude/war-table/*/*) bad_record "$_n" "war-table never owns $_p" ;;
+          .claude/rules/documentation.md | .claude/agents/?*.md | .claude/war-table/?*.md) ;;
+          *) bad_record "$_n" "war-table never owns $_p" ;;
         esac
-        case $_p in
-          "$REC" | .claude/rules/documentation-*.md)
-            bad_record "$_n" "war-table never owns $_p"
-            ;;
-        esac
-        ! in_list "$_p" "$(printf '%s' "$OLD_OWNED" | sed 's/^[^ ]* //')$nl" ||
-          bad_record "$_n" "the path is listed twice"
+        ! in_list "$_p" "$_paths" || bad_record "$_n" "the path is listed twice"
+        _paths=$_paths$_p$nl
         OLD_OWNED=$OLD_OWNED$_h' '$_p$nl
         ;;
       'seed '*)
@@ -371,6 +411,16 @@ read_record() {
       *) bad_record "$_n" "it is not a version, commit, owned or seed line" ;;
     esac
   done <"$T/$REC"
+  # An owned path that differs from a shipped path only by case could name
+  # a shipped file on a file system that ignores case.
+  _clash=$(WT_A=$_paths WT_B=$OWNED awk 'BEGIN {
+    n = split(ENVIRON["WT_B"], b, "\n"); for (i = 1; i <= n; i++) if (b[i] != "") { exact[b[i]] = 1; low[tolower(b[i])] = 1 }
+    n = split(ENVIRON["WT_A"], a, "\n")
+    for (i = 1; i <= n; i++) if (a[i] != "" && !(a[i] in exact) && (tolower(a[i]) in low)) { print a[i]; exit }
+  }') || die "cannot check the install record $REC"
+  if [ -n "$_clash" ]; then
+    die "the install record $REC is not valid (war-table never owns $_clash, which differs from a file it ships only by case). Nothing was written or deleted."
+  fi
 }
 
 # old_hash PATH: set REPLY to PATH's hash in the old record, or empty.
@@ -395,6 +445,8 @@ old_hash() {
 #   delete   a file no longer shipped and as installed: delete it
 #   gone     a file no longer shipped and already missing: forget it
 #   retired  a file no longer shipped but edited: keep it
+#   linked   a file no longer shipped that is a link, is not a regular file,
+#            or lies under a folder link: keep it, never delete through a link
 #   seed     a seed whose path is missing and not handled: write it
 #   found    a seed whose path already holds a file: leave it, mark it handled
 #   skip     a seed whose path is handled: nothing
@@ -454,8 +506,8 @@ plan_retired() {
     _p=${_line#* }
     if in_list "$_p" "$OWNED"; then continue; fi
     check_folders "$_p"
-    if [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
-      add_plan retired - "$_ho" "$_p"
+    if under_link "$_p" || [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
+      add_plan linked - "$_ho" "$_p"
     elif [ ! -e "$T/$_p" ]; then
       add_plan gone - "$_ho" "$_p"
     else
@@ -491,11 +543,13 @@ plan_seeds() {
   done
 }
 
-# has_entry_point: succeed when T has a root CLAUDE.md, a .claude/CLAUDE.md,
-# or an AGENTS.md anywhere, tracked or untracked and not ignored.
+# has_entry_point: succeed when T has a root CLAUDE.md, a .claude/CLAUDE.md or
+# a root AGENTS.md on disk, whether or not git ignores it, or an AGENTS.md
+# anywhere else that is tracked, or untracked and not ignored.
 has_entry_point() {
   if [ -e "$T/CLAUDE.md" ] || [ -L "$T/CLAUDE.md" ] ||
-    [ -e "$T/.claude/CLAUDE.md" ] || [ -L "$T/.claude/CLAUDE.md" ]; then
+    [ -e "$T/.claude/CLAUDE.md" ] || [ -L "$T/.claude/CLAUDE.md" ] ||
+    [ -e "$T/AGENTS.md" ] || [ -L "$T/AGENTS.md" ]; then
     return 0
   fi
   _found=$(git -C "$T" -c core.fsmonitor=false ls-files --cached --others --exclude-standard \
@@ -528,7 +582,7 @@ make_plan() {
   plan_retired
   plan_seeds
   plan_entries
-  check_plan "write update seed entry delete"
+  check_plan "write update seed entry delete" "write seed entry"
 }
 
 # plan_has ACTION: succeed when the plan holds ACTION.
@@ -560,7 +614,7 @@ build_record() {
     _p=${_rest#* }
     case $_act in
       write | update | adopt | same | overwrite) _owned=$_owned"owned $_hs $_p$nl" ;;
-      ask | kept | retired)
+      ask | kept | retired | linked)
         if [ "$_ho" != - ]; then _owned=$_owned"owned $_ho $_p$nl"; fi
         ;;
     esac
@@ -622,6 +676,7 @@ print_plan() {
       delete) say "  delete   $_p (no longer shipped, and unchanged since it was installed)" ;;
       gone) say "  forget   $_p (no longer shipped, and already gone)" ;;
       retired) say "  keep     $_p (no longer shipped, but edited since it was installed)" ;;
+      linked) say "  keep     $_p (no longer shipped; war-table never deletes a link, through a folder link, or anything but a regular file)" ;;
       seed | entry) say "  seed     $_p" ;;
       found) say "  found    $_p (already in the project; left as it is)" ;;
       same | skip) _same=$((_same + 1)) ;;
@@ -670,13 +725,14 @@ ask_files() {
   PLAN=$_new
 }
 
-# put_file SOURCE PATH: write SOURCE to PATH in T, replacing the install-time
-# placeholder with this run's timestamp.
+# put_file SOURCE PATH ACTION: write SOURCE to PATH in T. For a seed or an
+# entry point, replace the install-time placeholder with this run's timestamp;
+# copy an owned file as it is.
 put_file() {
   case $2 in
     */*) mkdir -p -- "$T/${2%/*}" ;;
   esac
-  if grep -q WAR_TABLE_INSTALLED_AT "$1"; then
+  if { [ "$3" = seed ] || [ "$3" = entry ]; } && grep -q WAR_TABLE_INSTALLED_AT "$1"; then
     sed "s/WAR_TABLE_INSTALLED_AT/$TS/g" <"$1" >"$T/$2"
   else
     cp -- "$1" "$T/$2"
@@ -697,7 +753,7 @@ apply_plan() {
     case $_act in
       write | update | overwrite | seed | entry)
         src_of "$_p"
-        put_file "$REPLY" "$_p"
+        put_file "$REPLY" "$_p" "$_act"
         ;;
       delete) rm -f -- "$T/$_p" ;;
     esac
@@ -744,7 +800,7 @@ warn_name_clashes() {
       }
       infm = 0
     }
-  ' {} +
+  ' {} + || say "  warning: war-table could not read every file in .claude/agents/ to check the agent names"
 }
 
 print_suggestions() {
@@ -776,6 +832,7 @@ print_readme_pointer() {
 print_report() {
   _kept=
   _retired=
+  _linked=
   _incomplete=0
   set -f
   _ifs=$IFS
@@ -789,17 +846,19 @@ print_report() {
     _p=${_line##* }
     case $_act in
       kept)
-        _kept=$_kept"  $_p$nl"
+        src_of "$_p"
+        _kept=$_kept"  $_p (this version: $REPLY)$nl"
         if [ "$_p" = .claude/rules/documentation.md ]; then _incomplete=1; fi
         ;;
       retired) _retired=$_retired"  $_p$nl" ;;
+      linked) _linked=$_linked"  $_p$nl" ;;
     esac
   done
   if [ -n "$_kept" ]; then
     say ""
     say "Kept, not overwritten, because they differ from this version and war-table did"
-    say "not install them or they were edited since. Compare each with this version in"
-    say "$C, and run war-table again to be asked again:"
+    say "not install them or they were edited since. Compare each with this version, and"
+    say "run war-table again in a terminal to be asked again:"
     printf '%s' "$_kept"
   fi
   if [ -n "$_retired" ]; then
@@ -807,6 +866,13 @@ print_report() {
     say "Kept, though this version no longer ships them, because they were edited since"
     say "they were installed. They are still listed in $REC:"
     printf '%s' "$_retired"
+  fi
+  if [ -n "$_linked" ]; then
+    say ""
+    say "Kept, though this version no longer ships them, because each is a link, is not a"
+    say "regular file or lies under a folder link, and war-table never deletes through a"
+    say "link. They are still listed in $REC:"
+    printf '%s' "$_linked"
   fi
   if [ "$_incomplete" = 1 ]; then
     say ""
@@ -855,7 +921,8 @@ install() {
   fi
 
   ask_files
-  check_plan overwrite
+  # Check again after the prompt: the project may have changed meanwhile.
+  check_plan "write update overwrite seed entry delete" "write seed entry"
   apply_plan
   build_record
   RECORD_WRITTEN=0
@@ -865,7 +932,12 @@ install() {
   fi
   print_report
   say ""
-  say "Done. Review the changes with git status, and commit them."
+  if [ "$RECORD_WRITTEN" = 0 ] && ! plan_has write && ! plan_has update &&
+    ! plan_has overwrite && ! plan_has seed && ! plan_has entry && ! plan_has delete; then
+    say "Done. Nothing changed."
+  else
+    say "Done. Review the changes with git status, and commit them."
+  fi
 }
 
 # --- Check ------------------------------------------------------------------
@@ -896,7 +968,6 @@ check_links() {
     function report(msg) { printf "  %s (installed at %s), line %d: %s\n", file, ipath, FNR, msg }
     function checklink(t,    p, r, s) {
       sub(/^</, "", t); sub(/>$/, "", t)
-      if (mode == "owned" && index(t, "docs/design/") > 0) { report("links into docs/design/: " t); return }
       if (t ~ /^[A-Za-z][A-Za-z0-9+.-]*:/ || substr(t, 1, 1) == "#" || t == "") return
       p = t; sub(/#.*/, "", p)
       r = resolve(dir, p)
@@ -917,6 +988,11 @@ check_links() {
       line = $0
       gsub(/`[^`]*`/, "", line)
       if (mode == "owned") {
+        rest = line
+        while (match(rest, /[A-Za-z][A-Za-z0-9+.-]*:\/\/[^ )>]*docs\/design\//)) {
+          report("links into docs/design/: " substr(rest, RSTART, RLENGTH))
+          rest = substr(rest, RSTART + RLENGTH)
+        }
         rest = " " line " "
         while (match(rest, /[^A-Za-z0-9][DQSBG][0-9][0-9][0-9][0-9][^A-Za-z0-9]/)) {
           report("names an ID of this repository'"'"'s records: " substr(rest, RSTART + 1, 5))
@@ -1001,7 +1077,9 @@ check_self_install() {
     case $_act in
       same | skip) ;;
       ask) problem "$_p differs from its source in this clone; run war-table on this clone" ;;
-      retired) problem "$_p is no longer shipped but differs from what was installed" ;;
+      retired | linked) problem "$_p is no longer shipped but differs from what was installed, or is a link" ;;
+      gone) problem "a run on this clone would forget $_p; run war-table on this clone" ;;
+      seed | entry) problem "a run on this clone would seed $_p; run war-table on this clone" ;;
       found) problem "$_p would be added to the record's handled seed paths; run war-table on this clone" ;;
       suggest) problem "the entry points are not on the record's handled seed paths; run war-table on this clone" ;;
       *) problem "a run on this clone would $_act $_p; run war-table on this clone" ;;
