@@ -15,7 +15,7 @@ This section lists work being done now.
 
 This section lists work that needs a decision or input from the Commander.
 
-- Two installer questions are the Commander's alone and block the installer pull request itself: [Q0004](questions/Q0004-installer-command-name-target-and-path.md), on the command's name, its target argument and how it reaches the PATH, and [Q0011](questions/Q0011-a-check-for-the-installer.md), on whether the installer gets a check in CI.
+Nothing right now.
 
 ## Up next
 
