@@ -3,7 +3,7 @@ id: "0020"
 title: Documentation system
 description: How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project.
 createdAt: 2026-12-19T04:24:59Z
-updatedAt: 2026-12-19T05:42:31Z
+updatedAt: 2026-12-19T05:47:58Z
 ---
 
 # Documentation system
@@ -38,7 +38,7 @@ flowchart TD
     agent(["An agent"])
     readme["README.md"]
     instructions["CLAUDE.md or AGENTS.md: the project's instructions"]
-    other["The other of the two, where there is one"]
+    other["The other, where there is one: an AGENTS.md that points, or a CLAUDE.md that imports"]
     index["docs/README.md: the docs index"]
     design["Design documents"]
     studies["Design studies"]
@@ -64,7 +64,9 @@ flowchart TD
 A project has two entry points, one for each kind of reader.
 `README.md` is for people. It says what the project is, how to set it up, how to find your way around it and how to develop in it, in well-written prose.
 The project's instructions are for agents. They are dense and imperative, with the exact commands and paths an agent needs to work in the project.
-They are kept in one of `CLAUDE.md` and `AGENTS.md`. When a project has both, the one that does not hold the instructions points to the other or imports it, so that an agent that looks for either name finds them. It holds no instructions of its own, so that the two can never disagree.
+They are kept in one of `CLAUDE.md`, at the root or in `.claude/`, and `AGENTS.md`, and a project needs only the one that holds them.
+When a project has both, an `AGENTS.md` points to the `CLAUDE.md` that holds the instructions, and a `CLAUDE.md` imports the `AGENTS.md` that holds them, because Claude Code reads only `CLAUDE.md` when both exist and reads `AGENTS.md` only through an import.
+The other file holds no instructions of its own, so that the two can never disagree.
 
 Both entry points point to the docs index for everything else, so neither has to list every document.
 
@@ -139,11 +141,20 @@ A few conventions run through every document in the system, and each has a reaso
 
 ## The rule files
 
-The [documentation rules](../../.claude/rules/documentation.md), in `.claude/rules/documentation.md`, are the single source of truth for how each document is written: its name, its front matter, its sections and its lifecycle.
-They are the portable rule. Every sentence in them holds in any project, so the file can be copied into another project as it is. They assume only that the project is hosted on GitHub, they say "the default branch" and name no merge method, and they link to the war party's guide, `.claude/war-table/README.md`, for the chain of command and the priorities.
+A project's rule files together are the single source of truth for how each document is written in it: its name, its front matter, its sections and its lifecycle.
 
-This repository's own additions are in a second rule file, [.claude/rules/documentation-this-repo.md](../../.claude/rules/documentation-this-repo.md), which is read together with the portable rule and is never copied into another project.
-It holds what is true only here: the squash merge onto `master`, `CONTRIBUTING.md` among the documents kept in sync, the agent files in `agents/` and the war party's guide being written from the design documents, how the seeds in `seed/` are written, the markdownlint setting, the exceptions in older ledger entries, the generated release notes as the reason finished work leaves progress, and the links to this repository's design documents and to the Ranks and Priorities sections of its questions log and backlog.
+The first is the [documentation rules](../../.claude/rules/documentation.md), in `.claude/rules/documentation.md`.
+They are the portable rule. Every sentence in them holds in any project the War Table is installed in, so the file can be copied into another project as it is. Beyond the War Table itself, they assume only that the project is hosted on GitHub, they say "the default branch" and name no merge method, and they link to the war party's guide, `.claude/war-table/README.md`, for the chain of command and the priorities.
+
+The second is the project's own documentation rule, which holds the project's own additions, such as a process answer that changes how its docs are written.
+In a project the War Table is installed in, the installer owns the portable rule and replaces it whenever the War Table is updated, so the project does not edit it.
+The project's own documentation rule is a file in `.claude/rules/` whose name starts with `documentation-`, and a project that has none creates `.claude/rules/documentation-project.md` when it first needs one.
+It is read together with the portable rule, its `paths` cover at least the same files, and where the two differ it governs and names the rule it changes.
+The installer never installs a file whose name matches `documentation-*.md` other than `documentation.md`, so a project's own rule is never overwritten.
+
+In this repository, the project's own documentation rule is [.claude/rules/documentation-this-repo.md](../../.claude/rules/documentation-this-repo.md), which is never copied into another project.
+This repository is where the portable rule is written, so here a change to the portable rule is made in `documentation.md` itself.
+The repository's own rule holds what is true only here: that `CLAUDE.md` holds the instructions and `AGENTS.md` only points to it, the squash merge onto `master`, `CONTRIBUTING.md` among the documents kept in sync, the agent files in `agents/` and the war party's guide being written from the design documents, how the seeds in `seed/` are written, the markdownlint setting, the exceptions in older ledger entries, the generated release notes as the reason finished work leaves progress, and the links to this repository's design documents and to the Ranks and Priorities sections of its questions log and backlog.
 
 Each rule file's `paths` front matter names the files it governs, so an agent has the rules loaded whenever it works on one of those files. This repository's own rule also names `seed/`, and tells an agent editing a seed to read the portable rule too.
 
@@ -154,7 +165,7 @@ The rule files hold the exact formats an author follows while writing, and each 
 ## What carries over and what is a project's own
 
 What carries over to every project is the structure and the conventions above: the entry points, the docs index, each kind of document with its purpose and its lifecycle, and the rules for writing them in the portable rule.
-What a project writes in them is its own: its design, its decisions, its questions, its backlog and its progress, and the commands and workflow in its instructions.
+What a project writes in them is its own: its design, its decisions, its questions, its backlog and its progress, the commands and workflow in its instructions, and its own documentation rule.
 If a project already keeps something that clashes with these documents, such as a decision log in another form, the Quartermaster asks the Commander before it changes it, as [What a project keeps](0007-records.md#what-a-project-keeps) says.
 
 Some of what this repository's files say is particular to this repository and does not carry over.
@@ -162,6 +173,6 @@ Some of what this repository's files say is particular to this repository and do
 - The Git and CodeRabbit rules in [CLAUDE.md](../../CLAUDE.md) are this repository's pull request workflow.
 - Two decisions, each made once on the Commander's instruction, are the exceptions to the append-only rule. Decision [D0010](../decisions/2026-12-18.md#d0010-the-commander) renamed the Commander's title inside existing ledger entries. Decision [D0039](../decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role) changed the Decided By line of each entry an agent had decided, so that it names the agent's role.
 - Decisions D0001 to D0007 keep longer Decision lines in their ledger entries, because they predate the rule that keeps a decision to one or two short sentences.
-- This repository's own rule file, which [The rule files](#the-rule-files) describes, and which records the two exceptions above.
+- This repository's own rule file, which [The rule files](#the-rule-files) describes, records the two exceptions above.
 
 How the documentation system is set up in another project, including how the rule file gets there, is not defined yet. It is part of how the War Table is set up in a project, which is still open, as [What is not defined here](0001-architecture.md#what-is-not-defined-here) says.

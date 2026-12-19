@@ -1,6 +1,7 @@
 ---
 paths:
   - "CLAUDE.md"
+  - ".claude/CLAUDE.md"
   - "AGENTS.md"
   - "README.md"
   - "docs/**"
@@ -8,13 +9,15 @@ paths:
 
 # Documentation rules
 
-This file is the single source of truth for how the repo's documentation is written. What the records are for, and how the War Table uses them, is described in the [war party's guide](../war-table/README.md#the-records). Read this file before editing any of these files:
+This file sets how the repo's documentation is written. What the records are for, and how the War Table uses them, is described in the [war party's guide](../war-table/README.md#the-records). Read this file before editing any of these files:
 
-- `CLAUDE.md` and `AGENTS.md`.
+- `CLAUDE.md` or `.claude/CLAUDE.md`, and `AGENTS.md`.
 - `README.md`.
 - Everything under `docs/`: the docs index, the design docs, the design studies, progress, the questions log, the backlog, and the decision registry with its ledgers.
 
 These rules make one assumption about where the repo is hosted: on GitHub. The diagrams, the logins and the issues named below rely on it.
+
+In a project the War Table is installed in, this file is replaced whenever the War Table is updated, so the project does not edit it. The project keeps its own additions to these rules, such as a process answer that changes how its docs are written, in a rule file of its own in `.claude/rules/` whose name starts with `documentation-`. These rules call it the project's own documentation rule. Read it together with this file. Where the two differ, the project's own documentation rule governs, and it names the rule of this file that it changes. A project that has none creates `.claude/rules/documentation-project.md` when it first needs one, with `paths` front matter that covers at least the files listed above, and with an opening sentence saying that it is read together with this file and governs where the two differ.
 
 ## Shared rules
 
@@ -32,7 +35,7 @@ Write them in well-organized prose, in complete sentences, with no agent-only sh
 
 ### Keeping docs in sync
 
-Update in the same pull request every doc that the change affects: `README.md`, the project's instructions in `CLAUDE.md` or `AGENTS.md`, the design docs and this rule.
+Update in the same pull request every doc that the change affects: `README.md`, the project's instructions in `CLAUDE.md` or `AGENTS.md`, the design docs and the project's own documentation rule.
 That way the change and its docs land on the default branch together.
 Keep each index in sync with the front matter of the files it lists.
 
@@ -64,7 +67,9 @@ An agent may still record a decision the Commander made, quoting the Commander's
 
 ### CLAUDE.md and AGENTS.md
 
-- One of `CLAUDE.md` and `AGENTS.md` holds the project's instructions. When the project has the other as well, that one points to it or imports it, and holds no instructions of its own.
+- One of `CLAUDE.md` and `AGENTS.md` holds the project's instructions. Here `CLAUDE.md` means the one at the root of the project or `.claude/CLAUDE.md`, whichever the project uses. A project needs only the one that holds its instructions.
+- When `CLAUDE.md` holds the instructions and the project also has an `AGENTS.md`, that `AGENTS.md` points to `CLAUDE.md` and holds no instructions of its own.
+- When `AGENTS.md` holds the instructions and the project also has a `CLAUDE.md`, that `CLAUDE.md` imports `AGENTS.md` and holds no instructions of its own. The import is the path after an `@`, written outside backticks, such as `@AGENTS.md` in a root `CLAUDE.md` or `@../AGENTS.md` in `.claude/CLAUDE.md`. A sentence or a link is not enough, because when both files exist Claude Code reads only `CLAUDE.md`, and it reads `AGENTS.md` only through the import.
 - The file that holds the instructions is the entry point for AI agents: how to work in the repo and find your way around it.
 - Write it dense and imperative, with exact commands and paths. It points to `docs/README.md` (the docs index) for the docs.
 
@@ -229,7 +234,7 @@ The log holds only open questions and is not a history. A question leaves it in 
 Answering a question takes these steps, all in the same pull request:
 
 - Record the answer as a decision in that day's ledger and in the registry, as described under [Decisions](#decisions). The decision's Context names the question's ID as plain text, because the question file is deleted.
-- Work the answer into the docs it affects: the relevant design doc, or the project's instructions, `README.md` or this rule for a process answer.
+- Work the answer into the docs it affects: the relevant design doc or, for a process answer, the project's instructions, `README.md` or the project's own documentation rule.
 - Update each `docs/PROGRESS.md` item that links to the question. Point it at the decision's ledger entry and move it to the section it now belongs in.
 - Delete the question file and its index row.
 

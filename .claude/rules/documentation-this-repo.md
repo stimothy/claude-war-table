@@ -1,6 +1,7 @@
 ---
 paths:
   - "CLAUDE.md"
+  - ".claude/CLAUDE.md"
   - "AGENTS.md"
   - "README.md"
   - "docs/**"
@@ -9,8 +10,9 @@ paths:
 
 # Documentation rules for this repository
 
-This file holds this repository's own additions to the [documentation rules](documentation.md). Read the two together: every rule in the documentation rules applies here, and this file adds what is particular to this repository.
-The documentation rules are written so that they hold in any project and are installed into other projects as they are. This file is never installed into another project.
+This file holds this repository's own additions to the [documentation rules](documentation.md), and is this repository's own documentation rule. Read the two together: every rule in the documentation rules applies here, and where the two differ, this file governs.
+The documentation rules are written so that they hold in any project the War Table is installed in, and can be installed into other projects as they are. This file is never installed into another project.
+This repository is where the documentation rules are written, so here a change to them is made in `documentation.md` itself, and only what is particular to this repository goes in this file. This changes the documentation rules' statement that a project does not edit them and keeps such changes in its own documentation rule.
 
 The files under `seed/` are covered here but not by the documentation rules' own `paths`, so read the [documentation rules](documentation.md) too before editing a seed.
 
@@ -20,12 +22,14 @@ The design of the documentation system, and the reasons for its shape, are in [D
 
 In this repository, ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
 Question priorities, `P1` to `P4`, are defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities), and backlog priorities, `C1` to `C4`, in the [Priorities section of `docs/BACKLOG.md`](../../docs/BACKLOG.md#priorities).
+These definitions change the documentation rules' "Who decides" section and the `rank` and `priority` keys of questions and backlog items, which define ranks and priorities by the war party's guide. The guide is written from the same sources, so the two agree.
 
 The Scout's part in writing a study for a large topic is described in [the Scout doc](../../docs/design/0011-scout.md).
 
 ## Entry points
 
 In this repository, `CLAUDE.md` holds the instructions, and `AGENTS.md` stays a pointer to `CLAUDE.md` and holds no instructions of its own.
+This narrows the documentation rules' Entry points rule that either `CLAUDE.md` or `AGENTS.md` may hold the instructions.
 
 ## Pull requests and the default branch
 
@@ -45,6 +49,7 @@ Some files in this repository are written from the design docs, and change with 
 
 A seed in `seed/` follows the documentation rules for the file it becomes in an installed project. For example, `seed/docs/README.md` follows the rules for the docs index.
 Write a seed's links relative to the path it is installed at, not to where it sits in `seed/`.
+A seed may hold the token `WAR_TABLE_INSTALLED_AT` where the file it becomes holds a UTC timestamp, such as `createdAt` and `updatedAt` and their index cells, because the installer replaces it with the time of the install. This changes, for seeds only, the documentation rules' requirement that those values are UTC timestamps.
 
 ## Progress
 
