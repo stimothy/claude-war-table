@@ -20,12 +20,12 @@ The first work without a study that raises a question needs the answer.
 ## Details
 
 For studied work, the design is exact: the Quartermaster merges the updated study and the decision records together, before any Forgemaster starts on work that depends on them.
-For work without a study, [Studies and decisions](../design/0003-studies-and-decisions.md#the-chain-of-command) says only that a decision is recorded "in the same pull request that settles it", that its question is removed in that pull request, and that the answer is worked into the documents it affects.
+For work without a study, [Studies and decisions](../design/0003-studies-and-decisions.md#how-a-decision-is-recorded) says only that a decision is recorded "in the same pull request that settles it", that its question is removed in that pull request, and that the answer is worked into the documents it affects.
 [Records](../design/0007-records.md) adds that all of those steps land in one pull request, so that the default branch never holds a decision without its consequences.
 
 What must be decided is which pull request that is when there is no study to carry the records. The answer goes into `docs/design/0003-studies-and-decisions.md` and `agents/quartermaster.md`.
 
-The rank is R3, because it shapes how the war party works in every project and is not hard to undo. The priority is P3, because the answer is needed before the next work without a study that raises a question, and no work is waiting on it now.
+The rank is R3, because it shapes how the war party works in every project and is not hard to undo. The priority is P3, because the answer is needed before upcoming work starts: the audit of `README.md` and `CLAUDE.md` that [docs/PROGRESS.md](../PROGRESS.md) lists as up next is likely to fit in one pull request, and it needs the answer as soon as it raises a question.
 
 ## Options
 
