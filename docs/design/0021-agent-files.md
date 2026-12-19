@@ -3,7 +3,7 @@ id: "0021"
 title: Agent files
 description: The file that turns each role of the war party into an agent Claude Code can run, how it is written from the design docs, what its front matter holds, and why agents are bounded by instruction alone. It also covers the war party's guide, which is derived in the same way.
 createdAt: 2026-12-19T04:27:38Z
-updatedAt: 2026-12-19T06:14:25Z
+updatedAt: 2026-12-19T08:13:10Z
 ---
 
 # Agent files
@@ -89,7 +89,7 @@ flowchart TD
 ```
 
 Claude Code finds a project's agents in its `.claude/agents/` folder.
-The files in `agents/` are the War Table's source, kept at the root of this repository so that they can be installed into other projects. They are not loaded when working on this repository itself.
+The files in `agents/` are the War Table's source, kept at the root of this repository so that they can be installed into other projects. This repository installs the War Table on itself, as [D0036](../decisions/2026-12-19.md#d0036-this-repo-installs-the-war-table-on-itself) decides, so the [installer](0022-installer.md) has copied them into this repository's `.claude/agents/`, and Claude Code loads them from there. The Commander starts work here by launching the Quartermaster with `claude --agent quartermaster`. The copies are never edited by hand. After a change to a file in `agents/`, the installer is run on this repository again in the same pull request, and `bin/war-table --check` fails when a copy differs from its source.
 
 ## What this rests on
 
@@ -104,8 +104,3 @@ The design depends on the following facts about Claude Code today, and they may 
 - `cacheTtl` goes inside the `experimental` map of the front matter and takes `5m` or `1h`.
 
 The source is [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents).
-
-## What is still open
-
-The [installer](0022-installer.md) copies the agent files into a project's `.claude/agents/`, together with the documentation rule and the war party's guide, and updates them each time it is run again. It works at the project level only, and copies none of this repository's records.
-This repository does not yet install the War Table on itself, so the files in `agents/` are not loaded here. Doing so is decided in [D0036](../decisions/2026-12-19.md#d0036-this-repo-installs-the-war-table-on-itself): the installer copies the agent files into this repository's `.claude/agents/`, and its check mode then fails whenever a copy differs from its source. Once that has landed, the Commander starts work in this repository too by launching the Quartermaster.

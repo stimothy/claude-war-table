@@ -1,0 +1,22 @@
+---
+id: "G0007"
+area: Installer
+summary: In this repository, which installs the War Table from itself, the install record's version and commit lines name a pull request branch commit that the squash merge does not keep, so a later run always rewrites them.
+priority: C4
+foundBy: Quartermaster
+createdAt: 2026-12-19T08:13:10Z
+---
+
+# The install record's version lines in the clone itself
+
+## Impact
+
+Nothing is wrong in an installed project, where the clone and the project are different repositories. Only in this repository, which installs the War Table from itself, does the record's `version` and `commit` lines name the commit of the pull request branch that the installer ran from. The squash merge does not keep that commit, so a later run of the installer on this repository always rewrites those two lines. For that reason `bin/war-table --check` leaves them out of its comparison.
+
+## Details
+
+The installer records the clone's version: the output of `git describe`, the commit, and a `-dirty` mark when the clone has any change. When the project is the clone itself, that commit is one the pull request branch made, and the default branch holds only the squashed commit.
+
+## Proposed fix
+
+There are two options, and neither is chosen. One is to leave it, since the check already ignores the two lines. The other is to have the installer write fixed version lines when the project is the clone itself.

@@ -3,7 +3,7 @@ id: "0020"
 title: Documentation system
 description: How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project.
 createdAt: 2026-12-19T04:24:59Z
-updatedAt: 2026-12-19T06:14:25Z
+updatedAt: 2026-12-19T08:13:10Z
 ---
 
 # Documentation system
@@ -115,7 +115,7 @@ The registry, `docs/DECISIONS.md`, lists the decisions in force, each in one or 
 The daily ledgers in `docs/decisions/` record every decision in full: its context, its details, its consequences and, when the Commander decided, the Commander's own words, quoted verbatim.
 
 The ledgers are the only part of the system that keeps history.
-They are append-only: an entry is never deleted or rewritten, and a decision that is replaced or removed stays in its ledger, marked so, while its row leaves the registry.
+They are append-only: an entry is never deleted or rewritten, and a decision that is replaced or removed stays in its ledger, marked so, while its row leaves the registry. The one other change an old entry takes is to a link whose target has gone. When a file it links to is deleted, the link is reduced to its text, and when a file or heading it links to moves, the link follows it, so what the entry says never changes. For the same reason, an entry names a study, a question or a backlog item by its ID as plain text, because those files are deleted once their work is done, and the Git history keeps them.
 This lets anyone trace why the project is the way it is, long after the conversation that settled it has gone.
 
 ### What is current and what is history

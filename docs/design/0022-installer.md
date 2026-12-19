@@ -3,7 +3,7 @@ id: "0022"
 title: Installer
 description: How the war-table command installs the War Table into a project and updates it there, what it writes and never touches, how a re-run decides for each file, the install record, the safety limits, and how the installer is checked.
 createdAt: 2026-12-19T06:14:25Z
-updatedAt: 2026-12-19T07:59:55Z
+updatedAt: 2026-12-19T08:13:10Z
 ---
 
 # Installer
@@ -189,7 +189,7 @@ Running the installer on another project is work outside this repository, so thi
 
 - **An owned file that is not self-contained**: a link that resolves into `docs/design/`, a full URL into a `docs/design/` folder, a link that leaves the installed files when resolved from the path it is installed at, or a decision, question, study, defect or gap ID. IDs in code spans and code blocks are ignored, because the rule shows examples there.
 - **A seed link that lands nowhere**: a link in a seed, resolved from the path the seed is installed at, that does not land on a file the installer puts in a project.
-- **A drifted copy**: when this repository has its own install record, anything a run of the installer on this repository would change, apart from the record's version lines. This catches a copy in `.claude/agents/` that differs from `agents/`. This repository has no install record yet, so this part is skipped, and the check says so.
+- **A drifted copy**: when this repository has its own install record, anything a run of the installer on this repository would change, apart from the record's version lines. This catches a copy in `.claude/agents/` that differs from `agents/`. This repository has its install record, so this part runs here, and the check skips it and says so only where no record exists. The record's version lines are left out of the comparison because the clone and the project are the same repository here, so the record names the branch commit the installer ran from, which a squash merge does not keep, and any later run would rewrite those two lines.
 
 The check does not run the Markdown linter. The required `markdownlint` check already lints every Markdown file in this repository, including those under `seed/` and `.claude/`.
 

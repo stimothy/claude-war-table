@@ -3,7 +3,7 @@ id: "0007"
 title: Records
 description: The records a project keeps for the War Table, who writes each and when it changes, how IDs stay unique across branches, how design documents stay true, and how the state is rebuilt after a restart.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-19T05:29:27Z
+updatedAt: 2026-12-19T08:13:10Z
 ---
 
 # Records
@@ -65,7 +65,7 @@ A design study is a working document.
 It is merged to the default branch before the work it studies begins, so that every agent briefed on the work and the Commander read the same plan.
 It is updated when the split changes after decisions are made.
 
-It is removed in the last pull request of its series.
+It is removed in the last pull request of its series. That pull request also turns each link to the study in the decision ledgers into its plain ID, so that no entry is left with a dead link and nothing an entry says changes.
 By then, what was worth keeping should already have moved into the design documents and the decision records, and the Quartermaster checks that it has before it removes the study.
 Keeping a study after its work has landed would leave two accounts of the system, one of which would slowly go out of date.
 
