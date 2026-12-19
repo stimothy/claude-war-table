@@ -2,7 +2,7 @@
 
 [![Lint](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml/badge.svg)](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml)
 
-The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo holds the War Table's design as documents, covering its roles, its process and its records. It also holds an agent file for each role in [agents/](agents/), written from that design, and `war-table`, the command that installs all of this into a project. The War Table is installed in this repo too, so the repo is worked on with it.
+The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo holds the War Table's design as documents, covering its roles, its process and its records. It also holds an agent file for each role in [agents/](agents/), written from that design, and `war-table`, the command that installs the War Table into a project. The War Table is installed in this repo too, so the repo is worked on with it.
 
 ## Finding your way around
 
@@ -76,7 +76,7 @@ npx markdownlint-cli2 --fix    # auto-fix what it can
 
 This repo is worked on with the War Table: running `claude --agent quartermaster` here starts the Quartermaster. `.claude/agents/` holds copies of `agents/` that the installer writes, so never edit them by hand. After changing `agents/`, `seed/`, `.claude/rules/documentation.md` or anything in `.claude/war-table/`, commit the change, run `bin/war-table .` in the clone and commit what it writes, because `bin/war-table --check` compares this repository's own installed copy.
 
-Then run the installer's check and its end-to-end test, which need only Git and a POSIX shell. They apply to a change to the installer, its test, or any file it ships:
+Then run the installer's check and its end-to-end test, which need only Git and a POSIX shell, after a change to the installer, its test, or any file it ships. After a change to any shell script, also lint the scripts with `shellcheck`, where it is installed:
 
 ```sh
 bin/war-table --check                   # check the files the installer ships

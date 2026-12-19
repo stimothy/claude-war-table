@@ -21,7 +21,7 @@ Nothing right now.
 
 This section lists work that is ready to start, in the order it should be picked up.
 
-- After that audit, the Commander wants a review of the entire repo on Opus, to find contradictions, missing documentation, stale documentation and alignment issues.
+- The Commander wants a review of the entire repo on Opus, to find contradictions, missing documentation, stale documentation and alignment issues.
 
 ## Blocked
 
