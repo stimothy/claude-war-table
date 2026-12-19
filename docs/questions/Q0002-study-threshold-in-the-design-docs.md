@@ -3,7 +3,7 @@ id: "Q0002"
 area: Design
 question: The design docs have every request written up as a design study, while this repo's documentation rule requires one only for work that spans more than one pull request. Should the design docs, and so the Quartermaster's agent file, state that threshold themselves?
 rank: R3
-priority: P3
+priority: P2
 raisedBy: Claude
 createdAt: 2026-12-19T04:33:35Z
 ---
@@ -16,7 +16,7 @@ createdAt: 2026-12-19T04:33:35Z
 This repo's [documentation rule](../../.claude/rules/documentation.md#design-studies), following decision D0019, requires a study only for work that spans more than one pull request, and the work since has been done that way.
 The two disagree, and the design docs say nothing about a threshold.
 
-The Quartermaster's agent file, `agents/quartermaster.md`, is written from the design docs. It tells the Quartermaster to have each request written up as a study, "following the project's documentation rules for when a study is needed and how it is written", which defers to whatever rule a project has.
+The Quartermaster's agent file, `agents/quartermaster.md`, is written from the design docs, so it has every request written up as a study and follows the project's documentation rules only for how a study is written. A Quartermaster in a project that has this documentation rule therefore gets two different instructions for work that fits in one pull request.
 The installer will copy a generalized documentation rule into other projects, as [D0023](../decisions/2026-12-19.md#d0023-installer-scope) records, so the question needs an answer before that work starts.
 
 ## Details
@@ -25,7 +25,7 @@ What must be decided is where the threshold for a study lives: in the design doc
 The answer must leave the design docs, the generalized documentation rule and the agent file saying the same thing.
 
 The suggested rank is R3, because it shapes how the Quartermaster plans every request, and R3 is nearer R1 than R4, which also fits as a planned question.
-The suggested priority is P3, because it is needed before the installer work starts and blocks nothing now.
+The priority is P2, because the first pull requests of the installer series cannot start without the answer.
 
 ## Options
 
