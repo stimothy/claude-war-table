@@ -5,7 +5,7 @@ A defect (`B`) is something that does not work as intended. A gap (`G`) is somet
 Each item's details live in its own file in [backlog/](backlog/).
 Only open items are listed here. When an item is fixed, or will not be fixed, its row and file are removed.
 The ID cell of each row links to that item's file.
-This log can be read by anyone who can read the project, so an undisclosed security vulnerability never goes here: it is reported privately.
+This log can be read by anyone who can read the project, so an undisclosed security vulnerability never goes here: it is reported to the Commander privately.
 How the backlog is written and indexed is defined in [.claude/rules/documentation.md](../.claude/rules/documentation.md).
 
 ## Priorities

@@ -1,6 +1,6 @@
 # Documentation
 
-This directory holds the project's documentation beyond the root README.
+This directory holds the project's documentation.
 Humans and AI agents read it alike.
 
 The design docs, the design studies and the decision ledgers each have their own index, while the question files and the backlog item files are indexed by [QUESTIONS.md](QUESTIONS.md) and [BACKLOG.md](BACKLOG.md).
