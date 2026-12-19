@@ -8,7 +8,7 @@ paths:
 
 # Documentation rules
 
-This file is the single source of truth for how the repo's documentation is written. Read it before editing any of these files:
+This file is the single source of truth for how the repo's documentation is written. The design of the documentation system, and the reasons for its shape, are in [Documentation system](../../docs/design/0020-documentation-system.md). Read this file before editing any of these files:
 
 - `CLAUDE.md` and `AGENTS.md`.
 - `README.md`.

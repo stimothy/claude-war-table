@@ -3,7 +3,7 @@ id: "0007"
 title: Records
 description: The records a project keeps for the War Table, who writes each and when it changes, how IDs stay unique across branches, how design documents stay true, and how the state is rebuilt after a restart.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-19T04:24:59Z
 ---
 
 # Records
@@ -18,7 +18,7 @@ This document describes what they are, who writes them, and the rules that keep 
 ## What a project keeps
 
 Each project keeps its own records, in its own `docs/` folder.
-How each record is written, with its file names, front matter and sections, is set by the project's documentation rules, which in this repository are `.claude/rules/documentation.md`.
+How the records are organized as documents, and why, is explained in [Documentation system](0020-documentation-system.md). How each record is written, with its file names, front matter and sections, is set by the project's documentation rules, which in this repository are `.claude/rules/documentation.md`.
 If a project already has something that clashes with these records, such as a decision log in another form, the Quartermaster asks the Commander before it changes it.
 
 | Record | Where | Who writes it | When it changes |

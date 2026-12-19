@@ -3,7 +3,7 @@ id: "0001"
 title: Architecture
 description: "What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here."
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-18T06:56:22Z
+updatedAt: 2026-12-19T04:24:59Z
 ---
 
 # Architecture
@@ -30,7 +30,7 @@ The War Table has four parts.
 - **The Commander** is the person the War Table works for. They bring the work, own the project's direction and taste, and make every decision that is hard to undo. The [Commander](0008-commander.md) document describes them.
 - **The war party** is the team of agents. The [war party](0009-war-party.md) document introduces all of them, and each role has a document of its own.
 - **The process** is the path every piece of work follows, from the Commander's request to the last merged change. The [process](0002-process.md) document gives the overview and links to a document for each stage.
-- **The records** are what the project remembers: the decisions, the open questions, the backlog, the progress and the design documents. The [records](0007-records.md) document describes them.
+- **The records** are what the project remembers: the decisions, the open questions, the backlog, the progress and the design documents. The [records](0007-records.md) document describes them, and the [documentation system](0020-documentation-system.md) document explains how they are organized as documents, the same way in every project.
 
 The following diagram shows how the four parts relate.
 
@@ -154,7 +154,7 @@ A few ideas explain most of the rules in the other documents.
 
 These documents define the roles, the process and the rules.
 They say only part of how an agent is run. How each role's model, effort and cache duration are chosen is defined in [Models, effort and cache](0019-models-effort-and-cache.md).
-Which tools an agent has, and how it is set up in a project, are still open.
+Which tools an agent has, and how the agents and the [documentation system](0020-documentation-system.md) are set up in a project, are still open.
 
 ## The design documents
 
@@ -166,6 +166,7 @@ Which tools an agent has, and how it is set up in a project, are still open.
 | [Pull request and merge](0005-pull-request-and-merge.md) | The checks, the proof mark and the merge. |
 | [End of a series](0006-end-of-a-series.md) | The final review and the Recruit's trial. |
 | [Records](0007-records.md) | What a project keeps on record, and who keeps it. |
+| [Documentation system](0020-documentation-system.md) | How a project's documents are organized, why, and what carries over to every project. |
 | [Commander](0008-commander.md) | The person the War Table works for. |
 | [War party](0009-war-party.md) | The team as a whole, and the rules every agent shares. |
 | [Models, effort and cache](0019-models-effort-and-cache.md) | How each role's model, effort level and cache duration are chosen, and by whom. |

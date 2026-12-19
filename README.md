@@ -9,6 +9,7 @@ The Claude War Table is a way of building software with a team of Claude agents 
 - [Architecture](docs/design/0001-architecture.md) is where to start. It names the parts of the War Table and shows the whole process in one diagram.
 - [Process](docs/design/0002-process.md) follows a piece of work from the Commander's request to the last merged change.
 - [War party](docs/design/0009-war-party.md) introduces each agent and the rules they all share.
+- [Documentation system](docs/design/0020-documentation-system.md) explains how the documents are organized, and why.
 - [Decisions](docs/DECISIONS.md) lists the standing decisions, and [progress](docs/PROGRESS.md) shows where work stands.
 
 The [docs index](docs/README.md) lists all other documentation.
