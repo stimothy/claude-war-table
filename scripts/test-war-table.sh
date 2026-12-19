@@ -617,6 +617,24 @@ check "21. --check finds an ID after a four-backtick block" out_has "D0999"
 check "21. ... and stops with a problem" rc_fails
 check "21. ... and ignores the IDs inside the block" out_lacks "Q099"
 
+# 22. An unreadable record stops the run with its own message.
+R=$TMP/r22
+newrepo "$R"
+run "$R" "$R"
+commit_all "$R"
+if [ "$(id -u)" -eq 0 ]; then
+  echo "SKIP: 22. an unreadable record (running as root, which can read it anyway)"
+else
+  chmod 000 "$R/$REC"
+  run "$R" "$R"
+  chmod 644 "$R/$REC"
+  check "22. an unreadable record stops the run" rc_fails
+  check "22. ... and says it cannot read the record" out_has "cannot read the install record"
+  check "22. ... with no raw hashing error" out_lacks "cannot hash"
+  check "22. ... and no raw shell error" out_lacks "Permission denied"
+  check "22. ... and nothing is written" is_clean "$R"
+fi
+
 echo
 echo "$PASSED passed, $FAILED failed (installer run with $SH)."
 [ "$FAILED" -eq 0 ]

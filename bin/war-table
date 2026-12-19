@@ -586,12 +586,13 @@ make_plan() {
   check_shipped_folders
   check_dest "$REC"
   check_dest "$REC_TMP"
+  # read_record speaks first, so an unreadable record gets its own message.
+  read_record
   REC_STATE=none
   if [ -f "$T/$REC" ]; then
     hash "$T/$REC"
     REC_STATE=$REPLY
   fi
-  read_record
   plan_owned
   plan_retired
   plan_seeds
