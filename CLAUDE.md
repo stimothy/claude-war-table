@@ -22,7 +22,7 @@ Do not invent features or stacks.
 
 - Lint: `npx markdownlint-cli2` (`--fix`, then review the diff and fix the rest by hand). Every `.md` file must pass before a PR.
 - Poll a PR: `scripts/wait-for-pr.sh <pr-number> <mode> [timeout-seconds]`. Modes: `coderabbit` (CodeRabbit's first comment: prints `rate-limited` or `reviewing`), `checks` (until no check is pending), `answered` (until every thread CodeRabbit opened is resolved, or its last comment is CodeRabbit's own or carries a CodeRabbit reaction), `approved` (until CodeRabbit's latest approving or change-requesting review is an approval) and `ready` (until the merge gate below is met). The script reads at most 100 comments, reviews and threads, and 50 reactions per comment, and exits 1 beyond that. A timeout after a failed lookup exits 1, not 2. Its header documents the timeouts and exit codes.
-- Check the installer's shipped files: `bin/war-table --check`. Test the installer end to end: `scripts/test-war-table.sh` (it works only in throwaway repositories under a temporary folder; set `WAR_TABLE_TEST_SHELL=dash` to run the installer under `dash`). Run both, and `shellcheck bin/war-table scripts/test-war-table.sh` where `shellcheck` is installed, in every PR that touches the installer, its test, `agents/`, `seed/`, `.claude/rules/documentation.md` or `.claude/war-table/`.
+- Check the installer's shipped files: `bin/war-table --check`. Test the installer end to end: `scripts/test-war-table.sh` (it works only in throwaway repositories under a temporary folder; set `WAR_TABLE_TEST_SHELL=dash` to run the installer under `dash`). Run both, and `shellcheck bin/war-table scripts/*.sh` where `shellcheck` is installed, in every PR that touches the installer, its test, `agents/`, `seed/`, `.claude/rules/documentation.md` or `.claude/war-table/`.
 - Never run `bin/war-table` on another project unless the Commander asks: that is work outside this repo, which is R1.
 - Do not invent build or test commands. There are none beyond these.
 
@@ -30,7 +30,7 @@ Do not invent features or stacks.
 
 - Work on a branch and open a PR. Name the branch `<type>/<short-kebab-summary>` with the Conventional Commits type of the PR title, such as `docs/record-initial-decisions`. Never push to `master` (a ruleset blocks it) and never force-push it.
 - Squash merge only. PR titles and commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`).
-- Required checks: `markdownlint` and `release-label`. The `installer` check runs on every PR too, and is not required.
+- Required checks: `markdownlint` and `release-label`. The `installer` and `shellcheck` checks run on every PR too, and are not required.
 - Update a branch from `master` by rebasing: `git fetch origin && git rebase origin/master`, then `git push --force-with-lease`. Never merge `master` into a branch and never use plain `--force`.
 - Exactly one release label per PR: `release:major` (breaking), `release:minor` (feature), `release:patch` (everything else). Set it with `gh pr edit <n> --add-label <label>`. Bot PRs are exempt and create no release.
 - Releases are automatic on merge. Never create tags or releases by hand.

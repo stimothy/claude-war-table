@@ -79,7 +79,7 @@ scripts/test-war-table.sh      # install into throwaway repositories and check t
 ```
 
 - Nobody pushes to `master`; every change is made on a branch named `<type>/<short-kebab-summary>` and goes through a pull request. Pull requests are squash-merged, and their titles follow [Conventional Commits](https://www.conventionalcommits.org/), whose type, such as `docs` or `fix`, also starts the branch name.
-- Two checks are required: `markdownlint` and `release-label`. The `installer` check also runs on every pull request, and is not required. The branch must be up to date with `master`, which you do by rebasing onto it and pushing with `git push --force-with-lease`.
+- Two checks are required: `markdownlint` and `release-label`. The `installer` check, which checks and tests the installer, and the `shellcheck` check, which lints every shell script, also run on every pull request, and are not required. The branch must be up to date with `master`, which you do by rebasing onto it and pushing with `git push --force-with-lease`.
 - Each pull request needs exactly one label: `release:major` (breaking), `release:minor` (feature) or `release:patch` (everything else).
 - Every merged pull request except a bot's publishes a `vX.Y.Z` release, and its label picks the bump.
 

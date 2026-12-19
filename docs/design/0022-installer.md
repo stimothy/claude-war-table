@@ -3,7 +3,7 @@ id: "0022"
 title: Installer
 description: How the war-table command installs the War Table into a project and updates it there, what it writes and never touches, how a re-run decides for each file, the install record, the safety limits, and how the installer is checked.
 createdAt: 2026-12-19T06:14:25Z
-updatedAt: 2026-12-19T06:14:25Z
+updatedAt: 2026-12-19T06:23:14Z
 ---
 
 # Installer
@@ -193,7 +193,7 @@ The check does not run the Markdown linter. The required `markdownlint` check al
 
 `scripts/test-war-table.sh` runs the installer against throwaway git repositories and prints a pass or fail line for each case. It makes every repository under one temporary folder, sets `HOME` to a folder under it for the whole run, removes the folder at the end, and runs the installer with no terminal. It covers a fresh install, a second run that changes nothing, each kind of existing entry point, edited and foreign files, an adopted identical file, deleted seeds and a lost record, a version that drops a file, the refusals, an invalid record, a `.claude` or `docs` folder that leads out of the project, symbolic links at an owned or a seed path, `--dry-run`, a project path with a space reached through a link to the installer, and a project's own documentation rule. Asking on a terminal is the one behavior it does not cover, because it runs with no terminal. The installer runs under the shell named by `WAR_TABLE_TEST_SHELL`, which defaults to `sh`.
 
-The workflow job `installer`, in `.github/workflows/installer.yml`, runs on every pull request. It runs `shellcheck` on the installer and the test, then `bin/war-table --check`, then the test. It runs on Ubuntu, where `sh` is `dash`. It is not a required check.
+The workflow job `installer`, in `.github/workflows/installer.yml`, runs on every pull request. It runs `bin/war-table --check`, then the test, on Ubuntu, where `sh` is `dash`. The `shellcheck` job of the Lint workflow, in `.github/workflows/lint.yml`, lints the installer, its test and every other shell script in `scripts/` on every pull request. Neither job is a required check.
 
 ## What this rests on
 

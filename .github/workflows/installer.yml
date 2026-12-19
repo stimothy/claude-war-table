@@ -21,9 +21,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Lint the installer and its test
-        run: shellcheck bin/war-table scripts/test-war-table.sh
-
       - name: Check the shipped files
         run: bin/war-table --check
 
