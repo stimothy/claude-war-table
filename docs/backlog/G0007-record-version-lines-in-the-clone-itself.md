@@ -11,7 +11,7 @@ createdAt: 2026-12-19T08:13:10Z
 
 ## Impact
 
-Nothing is wrong in an installed project, where the clone and the project are different repositories. Only in this repository, which installs the War Table from itself, do the record's `version` and `commit` lines name the commit of the pull request branch that the installer ran from. The squash merge does not keep that commit, so a later run of the installer on this repository always rewrites those two lines. For that reason `bin/war-table --check` leaves them out of its comparison.
+In an installed project, where the clone and the project are different repositories, the record's version lines name a commit that stays in the clone's history, so nothing is wrong with them. The dry run has a related gap in any project: its plan never shows a rewrite of the record that changes only its version lines, so after the clone moves to a release that changes no installed file, `war-table --dry-run` says there is nothing to do, and a real run then rewrites the record's two version lines. Only in this repository, which installs the War Table from itself, do the record's `version` and `commit` lines name the commit of the pull request branch that the installer ran from. The squash merge does not keep that commit, so a later run of the installer on this repository always rewrites those two lines. For that reason `bin/war-table --check` leaves them out of its comparison.
 
 ## Details
 
