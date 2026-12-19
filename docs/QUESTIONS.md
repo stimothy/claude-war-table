@@ -37,7 +37,6 @@ When a question sits between two priorities, choose the higher one. Among open q
 
 ## Open questions
 
-There are no open questions yet.
-
 | ID | Area | Question | Rank | Priority | Raised By | Created At |
 | --- | --- | --- | --- | --- | --- | --- |
+| [Q0012](questions/Q0012-where-the-records-of-work-without-a-study-land.md) | Design | For work that needs no design study, which pull request carries its question files and decision records: the change's own, or a pull request of the Quartermaster's before the change is built? | R3 | P3 | Claude | 2026-12-19T05:23:32Z |

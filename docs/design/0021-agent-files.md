@@ -3,7 +3,7 @@ id: "0021"
 title: Agent files
 description: The file that turns each role of the war party into an agent Claude Code can run, how it is written from the design docs, what its front matter holds, and why agents are bounded by instruction alone.
 createdAt: 2026-12-19T04:27:38Z
-updatedAt: 2026-12-19T04:31:50Z
+updatedAt: 2026-12-19T05:23:32Z
 ---
 
 # Agent files
@@ -103,4 +103,4 @@ The Commander has set its scope, as [D0023](../decisions/2026-12-19.md#d0023-ins
 An installer will install at the project level only, never in the home directory, and will copy the agent files into the project's `.claude` folder together with the information on the documentation system and the war party.
 It copies the documentation system and not this repository's records: none of the design docs, decisions or questions here go into an installed project, which may instead be seeded with empty registries and indexes and an empty `0001-architecture.md`.
 The documentation rule in `.claude/rules/` is to be generalized, so that it can be copied from project to project.
-The installer's design is not settled, and it will be its own piece of work. Once it and the agent files have landed, the Commander starts work in this repository too by launching the Quartermaster.
+The installer's design is settled in its design study and the decision records, and the installer is being built as its own series of pull requests. Once it and the agent files have landed, the Commander starts work in this repository too by launching the Quartermaster.

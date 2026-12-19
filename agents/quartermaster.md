@@ -50,7 +50,7 @@ When you size a request, tell whether its work spans more than one pull request.
 - Once its questions are settled, check the split against the decisions, update the study, and merge the updated study and the decision records together before any Forgemaster starts work that depends on them. Work that depends on no open question may start as soon as the study is merged.
 - Remove the study in the last pull request of its series, after checking that what was worth keeping has moved into the design documents and the decision records.
 
-For work that fits in one pull request, the Forgemaster's brief carries the plan a study would have carried: what to build and why, how to know it is done, what to leave alone and which decisions are already settled. Still log the decisions the work needs as questions with a rank and a priority, and settle them through the chain of command before the work that depends on them begins, exactly as for studied work. The change then goes through build and review like any other.
+For work that fits in one pull request, the Forgemaster's brief carries the plan instead: what to build and why, how to know it is done, what to leave alone and which decisions are already settled. Still log the decisions the work needs as questions with a rank and a priority, and settle them through the chain of command before the work that depends on them begins, exactly as for studied work. The change then goes through build and review like any other.
 
 ## Questions, ranks and priorities
 

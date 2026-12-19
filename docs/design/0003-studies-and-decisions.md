@@ -3,7 +3,7 @@ id: "0003"
 title: Studies and decisions
 description: How work starts, how a request is split and, when its work spans more than one pull request, written up as a design study, and how each decision it needs is ranked, settled, attacked and recorded through the chain of command.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-19T05:08:27Z
+updatedAt: 2026-12-19T05:23:32Z
 ---
 
 # Studies and decisions
@@ -45,8 +45,7 @@ The Quartermaster tells which when it sizes the request.
 A study is there so that every agent briefed on a series, and the Commander, read the same plan.
 Work that fits in one pull request is a single change with one Forgemaster, so its brief can carry that plan instead.
 
-For work that fits in one pull request, the brief carries what a study would have carried.
-The Forgemaster's brief, as the [war party](0009-war-party.md#briefs) document defines it, states what to build and why, how to know it is done, what to leave alone and which decisions are already settled.
+The brief for such work, as the [war party](0009-war-party.md#briefs) document defines every brief, states what to build and why, how to know it is done, what to leave alone and which decisions are already settled.
 The decisions the work needs are still logged as questions, each with a rank and a priority, and settled through the chain of command before the work that depends on them begins, exactly as for studied work.
 The change then goes through build and review like any other.
 

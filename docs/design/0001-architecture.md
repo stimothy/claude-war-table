@@ -3,7 +3,7 @@ id: "0001"
 title: Architecture
 description: "What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here."
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-19T05:08:27Z
+updatedAt: 2026-12-19T05:23:32Z
 ---
 
 # Architecture
@@ -157,7 +157,7 @@ A few ideas explain most of the rules in the other documents.
 These documents define the roles, the process and the rules.
 How each role's model, effort and cache duration are chosen is defined in [Models, effort and cache](0019-models-effort-and-cache.md).
 Each role is also written as an agent file in `agents/`, as [Agent files](0021-agent-files.md) describes. The agents have no tool restrictions and no hooks: they are bounded by their written instructions alone.
-What is still open is how the agent files, the [documentation system](0020-documentation-system.md) and the War Table's information are installed into a project, which an installer will do and which is not designed yet.
+What is still open is how the agent files, the [documentation system](0020-documentation-system.md) and the War Table's information are installed into a project, which an installer will do and which is not built yet.
 
 ## The design documents
 
