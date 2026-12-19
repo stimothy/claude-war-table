@@ -10,7 +10,7 @@ The Claude War Table is a way of building software with a team of Claude agents 
 - [Process](docs/design/0002-process.md) follows a piece of work from the Commander's request to the last merged change.
 - [War party](docs/design/0009-war-party.md) introduces each agent and the rules they all share.
 - [Documentation system](docs/design/0020-documentation-system.md) explains how the documents are organized, and why.
-- [agents/](agents/) holds one agent file per role, and [Agent files](docs/design/0021-agent-files.md) explains how they are written and run.
+- [agents/](agents/) holds one agent file per role, and [Agent files](docs/design/0021-agent-files.md) explains how they are written and run. The [war party's guide](.claude/war-table/README.md) sums up the War Table for the people and agents of a project that uses it, and is written from the design docs in the same way.
 - [Decisions](docs/DECISIONS.md) lists the standing decisions, and [progress](docs/PROGRESS.md) shows where work stands.
 
 The [docs index](docs/README.md) lists all other documentation.
