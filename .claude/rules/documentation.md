@@ -56,7 +56,7 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 
 Ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
 R1 and R2 decisions are the Commander's alone. R3 and R4 decisions are settled as the chain of command says, by the Quartermaster suggesting a decision that a fresh Proofmaster attacks.
-An agent makes an R5 decision alone, records it under its own name, and tells the Commander it is theirs to change. An R6 choice is not recorded.
+An agent makes an R5 decision alone, records it under its own role, such as `Quartermaster`, and tells the Commander it is theirs to change. An agent's role is the one it is acting in, such as `Forgemaster` or `Scout`. An agent that deals with the Commander directly is acting as the Quartermaster, whether or not it was started as one. An R6 choice is not recorded.
 An agent may still record a decision the Commander made, quoting the Commander's words.
 
 ## Entry points
@@ -208,7 +208,7 @@ Every question file starts with YAML front matter holding exactly these keys. Th
 - `question`: one or two sentences. Quote the value if it contains a colon.
 - `rank`: `R1` to `R6`, as defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command).
 - `priority`: `P1` to `P4`, as defined in the [Priorities section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#priorities).
-- `raisedBy`: `Commander` when it is the Commander, the agent's name such as `Claude` for an agent, or the GitHub login for any other person.
+- `raisedBy`: `Commander` when it is the Commander, the agent's role such as `Quartermaster` for an agent, or the GitHub login for any other person. An agent is never named by its model, so never `Claude`.
 - `createdAt`: a UTC timestamp.
 
 ### Body
@@ -255,7 +255,7 @@ Every item file starts with YAML front matter holding exactly these keys. Their 
 - `area`: the part of the system or project the item concerns.
 - `summary`: one or two sentences. Quote the value if it contains a colon.
 - `priority`: `C1` to `C4`, as defined in the [Priorities section of `docs/BACKLOG.md`](../../docs/BACKLOG.md#priorities).
-- `foundBy`: `Commander` when it is the Commander, the agent's name such as `Claude` for an agent, or the GitHub login for any other person.
+- `foundBy`: `Commander` when it is the Commander, the agent's role such as `Quartermaster` for an agent, or the GitHub login for any other person. An agent is never named by its model, so never `Claude`.
 - `createdAt`: a UTC timestamp.
 
 ### Body
@@ -307,7 +307,7 @@ Directly under the heading, a list holds the metadata:
 
 - Area: the part of the system or project the decision concerns.
 - Decision: the same one or two short sentences as in the registry. Entries D0001 to D0007 predate this rule and keep their longer Decision lines, because ledgers are append-only, so only their registry rows are shortened.
-- Decided By: `Commander` when it is the Commander, the agent's name such as `Claude` for an agent, or the GitHub login for any other person.
+- Decided By: `Commander` when it is the Commander, the agent's role such as `Quartermaster` for an agent, or the GitHub login for any other person. An agent is never named by its model, so never `Claude`.
 - Created At: a UTC timestamp.
 - Status: one of these three forms, where the ID and dates are illustrative:
   - `Standing`
@@ -325,7 +325,7 @@ These subheadings repeat across entries, so `.markdownlint-cli2.jsonc` sets MD02
 
 ### Lifecycle
 
-A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes. The one exception is [D0010](../../docs/decisions/2026-12-18.md#d0010-the-commander), which renamed the Commander's title inside existing entries, once, on the Commander's explicit instruction.
+A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes. There are two exceptions, each made once, on the Commander's explicit instruction: [D0010](../../docs/decisions/2026-12-18.md#d0010-the-commander), which renamed the Commander's title inside existing entries, and [D0039](../../docs/decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role), which changed the Decided By line of each entry an agent had decided, so that it names the agent's role.
 
 - To replace a decision, record a new decision in today's ledger, and have its Context link the old entry. In the same pull request, set the old entry's Status to the `Replaced by` form and remove the old row from the registry.
 - To remove a decision, set its Status to the `Removed` form with the reason, and remove its registry row in the same pull request.

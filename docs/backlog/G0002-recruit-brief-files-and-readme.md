@@ -3,7 +3,7 @@ id: "G0002"
 area: Design
 summary: The Recruit doc tells the Recruit both to read only the files its brief lists and to start from the README or the help text.
 priority: C3
-foundBy: Claude
+foundBy: Quartermaster
 createdAt: 2026-12-19T04:33:35Z
 ---
 

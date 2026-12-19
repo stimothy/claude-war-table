@@ -4,7 +4,7 @@ area: Design
 question: "For work that needs no design study, which pull request carries its question files and decision records: the change's own, or a pull request of the Quartermaster's before the change is built?"
 rank: R3
 priority: P3
-raisedBy: Claude
+raisedBy: Quartermaster
 createdAt: 2026-12-19T05:23:32Z
 ---
 

@@ -3,7 +3,7 @@ id: "G0001"
 area: Design
 summary: The Scout doc lets the Scout read outside sources on its topic, but the shared boundary rule in the war party doc does not list research outside the project among what is allowed.
 priority: C3
-foundBy: Claude
+foundBy: Quartermaster
 createdAt: 2026-12-19T04:33:35Z
 ---
 

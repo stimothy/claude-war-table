@@ -3,7 +3,7 @@ id: "G0003"
 area: Design
 summary: "The design docs do not define several mechanisms the agents need: who creates each worktree and how, where a job's folder lives, how the Quartermaster checks usage limits, and how it waits for checks in the background."
 priority: C2
-foundBy: Claude
+foundBy: Quartermaster
 createdAt: 2026-12-19T04:33:35Z
 ---
 

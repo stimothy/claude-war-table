@@ -3,7 +3,7 @@ id: "B0001"
 area: Scripts
 summary: "`scripts/wait-for-pr.sh <n> coderabbit` prints `reviewing` when CodeRabbit's first comment says the review was skipped, as it does on a pull request whose base is not `master`."
 priority: C3
-foundBy: Claude
+foundBy: Quartermaster
 createdAt: 2026-12-18T07:07:05Z
 ---
 
