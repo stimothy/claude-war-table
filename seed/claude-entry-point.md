@@ -6,7 +6,7 @@ This project is worked on with the Claude War Table, a team of Claude agents led
 
 - Read [docs/README.md](docs/README.md), the docs index, to find your way around the project's documentation.
 - Read [.claude/war-table/README.md](.claude/war-table/README.md) for how the War Table works.
-- Follow [.claude/rules/documentation.md](.claude/rules/documentation.md) before editing anything under `docs/`.
+- Read [.claude/rules/documentation.md](.claude/rules/documentation.md) before editing `CLAUDE.md`, `README.md` or anything under `docs/`.
 - Do not invent features, stacks, or build and test commands.
 
 The project adds its own commands and rules below this line.
