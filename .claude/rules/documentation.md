@@ -56,7 +56,7 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 
 Ranks are defined by the [chain of command](../../docs/design/0003-studies-and-decisions.md#the-chain-of-command) in the design docs, and summarized in the [Ranks section of `docs/QUESTIONS.md`](../../docs/QUESTIONS.md#ranks).
 R1 and R2 decisions are the Commander's alone. R3 and R4 decisions are settled as the chain of command says, by the Quartermaster suggesting a decision that a fresh Proofmaster attacks.
-An agent makes an R5 decision alone, records it under its own role, such as `Quartermaster`, and tells the Commander it is theirs to change. An R6 choice is not recorded.
+An agent makes an R5 decision alone, records it under its own role, such as `Quartermaster`, and tells the Commander it is theirs to change. An agent's role is the one it is acting in, such as `Forgemaster` or `Scout`. An agent that deals with the Commander directly is acting as the Quartermaster, whether or not it was started as one. An R6 choice is not recorded.
 An agent may still record a decision the Commander made, quoting the Commander's words.
 
 ## Entry points
