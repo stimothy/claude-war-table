@@ -149,6 +149,27 @@ The Commander starts the Quartermaster as the main session in the project, and c
 claude --agent quartermaster
 ```
 
-A person who wants every session in the project to be a Quartermaster can instead set `"agent": "quartermaster"` in the project's `.claude/settings.json`. That choice is the Commander's.
+A person who wants every session in the project to be a Quartermaster can instead set `"agent": "quartermaster"` in the project's `.claude/settings.json`. That choice is the Commander's, so the installer never writes `.claude/settings.json` or any other settings file.
 
 From there, the Commander brings a request and shapes it with the Quartermaster, which asks about what only the Commander can answer and finds out the rest from the project.
+
+## What the installer put here
+
+The War Table was put into this project by the `war-table` command, run from a clone of the War Table's repository. It wrote two kinds of files.
+
+- **Owned files**, which the installer updates on every run: the agent files in `.claude/agents/`, the documentation rule `.claude/rules/documentation.md`, and this guide. The project does not edit them, because an update replaces them. The project keeps its own additions to the documentation rule in a rule file of its own in `.claude/rules/` whose name starts with `documentation-`, such as `.claude/rules/documentation-project.md`, which the installer never touches.
+- **Seeds**, written once and the project's own from then on: the records under `docs/` that were missing, and, only when the project had no `CLAUDE.md`, `.claude/CLAUDE.md` or `AGENTS.md` at all, a root `CLAUDE.md` and an `AGENTS.md` that points to it.
+
+It also wrote its record, `.claude/war-table/installed.txt`, which names the version installed, lists each owned file with the hash of what was installed, and lists the seed paths it has handled. Commit the record with the rest.
+
+The installer never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, and never writes a settings file, a hook or a permission rule. When the project already had an entry point, it printed the lines to add to the file that holds the project's instructions. It never overwrites a file it did not install, or one edited since, unless the person running it says so on a terminal, and it reports every file it kept. If it kept the project's own `.claude/rules/documentation.md`, the install is incomplete until that file is replaced, because the agents and the records point to the War Table's rule.
+
+## Updating
+
+To update the War Table here, update the clone, usually with `git pull`, and run `war-table` again in this project. It overwrites each owned file that is unchanged since it was installed, keeps and reports each one that was edited, deletes an owned file that the new version no longer ships only when it is unchanged, and adds any seed that is new in that version. It never brings back a seed the project deleted. Run `war-table --dry-run` first to see what it would do. Review the changes with `git status` and commit them, record included.
+
+If the record is lost, the installer no longer knows which seeds it handled, so each seed the project deleted comes back once, on the next run.
+
+## Removing the War Table
+
+There is no uninstall command, so the War Table is removed by hand. Delete each file listed on an `owned` line of `.claude/war-table/installed.txt`, then the record itself. Before deleting an owned file the project edited, keep what it needs. The seeds, the entry points and everything in `docs/` belong to the project, so leave them, or remove them as the project decides.

@@ -3,12 +3,12 @@ id: "0019"
 title: Models, effort and cache
 description: How the model, the effort level and the cache duration of each agent in the war party are chosen, and who chooses them.
 createdAt: 2026-12-18T06:56:22Z
-updatedAt: 2026-12-19T04:27:38Z
+updatedAt: 2026-12-19T06:14:25Z
 ---
 
 # Models, effort and cache
 
-Each agent in the [war party](0009-war-party.md) runs with three settings: a model, an effort level and a cache duration. This document says what each setting is, who chooses it and by what rule. Each role's default model and the Forgemaster's cache duration are also written into its agent file, as [Agent files](0021-agent-files.md) describes. An agent has no tool restrictions and is bounded by its instructions alone.
+Each agent in the [war party](0009-war-party.md) runs with three settings: a model, an effort level and a cache duration. This document says what each setting is, who chooses it and by what rule. Each role's default model and the Forgemaster's cache duration are also written into its agent file, as [Agent files](0021-agent-files.md) describes, and the [installer](0022-installer.md) copies the agent files into each project. An agent has no tool restrictions and is bounded by its instructions alone.
 
 ## The three settings
 
@@ -91,7 +91,3 @@ The design depends on the following facts about Claude Code today, and they may 
 - A one-hour setting in an agent's definition is ignored while a subscription is drawing on usage credits past the plan's limit.
 
 The sources are [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code: prompt caching](https://code.claude.com/docs/en/prompt-caching) and [Claude API: prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
-
-## What is still open
-
-How the agent files are installed into a project, which an installer will do, is not defined yet. [Agent files](0021-agent-files.md#what-is-still-open) says what is known of its scope.

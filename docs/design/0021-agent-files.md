@@ -3,7 +3,7 @@ id: "0021"
 title: Agent files
 description: The file that turns each role of the war party into an agent Claude Code can run, how it is written from the design docs, what its front matter holds, and why agents are bounded by instruction alone. It also covers the war party's guide, which is derived in the same way.
 createdAt: 2026-12-19T04:27:38Z
-updatedAt: 2026-12-19T05:50:49Z
+updatedAt: 2026-12-19T06:14:25Z
 ---
 
 # Agent files
@@ -38,7 +38,7 @@ In review, agent and instruction files count as documentation, as [Build and rev
 ### The war party's guide
 
 The war party's guide, `.claude/war-table/README.md`, is a second derived document, kept in step in the same way.
-It explains the War Table to the people and agents of a project that uses it: what the War Table is, the Commander, the roster, the process, the chain of command, the scales, the records and how to start the Quartermaster.
+It explains the War Table to the people and agents of a project that uses it: what the War Table is, the Commander, the roster, the process, the chain of command, the scales, the records, how to start the Quartermaster, and what the [installer](0022-installer.md) put in the project, how to update it and how to remove it by hand.
 Its sources are the design docs and the Priorities sections of [docs/QUESTIONS.md](../QUESTIONS.md#priorities) and [docs/BACKLOG.md](../BACKLOG.md#priorities), which hold the scales P1 to P4 and C1 to C4.
 Like an agent file, it adds nothing of its own and is self-contained: it links only to files every project that uses the War Table has, which are the other installed files, the documentation rule and the project's own `docs/`.
 A change to one of its sources that changes what the guide says updates the guide in the same pull request, and the Proofmaster checks it in review.
@@ -107,9 +107,5 @@ The source is [Claude Code: subagents](https://code.claude.com/docs/en/sub-agent
 
 ## What is still open
 
-How the agent files and the War Table's information are installed into a project is not yet described in these documents.
-The Commander has set its scope, as [D0023](../decisions/2026-12-19.md#d0023-installer-scope) records.
-An installer will install at the project level only, never in the home directory, and will copy the agent files into the project's `.claude` folder together with the information on the documentation system and the war party.
-It copies the documentation system and not this repository's records: none of the design docs, decisions or questions here go into an installed project, which may instead be seeded with empty registries and indexes and an empty `0001-architecture.md`.
-The documentation rule, `.claude/rules/documentation.md`, has been generalized so that it can be copied from project to project as it is, and this repository's own additions to it are kept apart in `.claude/rules/documentation-this-repo.md`.
-The installer's design is settled in its design study and the decision records, and the installer is being built as its own series of pull requests. Once it and the agent files have landed, the Commander starts work in this repository too by launching the Quartermaster.
+The [installer](0022-installer.md) copies the agent files into a project's `.claude/agents/`, together with the documentation rule and the war party's guide, and updates them each time it is run again. It works at the project level only, and copies none of this repository's records.
+This repository does not yet install the War Table on itself, so the files in `agents/` are not loaded here. Doing so is decided in [D0036](../decisions/2026-12-19.md#d0036-this-repo-installs-the-war-table-on-itself): the installer copies the agent files into this repository's `.claude/agents/`, and its check mode then fails whenever a copy differs from its source. Once that has landed, the Commander starts work in this repository too by launching the Quartermaster.

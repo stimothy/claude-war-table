@@ -3,7 +3,7 @@ id: "0001"
 title: Architecture
 description: "What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here."
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-19T05:26:03Z
+updatedAt: 2026-12-19T06:14:25Z
 ---
 
 # Architecture
@@ -157,7 +157,7 @@ A few ideas explain most of the rules in the other documents.
 These documents define the roles, the process and the rules.
 How each role's model, effort and cache duration are chosen is defined in [Models, effort and cache](0019-models-effort-and-cache.md).
 Each role is also written as an agent file in `agents/`, as [Agent files](0021-agent-files.md) describes. The agents have no tool restrictions and no hooks: they are bounded by their written instructions alone.
-What these documents do not yet describe is how the agent files, the [documentation system](0020-documentation-system.md) and the War Table's information are installed into a project. An installer will do that: its design is settled, and it is not built yet.
+The [Installer](0022-installer.md) document describes how the agent files, the [documentation system](0020-documentation-system.md) and the war party's guide are installed into a project, and updated there, by the `war-table` command.
 
 ## The design documents
 
@@ -174,4 +174,5 @@ What these documents do not yet describe is how the agent files, the [documentat
 | [War party](0009-war-party.md) | The team as a whole, and the rules every agent shares. |
 | [Models, effort and cache](0019-models-effort-and-cache.md) | How each role's model, effort level and cache duration are chosen, and by whom. |
 | [Agent files](0021-agent-files.md) | The file that turns each role into an agent, how it is written from these documents, and why agents are bounded by instruction alone. |
+| [Installer](0022-installer.md) | How the War Table is installed into a project and updated there. |
 | [Quartermaster](0010-quartermaster.md) to [Recruit](0018-recruit.md) | One document for each role, listed in [the table above](#the-war-party-at-a-glance). |

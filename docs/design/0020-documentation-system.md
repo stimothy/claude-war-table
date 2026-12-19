@@ -3,7 +3,7 @@ id: "0020"
 title: Documentation system
 description: How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project.
 createdAt: 2026-12-19T04:24:59Z
-updatedAt: 2026-12-19T05:59:13Z
+updatedAt: 2026-12-19T06:14:25Z
 ---
 
 # Documentation system
@@ -175,4 +175,4 @@ Some of what this repository's files say is particular to this repository and do
 - Decisions D0001 to D0007 keep longer Decision lines in their ledger entries, because they predate the rule that keeps a decision to one or two short sentences.
 - This repository's own rule file, which [The rule files](#the-rule-files) describes, records the two exceptions above.
 
-How the rest of the documentation system, such as the seeded records, is set up in another project is not yet described in a design document. The installer will do it: its design is settled and it is not built yet, as [What is not defined here](0001-architecture.md#what-is-not-defined-here) says.
+The [installer](0022-installer.md) sets the documentation system up in another project. It installs the portable rule as a file it owns and updates on every run, and it seeds whatever parts of the `docs/` layout are missing, together with the entry points when the project has none. A seeded file is the project's own from then on, so the War Table's own text lives only in the installed rule and the war party's guide, and the seeds link to them.
