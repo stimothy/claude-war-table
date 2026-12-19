@@ -3,7 +3,7 @@ id: "0002"
 title: Process
 description: An overview of the process the war party follows, from the Commander's request to the end of a series, with the rules that span every stage.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-19T05:08:27Z
 ---
 
 # Process
@@ -17,7 +17,7 @@ The roles named below are described in the [Commander](0008-commander.md) and [w
 The process is built around a few ideas that recur in every stage.
 
 - **Work is split small.** A request is broken into small changes, each of which can be reviewed on its own. Small changes are cheaper to review well, and several can be built at the same time.
-- **Thinking comes before building.** Each request is studied and its open questions are settled, by the right person, before the work that depends on them begins.
+- **Thinking comes before building.** Each request is planned, in a design study when its work spans more than one pull request, and its open questions are settled, by the right person, before the work that depends on them begins.
 - **Nothing merges on the builder's word.** Every change is reviewed by agents that did not build it, and every finding is checked by an agent that did not raise it.
 - **The Commander decides what only they should decide.** A fixed chain of command says which decisions are the Commander's and which the war party may take, so that the Commander is asked about direction, taste and things that are hard to undo, and not about the rest.
 - **The records are the memory.** Decisions, questions, defects, gaps and progress are written down in the project, so that the work can be picked up again by anyone, at any time.
@@ -32,7 +32,8 @@ When the last change of the series has merged, the series as a whole is tried ou
 flowchart TD
     request(["Commander: brings a request"]) --> split
     backlog[("Backlog")] -->|"when no request is left"| split
-    split["Quartermaster: sizes the work and splits it into changes"] --> study
+    split["Quartermaster: sizes the work and splits it into changes"] -->|"more than one pull request"| study
+    split -->|"one pull request: no study"| decide
     study["Scout or Quartermaster: writes the design study"] --> decide
     decide["Commander or Quartermaster: settles the questions by rank"] --> build
     build["Forgemaster: builds one change"] --> review
@@ -57,7 +58,8 @@ When none of it is left, the Quartermaster takes the defect or gap of highest pr
 
 ## Study and decide
 
-The Quartermaster sizes the request and has it written up as a design study.
+The Quartermaster sizes the request.
+Work that spans more than one pull request is written up as a design study, and work that fits in one needs none, because the Forgemaster's brief carries its plan instead.
 A Scout writes the study for a large topic, and the Quartermaster writes it itself for a small one.
 The study sets out the goal, what exists today, the approach and its alternatives, the split into small changes, the decisions the work needs, and the risks.
 It is merged to the default branch before the work it studies begins, and it is removed again in the last pull request of its series.

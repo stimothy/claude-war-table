@@ -3,7 +3,7 @@ id: "0007"
 title: Records
 description: The records a project keeps for the War Table, who writes each and when it changes, how IDs stay unique across branches, how design documents stay true, and how the state is rebuilt after a restart.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-19T04:24:59Z
+updatedAt: 2026-12-19T05:08:27Z
 ---
 
 # Records
@@ -28,7 +28,7 @@ If a project already has something that clashes with these records, such as a de
 | Questions: the open questions, each with a rank and a priority | `docs/QUESTIONS.md`, with a file for each in `docs/questions/` | The Quartermaster | Logged when the question is found. It leaves in the pull request that records its answer, or that makes it moot. |
 | Backlog: open defects and gaps, each with a priority from C1 to C4 | `docs/BACKLOG.md`, with a file for each in `docs/backlog/` | The Quartermaster | Logged when the item is found and confirmed. It leaves in the pull request that fixes it. |
 | Progress: what is in progress, what waits for the Commander, what is next and what is blocked | `docs/PROGRESS.md` | The Quartermaster | In the Quartermaster's next pull request, and in a pull request of its own when work stops near a usage limit. Finished work leaves it. |
-| Design studies: the plan for one request | `docs/study/` | A Scout, or the Quartermaster for a small topic | Merged before the work it studies begins. Removed in the last pull request of its series. |
+| Design studies: the plan for one request whose work spans more than one pull request | `docs/study/` | A Scout, or the Quartermaster for a small topic | Merged before the work it studies begins. Removed in the last pull request of its series. |
 | Design documents: how the system works | `docs/design/` | The Forgemaster | In the same commit as the code they describe. |
 
 The docs index, `docs/README.md`, says what is where in `docs/`.
@@ -46,7 +46,7 @@ The path from one to the other is shown below.
 
 ```mermaid
 flowchart TD
-    study["Scout or Quartermaster: raises a question in a design study"] --> log
+    study["Scout or Quartermaster: raises a question in a design study, or while planning work that needs none"] --> log
     agent["Any agent: asks a question in its reply"] --> log
     log["Quartermaster: logs the question with its rank and priority"] --> settle
     settle["Commander or Quartermaster: settles it, as its rank says"] --> record

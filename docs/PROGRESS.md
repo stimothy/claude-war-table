@@ -9,7 +9,7 @@ It is not a changelog or a history.
 
 This section lists work being done now.
 
-- The installer series is under way. Its design study [S0001](study/S0001-war-table-installer.md) splits it into five pull requests. The open questions [Q0002](questions/Q0002-study-threshold-in-the-design-docs.md), [Q0003](questions/Q0003-installer-language.md) and [Q0005](questions/Q0005-installed-layout-and-rule-file-name.md) to [Q0010](questions/Q0010-how-this-repo-loads-its-agents.md) are the Quartermaster's to settle before the pull requests that need them.
+- The installer series is under way. Its design study [S0001](study/S0001-war-table-installer.md) splits it into five pull requests. Every question it raised is settled, in decisions D0027 to D0038 of the [2026-12-19 ledger](decisions/2026-12-19.md). The first three pull requests, the guide, the generalized rule and the seeds, can be built at the same time.
 
 ## Waiting on the Commander
 
