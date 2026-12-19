@@ -9,7 +9,7 @@ Naming, front matter, splitting and writing conventions are defined in [.claude/
 
 | ID | Title | Description | Created At | Updated At |
 | --- | --- | --- | --- | --- |
-| [0001](0001-architecture.md) | Architecture | What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here. | 2026-12-17T06:21:02Z | 2026-12-19T04:24:59Z |
+| [0001](0001-architecture.md) | Architecture | What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here. | 2026-12-17T06:21:02Z | 2026-12-19T04:35:46Z |
 | [0002](0002-process.md) | Process | An overview of the process the war party follows, from the Commander's request to the end of a series, with the rules that span every stage. | 2026-12-18T06:27:47Z | 2026-12-18T06:40:36Z |
 | [0003](0003-studies-and-decisions.md) | Studies and decisions | How work starts, how a request is split and written up as a design study, and how each decision it needs is ranked, settled, attacked and recorded through the chain of command. | 2026-12-18T06:27:47Z | 2026-12-18T06:40:36Z |
 | [0004](0004-build-and-review.md) | Build and review | How a change is built, handed back and reviewed, how findings are rated F1 to F4 and validated, and how review rounds end. | 2026-12-18T06:27:47Z | 2026-12-18T06:40:36Z |
@@ -27,5 +27,6 @@ Naming, front matter, splitting and writing conventions are defined in [.claude/
 | [0016](0016-raider.md) | Raider | The reviewer who asks how a change can be broken, or broken into, covering security and unusual cases. | 2026-12-18T06:26:38Z | 2026-12-18T06:40:36Z |
 | [0017](0017-assayer.md) | Assayer | The agent with two distinct jobs: reviewing a change for soundness, tests and simplicity, and, as a fresh instance, validating other reviewers' findings. | 2026-12-18T06:26:38Z | 2026-12-18T06:40:36Z |
 | [0018](0018-recruit.md) | Recruit | The agent that tries what a finished series added, as a first-time user would, and reports the snags it meets. | 2026-12-18T06:26:38Z | 2026-12-18T06:40:36Z |
-| [0019](0019-models-effort-and-cache.md) | Models, effort and cache | How the model, the effort level and the cache duration of each agent in the war party are chosen, and who chooses them. | 2026-12-18T06:56:22Z | 2026-12-18T07:16:48Z |
-| [0020](0020-documentation-system.md) | Documentation system | How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project. | 2026-12-19T04:24:59Z | 2026-12-19T04:24:59Z |
+| [0019](0019-models-effort-and-cache.md) | Models, effort and cache | How the model, the effort level and the cache duration of each agent in the war party are chosen, and who chooses them. | 2026-12-18T06:56:22Z | 2026-12-19T04:27:38Z |
+| [0020](0020-documentation-system.md) | Documentation system | How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project. | 2026-12-19T04:24:59Z | 2026-12-19T04:35:46Z |
+| [0021](0021-agent-files.md) | Agent files | The file that turns each role of the war party into an agent Claude Code can run, how it is written from the design docs, what its front matter holds, and why agents are bounded by instruction alone. | 2026-12-19T04:27:38Z | 2026-12-19T04:31:50Z |

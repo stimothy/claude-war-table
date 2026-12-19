@@ -2,7 +2,7 @@
 
 [![Lint](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml/badge.svg)](https://github.com/stimothy/claude-war-table/actions/workflows/lint.yml)
 
-The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo currently holds the War Table's design as documents, covering its roles, its process and its records.
+The Claude War Table is a way of building software with a team of Claude agents that one person, the Commander, leads. Each agent has a single role: one builds a change, others try to break it, and another checks whether what they found is real. The Commander talks to one agent only and decides what is theirs to decide. This repo holds the War Table's design as documents, covering its roles, its process and its records, and an agent file for each role, written from that design, in [agents/](agents/).
 
 ## Finding your way around
 
@@ -10,6 +10,7 @@ The Claude War Table is a way of building software with a team of Claude agents 
 - [Process](docs/design/0002-process.md) follows a piece of work from the Commander's request to the last merged change.
 - [War party](docs/design/0009-war-party.md) introduces each agent and the rules they all share.
 - [Documentation system](docs/design/0020-documentation-system.md) explains how the documents are organized, and why.
+- [agents/](agents/) holds one agent file per role, and [Agent files](docs/design/0021-agent-files.md) explains how they are written and run.
 - [Decisions](docs/DECISIONS.md) lists the standing decisions, and [progress](docs/PROGRESS.md) shows where work stands.
 
 The [docs index](docs/README.md) lists all other documentation.
@@ -17,7 +18,7 @@ The [docs index](docs/README.md) lists all other documentation.
 ## Getting started
 
 [Node.js](https://nodejs.org/) is the only prerequisite today. It provides `npx`, which runs the Markdown linter.
-There is nothing to install yet, because the agents' tools and setup are not defined yet.
+There is no installer yet for putting the agent files into another project. One that installs them at the project level is the next planned piece of work, starting with a design study.
 
 ## Development
 
