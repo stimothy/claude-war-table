@@ -3,7 +3,7 @@ id: "0022"
 title: Installer
 description: How the war-table command installs the War Table into a project and updates it there, what it writes and never touches, how a re-run decides for each file, the install record, the safety limits, and how the installer is checked.
 createdAt: 2026-12-19T06:14:25Z
-updatedAt: 2026-12-19T07:40:03Z
+updatedAt: 2026-12-19T07:50:57Z
 ---
 
 # Installer
@@ -77,9 +77,9 @@ seed docs/README.md
 - Each `owned` line holds the hash of the content the installer wrote, a space and the path, in order of path. The hash comes from `git hash-object --no-filters`, computed in the project's repository, so no filter of the project's runs. Where both files are at hand, the installer compares their bytes with `cmp` instead.
 - Each `seed` line holds a path on the handled list, in order of path.
 
-The record holds no time of the run, and the installer rewrites it only when its content differs. So running the same version twice leaves `git status` clean. The installer saves the record whole, by writing the new one beside it as `installed.txt.tmp` and moving it over the old one, so a failed save leaves the old record.
+The record holds no time of the run, and the installer rewrites it only when its content differs. So running the same version twice leaves `git status` clean. The installer saves the record whole, by writing the new one beside it as `installed.txt.tmp`, created anew for each save, and moving it over the old one, so a failed save leaves the old record. It checks the record's destination again right before it saves it.
 
-The hash is of the bytes on disk. In a project whose git converts line endings when it checks files out, the record and the owned files arrive with carriage returns, so the installer refuses the record and would see every owned file as edited. Its message names the remedy: stop git converting the files under `.claude/`, usually with the line `.claude/** -text` in the project's `.gitattributes`, check the files under `.claude/` out again, and run the installer again. A `.gitattributes` file in a deeper folder takes precedence over that line, and `git check-attr text eol -- .claude/war-table/installed.txt` shows the rule that applies.
+The hash is of the bytes on disk. In a project whose git converts line endings when it checks files out, the record and the owned files arrive with carriage returns, so the installer refuses the record and would see every owned file as edited. Its message names the remedy: stop git converting the files under `.claude/`, usually with the line `.claude/** -text` in the project's `.gitattributes`, check the files under `.claude/` out again, and run the installer again. A `.gitattributes` file in a deeper folder takes precedence over that line, so a rule there must be changed where it is. `git check-attr text eol -- .claude/war-table/installed.txt` shows the values in effect, not which file set them.
 
 The record is also the boundary for updates and deletions, so the installer validates it before using it for anything. Every line must have one of the forms above. Every path must be relative, must hold no `.` or `..` component, and must use only letters, digits, `.`, `_`, `-` and `/`. An owned path must be one of three forms, which are the only places the War Table installs: `.claude/rules/documentation.md`, or a Markdown file directly in `.claude/agents/` or in `.claude/war-table/`. So the record itself and a project's own documentation rule are never owned, and an older installer refuses a newer record that owns a file anywhere else. An owned path that differs from a file this version ships only by case is refused, because on a file system that ignores case it would name that file. So a later version must never rename a shipped file only by case, because the installer would then refuse every existing record. A path listed twice is refused. If the record fails, the run stops with an error before anything is written or deleted.
 

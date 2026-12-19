@@ -170,7 +170,7 @@ To update the War Table here, update the clone, usually with `git pull`, and run
 
 If the record is lost, the installer no longer knows which seeds it handled, so each seed the project deleted comes back once, on the next run.
 
-If the project's git converts line endings when it checks files out, the installer refuses the record and would see every owned file as edited. Stop git converting the files under `.claude/`, usually with the line `.claude/** -text` in the project's `.gitattributes` (`git check-attr text eol -- .claude/war-table/installed.txt` shows the rule that applies), check the files under `.claude/` out again, and run `war-table` again.
+If the project's git converts line endings when it checks files out, the installer refuses the record and would see every owned file as edited. Stop git converting the files under `.claude/`, usually with the line `.claude/** -text` in the project's `.gitattributes`. A `.gitattributes` file in a deeper folder takes precedence, so change the rule there if there is one. `git check-attr text eol -- .claude/war-table/installed.txt` shows the values in effect, not which file set them. Then check the files under `.claude/` out again, and run `war-table` again.
 
 ## Removing the War Table
 

@@ -40,3 +40,4 @@ When a question sits between two priorities, choose the higher one. Among open q
 | ID | Area | Question | Rank | Priority | Raised By | Created At |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Q0012](questions/Q0012-where-the-records-of-work-without-a-study-land.md) | Design | For work that needs no design study, which pull request carries its question files and decision records: the change's own, or a pull request of the Quartermaster's before the change is built? | R3 | P3 | Quartermaster | 2026-12-19T05:23:32Z |
+| [Q0013](questions/Q0013-folder-links-inside-the-project.md) | Installer | Should the installer refuse a symbolic link at a folder inside the project on the way to a file it writes? | R1 | P3 | Quartermaster | 2026-12-19T07:50:57Z |

@@ -595,6 +595,22 @@ check "20. a temporary record that is a link is refused" rc_fails
 check "20. nothing is written through the temporary record link" test ! -s "$TMP/outside7.txt"
 check "20. ... and nothing else is written" test ! -e "$R/docs/README.md" -a ! -e "$R/$REC"
 
+# A leftover temporary record that is a hard link to the record.
+R=$TMP/r20b
+newrepo "$R"
+run "$R" "$R"
+commit_all "$R"
+grep -v '^seed docs/README.md$' "$R/$REC" >"$TMP/record-r20b"
+cat "$TMP/record-r20b" >"$R/$REC"
+ln "$R/$REC" "$R/$REC.tmp"
+run "$R" "$R"
+check "20. a temporary record hard-linked to the record: the run goes ahead" rc_is 0
+check "20. ... and leaves no temporary record behind" test ! -e "$R/$REC.tmp"
+check "20. ... and saves the whole record" grep -q '^seed docs/README.md$' "$R/$REC"
+commit_all "$R"
+run "$R" "$R"
+check "20. ... which the next run reads as up to date" out_has "nothing to do"
+
 # 21. --check ignores what is inside a code block, however its fences nest.
 C6=$TMP/clone6
 mkdir -p "$C6/.claude/rules" "$C6/.claude/war-table"

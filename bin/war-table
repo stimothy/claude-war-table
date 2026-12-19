@@ -28,6 +28,10 @@ REC=.claude/war-table/installed.txt
 # The new record is written here first, then moved over the record.
 REC_TMP=.claude/war-table/installed.txt.tmp
 REPLY=
+# APPLIED is 1 once files may have been written; TMP_MADE is 1 while the
+# temporary record this run created exists.
+APPLIED=0
+TMP_MADE=0
 
 say() { printf '%s\n' "$*"; }
 err() { printf 'war-table: %s\n' "$*" >&2; }
@@ -239,6 +243,10 @@ check_target() {
 
 # unsafe PATH REASON: stop, because PATH cannot be written or deleted safely.
 unsafe() {
+  if [ "$APPLIED" = 1 ]; then
+    if [ "$TMP_MADE" = 1 ]; then rm -f -- "$T/$REC_TMP"; fi
+    die "refusing to touch $1: $2. The files were written, but the install record $REC was not saved. Run war-table again."
+  fi
   die "refusing to touch $1: $2. Nothing was written or deleted."
 }
 
@@ -358,7 +366,7 @@ bad_record() {
 # crlf_record LINE: stop, because the record was checked out with Windows line
 # endings.
 crlf_record() {
-  die "the install record $REC is not valid (line $1 ends in a carriage return). The project's git converts line endings when it checks files out, so the War Table's files there no longer match what was installed. Nothing was written or deleted. Stop git converting the files under .claude/, usually with the line '.claude/** -text' in the project's .gitattributes ('git check-attr text eol -- .claude/war-table/installed.txt' shows the rule that applies), check the files under .claude/ out again, and run war-table again."
+  die "the install record $REC is not valid (line $1 ends in a carriage return). The project's git converts line endings when it checks files out, so the War Table's files there no longer match what was installed. Nothing was written or deleted. Stop git converting the files under .claude/, usually with the line '.claude/** -text' in the project's .gitattributes. A .gitattributes file in a deeper folder takes precedence, so change the rule there if there is one ('git check-attr text eol -- .claude/war-table/installed.txt' shows the values in effect). Then check the files under .claude/ out again, and run war-table again."
 }
 
 # read_record: validate the record in T, if any, and set OLD_OWNED ("hash
@@ -781,10 +789,19 @@ write_record() {
   fi
   mkdir -p -- "$T/${REC%/*}"
   check_dest "$REC_TMP"
-  # Replace the record whole, so that a failed save leaves the old one.
-  if printf '%s' "$RECORD" >"$T/$REC_TMP" && mv -f -- "$T/$REC_TMP" "$T/$REC"; then
-    RECORD_WRITTEN=1
-    return 0
+  # Replace the record whole, so that a failed save leaves the old one. The
+  # temporary record is created anew and exclusively, so the write fails
+  # rather than going into a file that is already there.
+  rm -f -- "$T/$REC_TMP"
+  if (set -C && printf '%s' "$RECORD" >"$T/$REC_TMP"); then
+    TMP_MADE=1
+    # Check the record's destination again right before the save.
+    check_dest "$REC"
+    if mv -f -- "$T/$REC_TMP" "$T/$REC"; then
+      TMP_MADE=0
+      RECORD_WRITTEN=1
+      return 0
+    fi
   fi
   rm -f -- "$T/$REC_TMP"
   die "the files were written, but the install record $REC was not saved. Run war-table again."
@@ -953,6 +970,7 @@ install() {
   fi
   PLAN=$_answered
   check_plan "write update overwrite seed entry delete" "write seed entry"
+  APPLIED=1
   apply_plan
   build_record
   RECORD_WRITTEN=0
