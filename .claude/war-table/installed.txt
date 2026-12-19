@@ -2,17 +2,17 @@
 # version and commit name the War Table version installed. Each owned line is a
 # file war-table owns, with the git hash of the content it installed. Each seed
 # line is a path war-table has handled, and never seeds again.
-version v0.3.0-1-g28d3b9d
-commit 28d3b9da9b071af53427c62a8f4adb54ff636381
-owned c217e2aa6ebc3a89f916abbb368b25738233478a .claude/agents/apprentice.md
-owned 9678fc844e0e2f34e9a0f13cab2880db1e49d0f1 .claude/agents/assayer.md
-owned 99e24d566dbc0ddd17f4a80dc657b6ce5c9cf3d2 .claude/agents/forgemaster.md
-owned 2758f02b7dfca715a287d8ebf1d7887d72655d78 .claude/agents/journeyman.md
-owned 358cc90cbfb55ca54d67c113b2e206c3d45ce966 .claude/agents/proofmaster.md
-owned 1d4a227cfc6d3f26da1ffa74ab5b48dd3588c359 .claude/agents/quartermaster.md
-owned 44c736f50f15f8bc8b94e34c408d390cc2c598c1 .claude/agents/raider.md
-owned fa8ca8c6d8d1386fe6b83275976674a2db0aaa77 .claude/agents/recruit.md
-owned f06b560a0c5f9b817b8aa24137db43d3ec99cc11 .claude/agents/scout.md
+version v0.3.0-6-g38c8065
+commit 38c8065f1a993e72b72016dde02a65bdfbca6c5c
+owned 182380cf3e7c335048fc706ee47694e019fecd6a .claude/agents/apprentice.md
+owned e271d9e9d464ef98132db08c9cfce18c4d209c97 .claude/agents/assayer.md
+owned 16c857d3932bd408a223e16103ee92bb332f2b27 .claude/agents/forgemaster.md
+owned 2323ae768454b9aa84110e2b957424a9cd974b28 .claude/agents/journeyman.md
+owned 7c4358dcba414e9f9058111eacb75fbe388fdd73 .claude/agents/proofmaster.md
+owned df5bfabd276e6ee0684473ac152488b109dfcda7 .claude/agents/quartermaster.md
+owned 238ca7c12b4dad8507a519bedc1767976f4dcde8 .claude/agents/raider.md
+owned eb47bfe3ceeddb216a94809f0e3697835318c26c .claude/agents/recruit.md
+owned c97c512bfc387f47efc2de7771fd1fd5dcdca5e4 .claude/agents/scout.md
 owned 19a32c9ca46218ad3af05dd4b5c1642eebaf65e9 .claude/rules/documentation.md
 owned dde71c6c3f11846bf8db13850fc34d17e79499ab .claude/war-table/README.md
 seed AGENTS.md
