@@ -32,13 +32,13 @@ When an item sits between two priorities, choose the higher one.
 
 | ID | Area | Defect | Priority | Found By | Created At |
 | --- | --- | --- | --- | --- | --- |
-| [B0001](backlog/B0001-wait-script-reads-a-skipped-review-as-reviewing.md) | Scripts | `scripts/wait-for-pr.sh <n> coderabbit` prints `reviewing` when CodeRabbit's first comment says the review was skipped, as it does on a pull request whose base is not `master`. | C3 | Claude | 2026-12-18T07:07:05Z |
+| [B0001](backlog/B0001-wait-script-reads-a-skipped-review-as-reviewing.md) | Scripts | `scripts/wait-for-pr.sh <n> coderabbit` prints `reviewing` when CodeRabbit's first comment says the review was skipped, as it does on a pull request whose base is not `master`. | C3 | Quartermaster | 2026-12-18T07:07:05Z |
 
 ## Gaps
 
 | ID | Area | Gap | Priority | Found By | Created At |
 | --- | --- | --- | --- | --- | --- |
-| [G0001](backlog/G0001-scout-research-outside-the-boundary.md) | Design | The Scout doc lets the Scout read outside sources on its topic, but the shared boundary rule in the war party doc does not list research outside the project among what is allowed. | C3 | Claude | 2026-12-19T04:33:35Z |
-| [G0002](backlog/G0002-recruit-brief-files-and-readme.md) | Design | The Recruit doc tells the Recruit both to read only the files its brief lists and to start from the README or the help text. | C3 | Claude | 2026-12-19T04:33:35Z |
-| [G0003](backlog/G0003-undefined-mechanisms-for-running-agents.md) | Design | The design docs do not define several mechanisms the agents need: who creates each worktree and how, where a job's folder lives, how the Quartermaster checks usage limits, and how it waits for checks in the background. | C2 | Claude | 2026-12-19T04:33:35Z |
-| [G0004](backlog/G0004-installer-has-no-uninstall.md) | Installer | The installer has no uninstall command, so a person who wants the War Table out of a project has to remove its files by hand. | C4 | Claude | 2026-12-19T05:07:52Z |
+| [G0001](backlog/G0001-scout-research-outside-the-boundary.md) | Design | The Scout doc lets the Scout read outside sources on its topic, but the shared boundary rule in the war party doc does not list research outside the project among what is allowed. | C3 | Quartermaster | 2026-12-19T04:33:35Z |
+| [G0002](backlog/G0002-recruit-brief-files-and-readme.md) | Design | The Recruit doc tells the Recruit both to read only the files its brief lists and to start from the README or the help text. | C3 | Quartermaster | 2026-12-19T04:33:35Z |
+| [G0003](backlog/G0003-undefined-mechanisms-for-running-agents.md) | Design | The design docs do not define several mechanisms the agents need: who creates each worktree and how, where a job's folder lives, how the Quartermaster checks usage limits, and how it waits for checks in the background. | C2 | Quartermaster | 2026-12-19T04:33:35Z |
+| [G0004](backlog/G0004-installer-has-no-uninstall.md) | Installer | The installer has no uninstall command, so a person who wants the War Table out of a project has to remove its files by hand. | C4 | Quartermaster | 2026-12-19T05:07:52Z |

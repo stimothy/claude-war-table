@@ -3,7 +3,7 @@ id: "0020"
 title: Documentation system
 description: How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project.
 createdAt: 2026-12-19T04:24:59Z
-updatedAt: 2026-12-19T04:35:46Z
+updatedAt: 2026-12-19T05:41:11Z
 ---
 
 # Documentation system
@@ -155,7 +155,7 @@ If a project already keeps something that clashes with these documents, such as 
 Some of what this repository's files say is particular to this repository and does not carry over.
 
 - The Git and CodeRabbit rules in [CLAUDE.md](../../CLAUDE.md) are this repository's pull request workflow.
-- Decision [D0010](../decisions/2026-12-18.md#d0010-the-commander) renamed the Commander's title inside existing ledger entries, once, as the one exception to the append-only rule.
+- Two decisions, each made once on the Commander's instruction, are the exceptions to the append-only rule. Decision [D0010](../decisions/2026-12-18.md#d0010-the-commander) renamed the Commander's title inside existing ledger entries. Decision [D0039](../decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role) changed the Decided By line of the entries an agent had decided to name its role.
 - Decisions D0001 to D0007 keep longer Decision lines in their ledger entries, because they predate the rule that keeps a decision to one or two short sentences.
 
 How the documentation system is set up in another project, including how the rule file gets there, is not defined yet. It is part of how the War Table is set up in a project, which is still open, as [What is not defined here](0001-architecture.md#what-is-not-defined-here) says.

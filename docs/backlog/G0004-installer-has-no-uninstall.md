@@ -3,7 +3,7 @@ id: "G0004"
 area: Installer
 summary: The installer has no uninstall command, so a person who wants the War Table out of a project has to remove its files by hand.
 priority: C4
-foundBy: Claude
+foundBy: Quartermaster
 createdAt: 2026-12-19T05:07:52Z
 ---
 
