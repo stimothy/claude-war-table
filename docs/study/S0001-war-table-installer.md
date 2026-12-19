@@ -3,7 +3,7 @@ id: "S0001"
 title: War Table installer
 description: How a command on the Commander's PATH installs and updates the War Table in any project, what it writes there, what must become portable in this repo first, and how the work splits into pull requests.
 createdAt: 2026-12-19T04:45:40Z
-updatedAt: 2026-12-19T07:55:57Z
+updatedAt: 2026-12-19T07:59:55Z
 ---
 
 # War Table installer
@@ -271,7 +271,7 @@ The installer writes into other projects on the Commander's machine, so it holds
 - **It writes only a fixed list of files**, which the command itself defines, and the seeds. Nothing in the target decides what is written.
 - **It never overwrites a file it did not install, or that was edited since, without asking**, and with no terminal to ask on, it keeps the file. A file that is byte-identical to what it would write is adopted without asking, because nothing is lost.
 - **It never edits an entry point.** It never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, and it seeds the first two only in a project that has no entry point at all.
-- **It deletes only owned files that are as installed**, listed in a record whose paths it has validated.
+- **It deletes only owned files that are as installed**, listed in a record whose paths it has validated. [D0044](../decisions/2026-12-19.md#d0044-the-installer-deletes-only-files-git-tracks) later added the condition that git tracks the file, so that anything the installer deletes without asking can be restored from git.
 - **It runs nothing downloaded and nothing from the target.** It makes no network request, sources no file, and treats every file in the target as data. It runs only from a local clone, and the person chooses which version that clone holds.
 - **It contains no secrets**, and it writes none.
 - **It adds no restriction**: no hook, permission rule, permission mode or settings file, as D0022 requires.

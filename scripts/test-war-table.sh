@@ -709,6 +709,43 @@ commit_all "$R"
 run "$R" "$R"
 check "23. ... and a re-run has nothing to do" out_has "nothing to do"
 
+# 24. A file a version drops is deleted only when git tracks it.
+C7=$TMP/clone7
+mkdir -p "$C7/.claude/rules" "$C7/.claude/war-table"
+cp -R "$CLONE/bin" "$CLONE/agents" "$CLONE/seed" "$C7/"
+cp "$CLONE/.claude/rules/documentation.md" "$C7/.claude/rules/"
+cp "$CLONE"/.claude/war-table/*.md "$C7/.claude/war-table/"
+R=$TMP/r24a
+R2=$TMP/r24b
+newrepo "$R"
+newrepo "$R2"
+echo ".claude/" >"$R2/.gitignore"
+commit_all "$R2"
+run_with "$C7/bin/war-table" "$R" "$R"
+run_with "$C7/bin/war-table" "$R2" "$R2"
+rm "$C7/agents/recruit.md"
+for r in "$R" "$R2"; do
+  case $r in
+    "$R") how="untracked" ;;
+    *) how="ignored" ;;
+  esac
+  run_with "$C7/bin/war-table" "$r" "$r"
+  check "24. a dropped file that git does not track ($how): exits 0" rc_is 0
+  check "24. ... it is kept" test -f "$r/.claude/agents/recruit.md"
+  check "24. ... the plan says why" out_has "kept because git does not track it"
+  check "24. ... the report says what to do" out_has "add it to git and run war-table again"
+  check "24. ... the record keeps its line" grep -q '^owned [0-9a-f]* .claude/agents/recruit.md$' "$r/$REC"
+  before=$(tree_sum "$r")
+  run_with "$C7/bin/war-table" "$r" "$r"
+  check "24. ... a second run says the same" out_has "kept because git does not track it"
+  check "24. ... and changes nothing" out_has "Done. Nothing changed."
+  check "24. ... not even the record" test "$(tree_sum "$r")" = "$before"
+done
+git -C "$R" add .claude/agents/recruit.md
+run_with "$C7/bin/war-table" "$R" "$R"
+check "24. once git tracks it, the dropped file is deleted" test ! -e "$R/.claude/agents/recruit.md"
+check "24. ... and its line leaves the record" not_recorded "$R" .claude/agents/recruit.md
+
 echo
 echo "$PASSED passed, $FAILED failed (installer run with $SH)."
 [ "$FAILED" -eq 0 ]

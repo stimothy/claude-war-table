@@ -166,7 +166,7 @@ The installer never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, a
 
 ## Updating
 
-To update the War Table here, update the clone, usually with `git pull`, and run `war-table` again in this project. It overwrites each owned file that is unchanged since it was installed, keeps and reports each one that was edited, deletes an owned file that the new version no longer ships only when it is unchanged, and adds any seed that is new in that version. It never brings back a seed the project deleted. Run `war-table --dry-run` first to see what it would do. Review the changes with `git status` and commit them, record included. If the project's ignore rules cover `.claude/`, `git status` does not list those files, and `git status --ignored` does.
+To update the War Table here, update the clone, usually with `git pull`, and run `war-table` again in this project. It overwrites each owned file that is unchanged since it was installed, keeps and reports each one that was edited, deletes an owned file that the new version no longer ships only when it is unchanged and git tracks it, keeping and reporting one that git does not track, and adds any seed that is new in that version. It never brings back a seed the project deleted. Run `war-table --dry-run` first to see what it would do. Review the changes with `git status` and commit them, record included. If the project's ignore rules cover `.claude/`, `git status` does not list those files, and `git status --ignored` does.
 
 If the record is lost, the installer no longer knows which seeds it handled, so each seed the project deleted comes back once, on the next run.
 

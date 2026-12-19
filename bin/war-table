@@ -456,6 +456,8 @@ old_hash() {
 #   delete   a file no longer shipped and as installed: delete it
 #   gone     a file no longer shipped and already missing: forget it
 #   retired  a file no longer shipped but edited: keep it
+#   untracked  a file no longer shipped and as installed, but not tracked by
+#            git: keep it, because it could not be restored
 #   linked   a file no longer shipped that is a link or not a regular file:
 #            keep it, never delete a link
 #   seed     a seed whose path is missing and not handled: write it
@@ -525,10 +527,14 @@ plan_retired() {
       add_plan gone - "$_ho" "$_p"
     else
       hash "$T/$_p"
-      if [ "$REPLY" = "$_ho" ]; then
+      if [ "$REPLY" != "$_ho" ]; then
+        add_plan retired - "$_ho" "$_p"
+      elif git -C "$T" -c core.fsmonitor=false ls-files --error-unmatch -- "$_p" >/dev/null 2>&1 </dev/null; then
         add_plan delete - "$_ho" "$_p"
       else
-        add_plan retired - "$_ho" "$_p"
+        # Delete only what git tracks, so that anything the installer deletes
+        # without asking can be restored from git.
+        add_plan untracked - "$_ho" "$_p"
       fi
     fi
   done
@@ -639,7 +645,7 @@ build_record() {
     _p=${_rest#* }
     case $_act in
       write | update | adopt | same | overwrite) _owned=$_owned"owned $_hs $_p$nl" ;;
-      ask | kept | retired | linked)
+      ask | kept | retired | linked | untracked)
         if [ "$_ho" != - ]; then _owned=$_owned"owned $_ho $_p$nl"; fi
         ;;
     esac
@@ -702,6 +708,7 @@ print_plan() {
       gone) say "  forget   $_p (no longer shipped, and already gone)" ;;
       retired) say "  keep     $_p (no longer shipped, but edited since it was installed)" ;;
       linked) say "  keep     $_p (no longer shipped; war-table never deletes a link or anything but a regular file)" ;;
+      untracked) say "  keep     $_p (no longer shipped; kept because git does not track it, so it could not be restored. Delete it yourself, or add it to git and run war-table again)" ;;
       seed | entry) say "  seed     $_p" ;;
       found) say "  found    $_p (already in the project; left as it is)" ;;
       same | skip) _same=$((_same + 1)) ;;
@@ -873,6 +880,7 @@ print_report() {
   _kept=
   _retired=
   _linked=
+  _untracked=
   _incomplete=0
   set -f
   _ifs=$IFS
@@ -892,6 +900,7 @@ print_report() {
         ;;
       retired) _retired=$_retired"  $_p$nl" ;;
       linked) _linked=$_linked"  $_p$nl" ;;
+      untracked) _untracked=$_untracked"  $_p$nl" ;;
     esac
   done
   if [ -n "$_kept" ]; then
@@ -906,6 +915,14 @@ print_report() {
     say "Kept, though this version no longer ships them, because they were edited since"
     say "they were installed. They are still listed in $REC:"
     printf '%s' "$_retired"
+  fi
+  if [ -n "$_untracked" ]; then
+    say ""
+    say "Kept, though this version no longer ships them and they are unchanged, because"
+    say "git does not track them, so they could not be restored from git. Delete each"
+    say "yourself, or add it to git and run war-table again. They are still listed in"
+    say "$REC:"
+    printf '%s' "$_untracked"
   fi
   if [ -n "$_linked" ]; then
     say ""
@@ -1139,6 +1156,7 @@ check_self_install() {
       same | skip) ;;
       ask) problem "$_p differs from its source in this clone; run war-table on this clone" ;;
       retired | linked) problem "$_p is no longer shipped but differs from what was installed, or is a link" ;;
+      untracked) problem "$_p is no longer shipped, and git does not track it; delete it, or add it to git and run war-table on this clone" ;;
       gone) problem "a run on this clone would forget $_p; run war-table on this clone" ;;
       seed | entry) problem "a run on this clone would seed $_p; run war-table on this clone" ;;
       found) problem "$_p would be added to the record's handled seed paths; run war-table on this clone" ;;
