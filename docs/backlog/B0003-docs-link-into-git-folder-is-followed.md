@@ -11,7 +11,7 @@ createdAt: 2026-12-19T09:22:50Z
 
 ## Impact
 
-It affects a project whose `docs` folder is a link into its own `.git` folder, which is rare. The installer writes the seeds inside `.git`, so `git status` does not show them and the project never gets its records. With a link to `.git/refs/heads`, git prints a warning about a broken ref for each seed on every `git branch`, `git log` and `git for-each-ref` until the files are deleted. Nothing is overwritten, because seeds go only to missing paths. The workaround is to make `docs` a real folder, or a link to another folder, and to delete the seeds the run wrote into `.git`.
+It affects a project whose `docs` folder is a link into its own `.git` folder, which is rare. The installer writes the seeds inside `.git`, so `git status` does not show them and the project never gets its records. With a link to `.git/refs/heads`, git prints a warning about a broken ref for each seed on every `git branch`, `git log` and `git for-each-ref` until the files are deleted. Nothing is overwritten, because seeds go only to missing paths. The workaround is to make `docs` a real folder, or a link to another folder, and to move the seeds the run wrote into `.git` into it, because the record already lists them as handled and a later run does not write them again.
 
 ## Details
 

@@ -17,7 +17,7 @@ Anyone who runs the installer with macOS's default `/bin/sh` on a file system th
 - A `HOME` spelled in other case than the folder's real name makes the refusal to install into the home directory not fire.
 - A project or a clone reached through a path in other case is refused with a confusing message, or is installed from with the record's `version` and `commit` lines set to `unknown`.
 
-The workaround is to reach the project and the clone by their real spelling, with `HOME` spelled as it is on disk, or to run the installer with `dash`, which is not affected.
+The workaround is to reach the project and the clone by their real spelling, with `HOME` spelled as it is on disk, and to write a `docs` link's target in the case the folders have on disk, or to run the installer with `dash`, which is not affected.
 
 ## Details
 
