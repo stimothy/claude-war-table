@@ -325,7 +325,7 @@ These subheadings repeat across entries, so `.markdownlint-cli2.jsonc` sets MD02
 
 ### Lifecycle
 
-A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes. There are two exceptions, each made once, on the Commander's explicit instruction: [D0010](../../docs/decisions/2026-12-18.md#d0010-the-commander), which renamed the Commander's title inside existing entries, and [D0039](../../docs/decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role), which changed the Decided By line of the entries an agent had decided to name its role.
+A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes. There are two exceptions, each made once, on the Commander's explicit instruction: [D0010](../../docs/decisions/2026-12-18.md#d0010-the-commander), which renamed the Commander's title inside existing entries, and [D0039](../../docs/decisions/2026-12-19.md#d0039-records-name-an-agent-by-its-role), which changed the Decided By line of each entry an agent had decided, so that it names the agent's role.
 
 - To replace a decision, record a new decision in today's ledger, and have its Context link the old entry. In the same pull request, set the old entry's Status to the `Replaced by` form and remove the old row from the registry.
 - To remove a decision, set its Status to the `Removed` form with the reason, and remove its registry row in the same pull request.
