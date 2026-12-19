@@ -3,7 +3,7 @@ id: "0021"
 title: Agent files
 description: The file that turns each role of the war party into an agent Claude Code can run, how it is written from the design docs, what its front matter holds, and why agents are bounded by instruction alone. It also covers the war party's guide, which is derived in the same way.
 createdAt: 2026-12-19T04:27:38Z
-updatedAt: 2026-12-19T05:30:57Z
+updatedAt: 2026-12-19T05:41:04Z
 ---
 
 # Agent files
@@ -34,6 +34,8 @@ It refers only to what every project that uses the War Table has: the project's 
 An agent file changes in the same pull request as the design doc it comes from.
 A change to a design doc that changes what a role does, or how the process runs for it, updates that role's agent file too, so that the instructions an agent follows never drift from the design.
 In review, agent and instruction files count as documentation, as [Build and review](0004-build-and-review.md#the-gauntlet) says, so the Proofmaster reads them as the agent that will follow them and asks where it would have to guess.
+
+### The war party's guide
 
 The war party's guide, `.claude/war-table/README.md`, is a second derived document, kept in step in the same way.
 It explains the War Table to the people and agents of a project that uses it: what the War Table is, the Commander, the roster, the process, the chain of command, the scales, the records and how to start the Quartermaster.

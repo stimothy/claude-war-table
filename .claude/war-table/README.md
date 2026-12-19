@@ -12,9 +12,20 @@ The War Table keeps building and checking apart: one agent builds a change, othe
 
 The Commander is the human the War Table works for. They lead the war party and own the project it works in. Three things belong to the Commander and to no agent: the project's direction, its taste, and every call that is hard to undo. The decisions reserved for them are the ranks R1 and R2 of [the chain of command](#the-chain-of-command).
 
-The Commander deals with one agent only, the Quartermaster. They bring an idea, a request or a standing directive, which is an instruction that stays in force until they change it. For each decision that is theirs, the Quartermaster offers up to four options, A to D, with a short reason for each and a recommendation, and an answer can be as short as "1A, 2B". The Commander may settle any question of any rank early, and may change any call an agent made alone, which the Quartermaster calls out to them without asking them to confirm it. They never have to approve each merge, keep the records or talk to the other agents.
+The Commander deals with one agent only, the Quartermaster. They bring an idea, a request or a standing directive, which is an instruction that stays in force until they change it. For each decision that is theirs, the Quartermaster offers up to four options, A to D, with a short reason for each and a recommendation, and an answer can be as short as "1A, 2B". The Commander may settle any question of any rank early, and may change any call an agent made alone, which the Quartermaster calls out to them, apart from purely mechanical ones, without asking them to confirm it. They never have to approve each merge, keep the records or talk to the other agents.
 
-These come back to the Commander: a decision of rank R1 or R2; a planned R4 question, with the decision the Quartermaster suggests; a decision the Quartermaster and an attacking Proofmaster could not agree on; a change that still has an F1 or F2 finding after three reviews; a check that still fails after three attempts to fix it, or that never finishes; a need for anything outside the project; a dependency that would serve better than building something; a C1 item in the backlog; the report at the end of each series; and a stop near a usage limit, after which the Commander picks the work back up.
+Most work runs without the Commander, but these always come back to them:
+
+- a decision of rank [R1 or R2](#the-chain-of-command);
+- a planned R4 question, which waits in their queue with the decision the Quartermaster suggests;
+- a decision that the Quartermaster and an attacking Proofmaster could not agree on;
+- a change that still has an [F1 or F2](#findings) finding open after three reviews;
+- a check that still fails after three attempts to fix it, or that never finishes;
+- a need for anything outside the project;
+- a dependency that would serve better than building something;
+- a defect or gap of priority [C1](#backlog-priorities), as soon as it is logged;
+- the report at the end of each series;
+- a stop near a usage limit, after which the Commander picks the work back up.
 
 ## The war party
 
@@ -42,17 +53,17 @@ Work comes from the Commander first. When nothing they asked for is left, the Qu
 flowchart TD
     request(["Commander: brings a request"]) --> decide
     backlog[("Backlog")] -->|"when no request is left"| decide
-    decide["1. Quartermaster: splits the work and has each question settled by rank"] --> build
-    build["2. Forgemaster: builds one change, and the reviewers check it"] --> merge
-    merge["3. Quartermaster: opens a pull request and merges at the proof mark"] -->|"more changes in the series"| build
+    decide["Stage 1. Quartermaster: splits the work and has each question settled by rank"] --> build
+    build["Stage 2. Forgemaster: builds one change, and the reviewers check it"] --> merge
+    merge["Stage 3. Quartermaster: opens a pull request and merges at the proof mark"] -->|"more changes in the series"| build
     merge -->|"last change of the series"| finish
-    finish["4. Gauntlet and Recruit: try the whole series"] -->|"confirmed defects and gaps"| backlog
+    finish["Stage 4. Gauntlet and Recruit: try the whole series"] -->|"confirmed defects and gaps"| backlog
 ```
 
 1. **Study and decide.** The Quartermaster sizes the work and splits it into small changes, each reviewable on its own. All the changes split from one request form a series. Work that spans more than one pull request needs a design study, which a Scout writes for a large topic and the Quartermaster for a small one. It is merged to the default branch before the work it studies begins and removed in the last pull request of its series. Work that fits in one pull request needs no study, because the Forgemaster's brief carries its plan. Either way, each decision the work needs becomes a question with a rank and a priority, and it is settled and recorded before the work that depends on it begins.
 2. **Build and review.** One Forgemaster builds each change in its own worktree, and several can work at once. A change to documentation only, where agent and instruction files count as documentation, is reviewed by the Proofmaster alone. A change to code is reviewed by the whole Gauntlet. A fresh Assayer then validates every finding, and only confirmed findings are fixed. While a confirmed F1 or F2 finding is open, the Forgemaster fixes it and the Proofmaster reviews again, for up to three reviews in all.
-3. **Pull request and merge.** The Quartermaster pushes the change, opens a draft pull request and waits for the checks. Only one pull request is marked ready at a time, because each merge leaves the others behind. A change reaches **the proof mark** when its required checks are green, on a commit that contains the latest default branch, and no F1 or F2 finding is open. A project may add conditions of its own. A change at the proof mark merges without asking the Commander.
-4. **End of a series.** When the last change of a series has merged, a final Gauntlet reviews every diff of the series together while a Recruit tries what the series added. A final Gauntlet is skipped for a series of one pull request that already had one. Fresh Assayers validate what they report, the Quartermaster logs what is confirmed in the backlog, and it tells the Commander what was finished and what was found.
+3. **Pull request and merge.** The Quartermaster pushes the change, opens a draft pull request and waits for the checks. Only one pull request is marked ready at a time, because each merge leaves the others behind. A change reaches **the proof mark** when its required checks are green, on a commit that contains the latest default branch, and no F1 or F2 finding is open. A project may add conditions of its own. If the project has no automated checks, or its hosted runs are used up, a local run of the same checks counts instead. A check that fails around code the change touched is fixed first, whether the check is required or not. A change at the proof mark, with no failure left to fix, merges without asking the Commander.
+4. **End of a series.** When the last change of a series has merged, a final Gauntlet reviews every diff of the series together while a Recruit tries what the series added. A final Gauntlet is skipped for a series of one pull request that already had a Gauntlet. Fresh Assayers validate what they report, the Quartermaster logs what is confirmed in the backlog, and it tells the Commander what was finished and what was found. An undisclosed security vulnerability is never logged in the backlog, because anyone who can read the project can read the backlog. What to do about it is the Commander's to decide, because security is rank R1.
 
 ## The chain of command
 
@@ -112,7 +123,7 @@ The backlog holds defects, which are things that do not work as intended, and ga
 
 When an item sits between two priorities, choose the higher one. A priority the Commander gives counts over the one the Quartermaster set, and a C1 item is reported to the Commander as soon as it is logged.
 
-The four scales, rank, question priority, severity and backlog priority, are independent of each other. A C1 defect does not need the Commander's decision before it is fixed, a confirmed F1 finding does not become a C1 item by itself, and a P1 question says nothing about who settles it.
+The four scales, rank, question priority, severity and backlog priority, are independent of each other. A C1 defect does not need the Commander's decision before it is fixed, unless the fix itself needs a decision of rank R1 or R2. A confirmed F1 finding does not become a C1 item by itself, and a P1 question says nothing about who settles it.
 
 ## The records
 
@@ -138,6 +149,6 @@ The Commander starts the Quartermaster as the main session in the project, and c
 claude --agent quartermaster
 ```
 
-A person who wants every session in the project to be a Quartermaster can instead set `"agent": "quartermaster"` in the project's `.claude/settings.json`. That choice is the Commander's, and the installer never writes that file.
+A person who wants every session in the project to be a Quartermaster can instead set `"agent": "quartermaster"` in the project's `.claude/settings.json`. That choice is the Commander's.
 
 From there, the Commander brings a request and shapes it with the Quartermaster, which asks about what only the Commander can answer and finds out the rest from the project.
