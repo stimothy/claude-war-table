@@ -120,7 +120,7 @@ When a file grows past about 300 lines, split it by subtopic:
 
 ### Lifecycle
 
-To retire a doc, delete it and its index row in the same pull request, and say why in the pull request description.
+To retire a doc, delete it and its index row in the same pull request, remove each link to it from the decision ledgers as described under [Decisions](#decisions), and say why in the pull request description.
 Its ID is never reused.
 
 ## Design studies
@@ -163,7 +163,7 @@ The Scout writes a study for a large topic.
 ### Lifecycle
 
 A study is committed and merged to the default branch before the work it studies begins.
-It is a working artifact: the last pull request of the series it studied deletes the file and its index row, once what is worth keeping has moved into the design docs and the decisions.
+It is a working artifact: the last pull request of the series it studied deletes the file and its index row, once what is worth keeping has moved into the design docs and the decisions. The same pull request removes each link to the study from the decision ledgers, as described under [Decisions](#decisions).
 
 ## Progress
 
@@ -233,7 +233,7 @@ The log holds only open questions and is not a history. A question leaves it in 
 
 Answering a question takes these steps, all in the same pull request:
 
-- Record the answer as a decision in that day's ledger and in the registry, as described under [Decisions](#decisions). The decision's Context names the question's ID as plain text, because the question file is deleted.
+- Record the answer as a decision in that day's ledger and in the registry, as described under [Decisions](#decisions). The decision names the question by its ID as plain text, as described under [Entries](#entries).
 - Work the answer into the docs it affects: the relevant design doc or, for a process answer, the project's instructions, `README.md` or the project's own documentation rule.
 - Update each `docs/PROGRESS.md` item that links to the question. Point it at the decision's ledger entry and move it to the section it now belongs in.
 - Delete the question file and its index row.
@@ -281,6 +281,7 @@ The log holds only open items and is not a history.
 - Bug reports and feature requests arrive as GitHub issues. When the Commander accepts one, log it as a defect or gap whose Details link the issue. The pull request that fixes it closes the issue.
 - While an item is being worked on, its entry in `docs/PROGRESS.md` links to the item file.
 - Delete the item file and its index row in the same pull request that fixes it.
+- Whenever an item file is deleted, the same pull request removes each link to it from the decision ledgers, as described under [Decisions](#decisions).
 - An item that will not be fixed, is invalid, or duplicates another item is deleted along with its index row. The pull request description says why, and names the duplicate where there is one.
 
 ## Decisions
@@ -327,9 +328,14 @@ The entry then has these subsections:
 - `### Commander's words`: required when the Commander decided. Quote their words verbatim as a blockquote, without fixing typos or wording. When the answer is short, such as "go with your recommendation", also quote the message they replied to. Omit this subsection for decisions made by an agent.
 - `### Consequences`: what changes as a result, linking each doc the decision updated.
 
+An entry names a design study, a question or a backlog item by its ID as plain text, such as `S0001`, and never links its file, because that file is deleted once its work is done. A deleted file can still be found in the Git history by its ID, because its name starts with the ID.
+
 ### Lifecycle
 
-A ledger is append-only history. Never delete or rewrite an entry. Only the Status line of an old entry ever changes.
+A ledger is append-only history. Never delete or rewrite an entry. In an old entry, only the Status line and a link whose target is gone ever change.
 
 - To replace a decision, record a new decision in today's ledger, and have its Context link the old entry. In the same pull request, set the old entry's Status to the `Replaced by` form and remove the old row from the registry.
 - To remove a decision, set its Status to the `Removed` form with the reason, and remove its registry row in the same pull request.
+- When a pull request deletes a file that a ledger entry links to, it removes each such link and keeps its text, so that `[S0001](../study/S0001-short-title.md)` becomes `S0001`. Only the brackets, the parentheses and the target are removed. The text stays character for character, and nothing else in the entry changes. When the pull request moves or renames the file instead, it changes only the link's target to the new path. When it renames or removes a heading that a ledger entry links to, it changes only the link's anchor to the new one, or removes the anchor when the section is gone.
+- A pull request that finds such a link left broken by an earlier pull request fixes it the same way.
+- A link inside a quotation of the Commander's words is never changed. The pull request description lists each entry it changed this way.

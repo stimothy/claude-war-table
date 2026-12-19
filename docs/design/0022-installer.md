@@ -3,7 +3,7 @@ id: "0022"
 title: Installer
 description: How the war-table command installs the War Table into a project and updates it there, what it writes and never touches, how a re-run decides for each file, the install record, the safety limits, and how the installer is checked.
 createdAt: 2026-12-19T06:14:25Z
-updatedAt: 2026-12-19T07:59:55Z
+updatedAt: 2026-12-19T08:28:31Z
 ---
 
 # Installer
@@ -178,7 +178,7 @@ The installer writes into other projects on the Commander's machine, so it holds
 - **It deletes only owned files that are as installed and that git tracks**, listed in a record it has validated, so that anything it deletes without asking can be restored from git.
 - **It trusts the record.** The record is the boundary for updates and deletions: at the three places the War Table installs, which are real folders of the project, the installer overwrites or deletes what the record says it installed, when the file still matches. So a change to the record deserves the same review as a change to code.
 - **It runs nothing downloaded and nothing from the project.** It makes no network request, sources nothing, and treats every file in the project as data. The git commands it runs in the project only read, turn off `core.fsmonitor` and hash with `--no-filters`, so the project's git configuration cannot make them start a file system monitor or a clean filter. Every expansion is quoted, and every path it writes comes from the clone and uses only plain characters.
-- **It prints what it will do before it writes**, and `--dry-run` stops there.
+- **It prints what it will do before it writes**, and `--dry-run` stops there. The printed plan lists file changes only. A real run also rewrites the record whenever its contents differ, including when only the version lines do, so a dry run can say there is nothing to do where a real run still rewrites the record.
 - **It contains no secrets and writes none**, and it adds no hook, permission rule, permission mode or settings file.
 
 Running the installer on another project is work outside this repository, so this repository's Quartermaster never runs it on another project unless the Commander asks.
@@ -189,7 +189,7 @@ Running the installer on another project is work outside this repository, so thi
 
 - **An owned file that is not self-contained**: a link that resolves into `docs/design/`, a full URL into a `docs/design/` folder, a link that leaves the installed files when resolved from the path it is installed at, or a decision, question, study, defect or gap ID. IDs in code spans and code blocks are ignored, because the rule shows examples there.
 - **A seed link that lands nowhere**: a link in a seed, resolved from the path the seed is installed at, that does not land on a file the installer puts in a project.
-- **A drifted copy**: when this repository has its own install record, anything a run of the installer on this repository would change, apart from the record's version lines. This catches a copy in `.claude/agents/` that differs from `agents/`. This repository has no install record yet, so this part is skipped, and the check says so.
+- **A drifted copy**: when this repository has its own install record, anything a run of the installer on this repository would change, apart from the record's version lines. This catches a copy in `.claude/agents/` that differs from `agents/`. This repository has its install record, so this part runs here, and the check skips it and says so only where no record exists. The record's version lines are left out of the comparison because the clone and the project are the same repository here, so the record names the branch commit the installer ran from, which a squash merge does not keep, and any later run would rewrite those two lines.
 
 The check does not run the Markdown linter. The required `markdownlint` check already lints every Markdown file in this repository, including those under `seed/` and `.claude/`.
 
@@ -206,6 +206,7 @@ The layout depends on what Claude Code does with a project's files today, and it
 - Project agents are the Markdown files in `.claude/agents/`, identified by their `name` front matter, and only one of two files with the same name loads.
 - Rules in `.claude/rules/` load by their `paths` front matter.
 - When a `CLAUDE.md` exists, Claude Code reads an `AGENTS.md` only through an `@` import.
+- The owned files are written for this repository's markdownlint settings, which turn off the line-length rule. A project that lints `.claude/` with the default settings sees failures in files it does not own, and the installer does not change a project's lint configuration. The project can leave `.claude/` out of its lint run.
 - `.claude/war-table/` is not among the folders Claude Code reads, so the guide and the record load into no session. Claude Code's documentation lists the folders it reads under `.claude/` but does not say that it ignores others.
 
 The sources are [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code: memory](https://code.claude.com/docs/en/memory) and [the `.claude` directory](https://code.claude.com/docs/en/claude-directory).

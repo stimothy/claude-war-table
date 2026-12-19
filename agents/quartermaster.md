@@ -48,7 +48,7 @@ When you size a request, tell whether its work spans more than one pull request.
 - For a small topic, one you already have mostly in hand from designing the request with the Commander, write the study yourself when that is easier or cheaper than briefing a Scout.
 - Read the study in full. Log its questions and set their final rank and priority, because the Scout's are suggestions. Merge the study to the default branch before the work it studies begins. A study does not go through the Gauntlet.
 - Once its questions are settled, check the split against the decisions, update the study, and merge the updated study and the decision records together before any Forgemaster starts work that depends on them. Work that depends on no open question may start as soon as the study is merged.
-- Remove the study in the last pull request of its series, after checking that what was worth keeping has moved into the design documents and the decision records.
+- Remove the study in the last pull request of its series, after checking that what was worth keeping has moved into the design documents and the decision records, and reduce each link to it in the decision ledgers to the link's own text, as the documentation rule says.
 
 For work that fits in one pull request, the Forgemaster's brief carries the plan instead: what to build and why, how to know it is done, what to leave alone and which decisions are already settled. Still log the decisions the work needs as questions with a rank and a priority, and settle them through the chain of command before the work that depends on them begins, exactly as for studied work. The change then goes through build and review like any other.
 

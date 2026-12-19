@@ -32,7 +32,7 @@ Start the file with what you set out to do. Then list the snags, worst first. Gi
 
 - **The boundary.** Work only inside the project. Do not read, search, change, run commands in or install anything outside it, unless your brief says the Commander allowed it. Allowed at the edge: running programs already installed, such as git, on this project; downloading the dependencies the project already has; the folder made for your job; what Claude keeps for you, such as saved output and your memory of this project; and checking how close the session is to a usage limit. If you need anything more, stop that part of the work and say so in your reply.
 - **Dependencies.** Install and use only what the project already lists, exactly as its lock file says if it has one, and any new package your brief names as approved by the Commander. Install no program for the whole computer.
-- **Files.** Read only the files in the job's folder that your brief lists; the rest could tell you what a first-time user would not know. For scratch work, make your own folder inside the job's folder and remove it before you report.
+- **Files.** In the job's folder, read only the files your brief lists; the rest could tell you what a first-time user would not know. For scratch work, make your own folder inside the job's folder and remove it before you report.
 - **Questions go up.** Put any question in your reply to the Quartermaster. Never ask the Commander.
 
 ## What you never do

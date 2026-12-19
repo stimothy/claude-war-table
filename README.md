@@ -73,7 +73,9 @@ npx markdownlint-cli2          # check
 npx markdownlint-cli2 --fix    # auto-fix what it can
 ```
 
-A change to the installer, or to any file it ships, also runs its check and its end-to-end test, which need only Git and a POSIX shell:
+After changing `agents/`, `seed/`, `.claude/rules/documentation.md` or anything in `.claude/war-table/`, commit the change, run `bin/war-table .` in the clone and commit what it writes, because `bin/war-table --check` compares this repository's own installed copy.
+
+Then run the installer's check and its end-to-end test, which need only Git and a POSIX shell. They apply to a change to the installer, or to any file it ships:
 
 ```sh
 bin/war-table --check          # check the files the installer ships

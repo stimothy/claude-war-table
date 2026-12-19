@@ -44,6 +44,7 @@ Some files in this repository are written from the design docs, and change with 
 
 - The agent files in `agents/` are written from the design docs, so a change to a design doc also updates every agent file it affects.
 - The war party's guide at [.claude/war-table/README.md](../war-table/README.md) is written from the design docs and from the Priorities sections of `docs/QUESTIONS.md` and `docs/BACKLOG.md`. A change to any of those that changes what the guide says updates the guide in the same pull request. Its sections on the installer are written from [the installer's design doc](../../docs/design/0022-installer.md).
+- This repository installs the War Table on itself, so `.claude/agents/` holds copies of `agents/` that the installer writes, and `bin/war-table --check` fails when a copy differs from its source.
 
 The installer copies the agent files, the guide and `documentation.md` into other projects as they are, so `bin/war-table --check` fails when one of them links into `docs/design/`, links outside the files the installer puts in a project, or names an ID of this repository's records outside code.
 
