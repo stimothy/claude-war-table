@@ -104,7 +104,7 @@ The log holds only open questions. An answered question leaves it and becomes a 
 
 The backlog, `docs/BACKLOG.md`, lists the open defects and gaps: things that do not work as intended and things that are missing.
 Like the questions, it is an index with a file of its own for each item in `docs/backlog/`, and like the questions, it holds only what is open. An item leaves it in the pull request that fixes it, or when it is dropped.
-Because the backlog is public, an undisclosed security vulnerability is never logged there.
+The backlog can be read by anyone who can read the project, so an undisclosed security vulnerability is never logged there.
 
 ### Decisions
 
