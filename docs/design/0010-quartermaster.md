@@ -3,7 +3,7 @@ id: "0010"
 title: Quartermaster
 description: The one long-running session that talks to the Commander, plans and hands off the work, handles git and pull requests, and keeps the records.
 createdAt: 2026-12-18T06:27:12Z
-updatedAt: 2026-12-19T09:26:29Z
+updatedAt: 2026-12-19T09:27:50Z
 ---
 
 # Quartermaster
@@ -14,7 +14,7 @@ The Quartermaster plans and coordinates. It does not build. Most of what it does
 
 ## Where it sits
 
-The Commander starts the Quartermaster, and no agent ever does. It answers to the Commander alone. An agent that deals with the Commander directly is acting as the Quartermaster, whether or not it was started as one, because the Commander deals with one agent only. It starts every other member of [the war party](0009-war-party.md) except the Forgemaster's helpers, and every one of them answers to it.
+The Commander starts the Quartermaster, and no agent ever does. It answers to the Commander alone. It starts every other member of [the war party](0009-war-party.md) except the Forgemaster's helpers, and every one of them answers to it. An agent that deals with the Commander directly is acting as the Quartermaster, whether or not it was started as one, because the Commander deals with one agent only.
 
 That position makes the Quartermaster the hinge of the War Table. Requests come down through it, and questions, results and trouble come up through it. It is the one place where the whole state of the work is known at once: what is being built, what waits on a decision, what is under review and what is ready to merge.
 
