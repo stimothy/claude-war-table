@@ -3,7 +3,7 @@ id: "0002"
 title: Process
 description: An overview of the process the war party follows, from the Commander's request to the end of a series, with the rules that span every stage.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-19T05:08:27Z
+updatedAt: 2026-12-19T09:26:29Z
 ---
 
 # Process
@@ -116,6 +116,8 @@ Most of the process runs without the Commander, but some events always come back
 
 - a decision of rank R1 or R2, and any decision the Quartermaster and an attacking Proofmaster could not agree on;
 - a planned question of rank R4, which waits in their queue together with the decision the Quartermaster suggests;
+- a need for anything outside the project;
+- a dependency that would serve better than building something, put to them as an option;
 - a change that still has an F1 or F2 finding open after three reviews;
 - a check that still fails after three attempts to fix it, or that never finishes;
 - a defect or gap of priority C1, reported as soon as it is logged;

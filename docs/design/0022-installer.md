@@ -3,7 +3,7 @@ id: "0022"
 title: Installer
 description: How the war-table command installs the War Table into a project and updates it there, what it writes and never touches, how a re-run decides for each file, the install record, the safety limits, and how the installer is checked.
 createdAt: 2026-12-19T06:14:25Z
-updatedAt: 2026-12-19T08:28:31Z
+updatedAt: 2026-12-19T09:45:01Z
 ---
 
 # Installer
@@ -177,8 +177,8 @@ The installer writes into other projects on the Commander's machine, so it holds
 - **It never edits an entry point**, and seeds the two only in a project that has none.
 - **It deletes only owned files that are as installed and that git tracks**, listed in a record it has validated, so that anything it deletes without asking can be restored from git.
 - **It trusts the record.** The record is the boundary for updates and deletions: at the three places the War Table installs, which are real folders of the project, the installer overwrites or deletes what the record says it installed, when the file still matches. So a change to the record deserves the same review as a change to code.
-- **It runs nothing downloaded and nothing from the project.** It makes no network request, sources nothing, and treats every file in the project as data. The git commands it runs in the project only read, turn off `core.fsmonitor` and hash with `--no-filters`, so the project's git configuration cannot make them start a file system monitor or a clean filter. Every expansion is quoted, and every path it writes comes from the clone and uses only plain characters.
-- **It prints what it will do before it writes**, and `--dry-run` stops there. The printed plan lists file changes only. A real run also rewrites the record whenever its contents differ, including when only the version lines do, so a dry run can say there is nothing to do where a real run still rewrites the record.
+- **It runs nothing downloaded and nothing from the project.** It makes no network request, sources nothing, and treats every file in the project as data. The git commands it runs in the project only read, turn off `core.fsmonitor` and hash with `--no-filters`, so the project's git configuration cannot make them start a file system monitor or a clean filter. Every expansion is quoted, except where a list is split into lines with globbing turned off, and every path it writes comes from the clone and uses only plain characters.
+- **It prints what it will do before it writes**, and `--dry-run` stops there. The printed plan has a line for every file the run changes or keeps and for every file whose entry in the record alone changes, and a count of the files already up to date. In a project that has its own entry point, one note stands in for the two entry points, which the run only adds to the record. The plan does not show the rewrite of the record itself. A real run also rewrites the record whenever its contents differ, including when only the version lines do, so a dry run can say there is nothing to do where a real run still rewrites the record.
 - **It contains no secrets and writes none**, and it adds no hook, permission rule, permission mode or settings file.
 
 Running the installer on another project is work outside this repository, so this repository's Quartermaster never runs it on another project unless the Commander asks.
@@ -208,5 +208,6 @@ The layout depends on what Claude Code does with a project's files today, and it
 - When a `CLAUDE.md` exists, Claude Code reads an `AGENTS.md` only through an `@` import.
 - The owned files are written for this repository's markdownlint settings, which turn off the line-length rule. A project that lints `.claude/` with the default settings sees failures in files it does not own, and the installer does not change a project's lint configuration. The project can leave `.claude/` out of its lint run.
 - `.claude/war-table/` is not among the folders Claude Code reads, so the guide and the record load into no session. Claude Code's documentation lists the folders it reads under `.claude/` but does not say that it ignores others.
+- Claude Code treats `.claude/` as a protected path, so an agent's write there is prompted in the default and accept-edits permission modes, and an allow rule cannot pre-approve it. That covers the installed rule, the guide, the agent copies and a project's own documentation rule.
 
 The sources are [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code: memory](https://code.claude.com/docs/en/memory) and [the `.claude` directory](https://code.claude.com/docs/en/claude-directory).

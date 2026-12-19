@@ -59,7 +59,7 @@ Write them as fenced `mermaid` code blocks, which GitHub renders natively.
 ### Who decides
 
 Ranks are defined by the [chain of command](../war-table/README.md#the-chain-of-command) in the war party's guide.
-R1 and R2 decisions are the Commander's alone. R3 and R4 decisions are settled as the chain of command says, by the Quartermaster suggesting a decision that a fresh Proofmaster attacks.
+R1 and R2 decisions are the Commander's alone. R3 and R4 decisions are settled as the chain of command says: the Quartermaster suggests a decision and a fresh Proofmaster attacks it, the decision stands only if the two agree, and an R4 decision first waits in the Commander's queue until its date.
 An agent makes an R5 decision alone and reports it. The Quartermaster records it under the role of the agent that made it, such as `Forgemaster`, and tells the Commander it is theirs to change. An agent's role is the one it is acting in, such as `Forgemaster` or `Scout`. An agent that deals with the Commander directly is acting as the Quartermaster, whether or not it was started as one. An R6 choice is not recorded.
 The Quartermaster still records a decision the Commander made, quoting the Commander's words.
 

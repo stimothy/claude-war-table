@@ -10,7 +10,7 @@ How questions are written and indexed is defined in [.claude/rules/documentation
 
 A question's rank says who settles it, from R1, which only the Commander settles, to R6, which any agent settles as a mechanical choice.
 The ranks are the chain of command, which is defined in [Studies and decisions](design/0003-studies-and-decisions.md#the-chain-of-command).
-In short, R1 and R2 questions are the Commander's alone, the Quartermaster may settle an R3 or R4 question once a Proofmaster has attacked the decision it suggests, and an agent settles an R5 or R6 question alone.
+In short, R1 and R2 questions are the Commander's alone. An R4 question waits in the Commander's queue until its date. The Quartermaster may settle an R3 question, or an R4 question whose date has passed, only once it has run out of decided work, and only if a fresh Proofmaster attacking the decision it suggests agrees within two rounds. An agent settles an R5 or R6 question alone.
 When more than one rank fits a question, the one nearest R1 counts.
 
 In this repo the pull request workflow in [CLAUDE.md](../CLAUDE.md) is already approved and is not R1 or R2. That covers pushing a branch, opening, commenting on and merging a pull request, and the release that is generated on merge.
