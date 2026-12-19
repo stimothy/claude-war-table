@@ -9,7 +9,7 @@ It is not a changelog or a history.
 
 This section lists work being done now.
 
-- The installer series is under way. Its design study [S0001](study/S0001-war-table-installer.md) splits it into five pull requests. Every question the series needed is settled, in decisions [D0027](decisions/2026-12-19.md#d0027-the-installer-command) to [D0038](decisions/2026-12-19.md#d0038-uninstall-is-left-out-of-the-installer-series). The first three pull requests, the guide, the generalized rule and the seeds, can be built at the same time.
+- The installer series is under way. Its design study [S0001](study/S0001-war-table-installer.md) splits it into five pull requests. Every question the series needed is settled, in decisions [D0027](decisions/2026-12-19.md#d0027-the-installer-command) to [D0038](decisions/2026-12-19.md#d0038-uninstall-is-left-out-of-the-installer-series), with [D0041](decisions/2026-12-19.md#d0041-what-the-portable-rule-assumes-and-how-the-entry-points-refer-to-each-other) replacing D0033. The first three pull requests, the guide, the generalized rule and the seeds, can be built at the same time.
 
 ## Waiting on the Commander
 

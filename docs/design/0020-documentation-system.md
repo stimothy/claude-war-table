@@ -3,7 +3,7 @@ id: "0020"
 title: Documentation system
 description: How a project's documents are organized for the War Table, from the entry points to the decision ledgers, why each is shaped the way it is, and what carries over to every project.
 createdAt: 2026-12-19T04:24:59Z
-updatedAt: 2026-12-19T05:47:58Z
+updatedAt: 2026-12-19T05:59:13Z
 ---
 
 # Documentation system
@@ -150,7 +150,7 @@ The second is the project's own documentation rule, which holds the project's ow
 In a project the War Table is installed in, the installer owns the portable rule and replaces it whenever the War Table is updated, so the project does not edit it.
 The project's own documentation rule is a file in `.claude/rules/` whose name starts with `documentation-`, and a project that has none creates `.claude/rules/documentation-project.md` when it first needs one.
 It is read together with the portable rule, its `paths` cover at least the same files, and where the two differ it governs and names the rule it changes.
-The installer never installs a file whose name matches `documentation-*.md` other than `documentation.md`, so a project's own rule is never overwritten.
+The installer never installs a file whose name matches `documentation-*.md`, so a project's own rule is never overwritten.
 
 In this repository, the project's own documentation rule is [.claude/rules/documentation-this-repo.md](../../.claude/rules/documentation-this-repo.md), which is never copied into another project.
 This repository is where the portable rule is written, so here a change to the portable rule is made in `documentation.md` itself.
@@ -175,4 +175,4 @@ Some of what this repository's files say is particular to this repository and do
 - Decisions D0001 to D0007 keep longer Decision lines in their ledger entries, because they predate the rule that keeps a decision to one or two short sentences.
 - This repository's own rule file, which [The rule files](#the-rule-files) describes, records the two exceptions above.
 
-How the documentation system is set up in another project, including how the rule file gets there, is not defined yet. It is part of how the War Table is set up in a project, which is still open, as [What is not defined here](0001-architecture.md#what-is-not-defined-here) says.
+How the rest of the documentation system, such as the seeded records, is set up in another project is not yet described in a design document. The installer will do it: its design is settled and it is not built yet, as [What is not defined here](0001-architecture.md#what-is-not-defined-here) says.
