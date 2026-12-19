@@ -271,11 +271,30 @@ check_folders() {
         "$T"/*) ;;
         *) unsafe "$1" "${_cur#"$T"/} leads outside the project" ;;
       esac
+      # A seed's folder must not lead into the War Table's own folder.
+      case $1 in
+        .claude/*) ;;
+        *)
+          case $REPLY/ in
+            "$T"/.claude/*) unsafe "$1" "${_cur#"$T"/} leads into the project's .claude folder, where war-table installs only its own files" ;;
+          esac
+          ;;
+      esac
     else
       break
     fi
   done
   return 0
+}
+
+# check_own_folders: stop unless each of the War Table's own folders in T is a
+# real folder or missing, never a symbolic link, wherever it leads.
+check_own_folders() {
+  for _d in .claude .claude/agents .claude/rules .claude/war-table; do
+    if [ -L "$T/$_d" ]; then
+      die "refusing to install: $_d is a symbolic link, and war-table installs only into real folders there. Nothing was written or deleted."
+    fi
+  done
 }
 
 # check_dest PATH: stop unless PATH can be written or deleted inside T: its
@@ -330,24 +349,6 @@ check_plan() {
         fi
         ;;
     esac
-  done
-}
-
-# under_link PATH: succeed when a folder on the way to PATH in T is a
-# symbolic link.
-under_link() {
-  _cur=$T
-  _rest=$1
-  while :; do
-    case $_rest in
-      */*)
-        _comp=${_rest%%/*}
-        _rest=${_rest#*/}
-        ;;
-      *) return 1 ;;
-    esac
-    _cur=$_cur/$_comp
-    if [ -L "$_cur" ]; then return 0; fi
   done
 }
 
@@ -455,8 +456,8 @@ old_hash() {
 #   delete   a file no longer shipped and as installed: delete it
 #   gone     a file no longer shipped and already missing: forget it
 #   retired  a file no longer shipped but edited: keep it
-#   linked   a file no longer shipped that is a link, is not a regular file,
-#            or lies under a folder link: keep it, never delete through a link
+#   linked   a file no longer shipped that is a link or not a regular file:
+#            keep it, never delete a link
 #   seed     a seed whose path is missing and not handled: write it
 #   found    a seed whose path already holds a file: leave it, mark it handled
 #   skip     a seed whose path is handled: nothing
@@ -518,7 +519,7 @@ plan_retired() {
     _p=${_line#* }
     if in_list "$_p" "$OWNED"; then continue; fi
     check_folders "$_p"
-    if under_link "$_p" || [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
+    if [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
       add_plan linked - "$_ho" "$_p"
     elif [ ! -e "$T/$_p" ]; then
       add_plan gone - "$_ho" "$_p"
@@ -591,6 +592,7 @@ plan_entries() {
 make_plan() {
   PLAN=
   ASKED=
+  check_own_folders
   check_shipped_folders
   check_dest "$REC"
   check_dest "$REC_TMP"
@@ -699,7 +701,7 @@ print_plan() {
       delete) say "  delete   $_p (no longer shipped, and unchanged since it was installed)" ;;
       gone) say "  forget   $_p (no longer shipped, and already gone)" ;;
       retired) say "  keep     $_p (no longer shipped, but edited since it was installed)" ;;
-      linked) say "  keep     $_p (no longer shipped; war-table never deletes a link, through a folder link, or anything but a regular file)" ;;
+      linked) say "  keep     $_p (no longer shipped; war-table never deletes a link or anything but a regular file)" ;;
       seed | entry) say "  seed     $_p" ;;
       found) say "  found    $_p (already in the project; left as it is)" ;;
       same | skip) _same=$((_same + 1)) ;;
@@ -907,9 +909,8 @@ print_report() {
   fi
   if [ -n "$_linked" ]; then
     say ""
-    say "Kept, though this version no longer ships them, because each is a link, is not a"
-    say "regular file or lies under a folder link, and war-table never deletes through a"
-    say "link. They are still listed in $REC:"
+    say "Kept, though this version no longer ships them, because each is a link or is not"
+    say "a regular file, and war-table never deletes one. They are still listed in $REC:"
     printf '%s' "$_linked"
   fi
   if [ "$_incomplete" = 1 ]; then

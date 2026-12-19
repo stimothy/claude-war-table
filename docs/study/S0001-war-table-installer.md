@@ -3,7 +3,7 @@ id: "S0001"
 title: War Table installer
 description: How a command on the Commander's PATH installs and updates the War Table in any project, what it writes there, what must become portable in this repo first, and how the work splits into pull requests.
 createdAt: 2026-12-19T04:45:40Z
-updatedAt: 2026-12-19T07:32:24Z
+updatedAt: 2026-12-19T07:55:57Z
 ---
 
 # War Table installer
@@ -267,7 +267,7 @@ This repository must load its own agents from `.claude/agents/` once the Quarter
 
 The installer writes into other projects on the Commander's machine, so it holds to these limits, and the Raider reviews the installer pull requests against them.
 
-- **It writes only inside the target.** It resolves the target to a physical path, requires it to be the top level of a git work tree, and refuses `/` and the home directory. Before writing each file, it checks that the file's folder resolves inside the target and that neither the file nor any folder on its path is a symlink that leads out of it.
+- **It writes only inside the target.** It resolves the target to a physical path, requires it to be the top level of a git work tree, and refuses `/` and the home directory. Before writing each file, it checks that the file's folder resolves inside the target and that neither the file nor any folder on its path is a symlink that leads out of it. [D0043](../decisions/2026-12-19.md#d0043-the-installer-refuses-a-link-at-the-war-tables-own-folders) later narrowed this: the installer also stops when one of the War Table's own folders is a symlink, wherever it leads.
 - **It writes only a fixed list of files**, which the command itself defines, and the seeds. Nothing in the target decides what is written.
 - **It never overwrites a file it did not install, or that was edited since, without asking**, and with no terminal to ask on, it keeps the file. A file that is byte-identical to what it would write is adopted without asking, because nothing is lost.
 - **It never edits an entry point.** It never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, and it seeds the first two only in a project that has no entry point at all.

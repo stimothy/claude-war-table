@@ -155,6 +155,12 @@ timestamps_filled() {
 recorded_hash() { sed -n "s|^owned \([0-9a-f]*\) $2\$|\1|p" "$1/$REC"; }
 not_recorded() { ! grep -q " $2\$" "$1/$REC"; }
 no_root_entry_points() { [ ! -e "$1/CLAUDE.md" ]; }
+# tree_sum DIR: print a checksum of every file in DIR outside .git.
+tree_sum() {
+  (cd "$1" && find . -path ./.git -prune -o \( -type f -o -type l \) -print | LC_ALL=C sort | while IFS= read -r _f; do
+    if [ -L "$_f" ]; then echo "$_f -> $(readlink "$_f")"; else cksum <"$_f" | sed "s|^|$_f |"; fi
+  done)
+}
 # is_clean_but_installed DIR: git status shows only the folders the install adds.
 is_clean_but_installed() {
   ! git -C "$1" status --porcelain | grep -q -v -e '^?? \.claude/$' -e '^?? docs/$'
@@ -508,7 +514,8 @@ check "15. an ignored root AGENTS.md is left as it was" cmp -s "$TMP/agents-befo
 check "15. an ignored root AGENTS.md: no CLAUDE.md is written" no_root_entry_points "$R"
 check "15. an ignored root AGENTS.md: the lines to add are suggested" out_has "claude --agent quartermaster"
 
-# 16. A record never makes the installer delete through a folder link.
+# 16. A record never makes the installer delete through a link at one of the
+# War Table's own folders: the run stops first.
 R=$TMP/r16
 newrepo "$R"
 echo "A file of the project." >"$R/README.md"
@@ -519,8 +526,9 @@ ln -s .. "$R/.claude/agents"
 echo "owned $(git -C "$R" hash-object --no-filters "$R/README.md") .claude/agents/README.md" >>"$R/$REC"
 commit_all "$R"
 run "$R" "$R"
-check "16. a file under a folder link is never deleted" grep -q '^A file of the project.$' "$R/README.md"
-check "16. ... and the plan says why" out_has "never deletes a link, through a folder link"
+check "16. a .claude/agents link inside the project stops the run" rc_fails
+check "16. ... and says why" out_has ".claude/agents is a symbolic link"
+check "16. ... and the file it leads to is never deleted" grep -q '^A file of the project.$' "$R/README.md"
 
 # 17. A folder or a record that is a link out of the project.
 R=$TMP/r17a
@@ -650,6 +658,56 @@ else
   check "22. ... and no raw shell error" out_lacks "Permission denied"
   check "22. ... and nothing is written" is_clean "$R"
 fi
+
+# 23. A link at one of the War Table's own folders stops the run, even when it
+# stays inside the project; a docs folder that is a link inside it does not.
+for d in .claude .claude/agents .claude/rules .claude/war-table; do
+  R=$TMP/r23-$(echo "$d" | tr ./ __)
+  newrepo "$R"
+  mkdir -p "$R/elsewhere" "$R/$(dirname "$d")"
+  echo "A file of the project." >"$R/elsewhere/keep.txt"
+  ln -s "$(echo "$d" | sed 's|[^/]*/|../|g; s|[^/]*$||')elsewhere" "$R/$d"
+  commit_all "$R"
+  before=$(tree_sum "$R")
+  run "$R" "$R"
+  check "23. a first install with $d linked inside the project stops" rc_fails
+  check "23. ... and says why" out_has "$d is a symbolic link"
+  check "23. ... and nothing is written" test "$(tree_sum "$R")" = "$before"
+  run "$R" --dry-run "$R"
+  check "23. ... and --dry-run stops too" rc_fails
+done
+R=$TMP/r23-rerun
+newrepo "$R"
+run "$R" "$R"
+commit_all "$R"
+mv "$R/.claude/war-table" "$R/war-table-copy"
+ln -s ../war-table-copy "$R/.claude/war-table"
+rm "$R/docs/README.md"
+before=$(tree_sum "$R")
+run "$R" "$R"
+check "23. a re-run with .claude/war-table linked inside the project stops" rc_fails
+check "23. ... and nothing is written" test "$(tree_sum "$R")" = "$before"
+R=$TMP/r23-docs-in-claude
+newrepo "$R"
+mkdir -p "$R/.claude"
+ln -s .claude "$R/docs"
+commit_all "$R"
+before=$(tree_sum "$R")
+run "$R" "$R"
+check "23. a docs link into .claude/ stops the run" rc_fails
+check "23. ... and says why" out_has "leads into the project's .claude folder"
+check "23. ... and nothing is written" test "$(tree_sum "$R")" = "$before"
+R=$TMP/r23-docs-linked
+newrepo "$R"
+mkdir "$R/documentation"
+ln -s documentation "$R/docs"
+commit_all "$R"
+run "$R" "$R"
+check "23. a docs folder linked inside the project still installs" rc_is 0
+check "23. ... and the seeds land where it leads" test -f "$R/documentation/README.md"
+commit_all "$R"
+run "$R" "$R"
+check "23. ... and a re-run has nothing to do" out_has "nothing to do"
 
 echo
 echo "$PASSED passed, $FAILED failed (installer run with $SH)."
