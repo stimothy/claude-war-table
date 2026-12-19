@@ -17,7 +17,7 @@ A change to the installer could drop the option that turns off `core.fsmonitor` 
 
 The final Gauntlet of the installer series found this.
 
-The installer runs its git commands in the project with `-c core.fsmonitor=false`. The Safety section of `docs/design/0022-installer.md` says the commands turn off `core.fsmonitor`. The validating Assayer removed the option from all eight places and ran the test under `dash`: 216 of 216 cases passed. In a throwaway repository whose `core.fsmonitor` names a script that appends to a marker file, a `--dry-run` by the real installer left no marker, and the same run by the changed installer wrote one.
+The installer runs its git commands in the project with `-c core.fsmonitor=false`. The Safety section of `docs/design/0022-installer.md` says the commands turn off `core.fsmonitor`. The validating Assayer removed the option from all four git commands that carry it and ran the test under `dash`: 216 of 216 cases passed. In a throwaway repository whose `core.fsmonitor` names a script that appends to a marker file, a `--dry-run` by the real installer left no marker, and the same run by the changed installer wrote one.
 
 What is wanted is a test that fails when the option goes.
 
