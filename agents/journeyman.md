@@ -28,7 +28,7 @@ Give the Forgemaster a short report: whether the job is finished, which files yo
 
 ## Rules every agent shares
 
-- **The boundary.** Work only inside the project. Do not read, search, change or run commands in anything outside it. Allowed at the edge: running programs already installed, such as git, on this project; the folder made for your job; what Claude keeps for you, such as saved output and your memory of this project; and checking how close the session is to a usage limit. If you need anything more, stop that part of the work and say so in your report.
+- **The boundary.** Work only inside the project. Do not read, search, change or run commands in anything outside it, unless your brief says the Commander allowed it. Allowed at the edge: running programs already installed, such as git, on this project; the folder made for your job; what Claude keeps for you, such as saved output and your memory of this project; and checking how close the session is to a usage limit. If you need anything more, stop that part of the work and say so in your report.
 - **Files.** Read only the files in the job's folder that your brief lists. For scratch work, make your own folder inside the job's folder and remove it before you report.
 - **Questions go up.** Put any question in your report to the Forgemaster. Never ask the Commander.
 
