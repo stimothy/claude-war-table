@@ -25,6 +25,8 @@ nl='
 '
 cr=$(printf '\r')
 REC=.claude/war-table/installed.txt
+# The new record is written here first, then moved over the record.
+REC_TMP=.claude/war-table/installed.txt.tmp
 REPLY=
 
 say() { printf '%s\n' "$*"; }
@@ -202,7 +204,7 @@ clone_version() {
     return 0
   }
   VERSION=$(git -C "$C" describe --tags --always 2>/dev/null </dev/null) || VERSION=$COMMIT
-  if [ -n "$(git -C "$C" status --porcelain 2>/dev/null </dev/null)" ]; then
+  if [ -n "$(git --no-optional-locks -C "$C" status --porcelain --untracked-files=normal 2>/dev/null </dev/null)" ]; then
     VERSION=$VERSION-dirty
   fi
   case $VERSION$COMMIT in
@@ -356,7 +358,7 @@ bad_record() {
 # crlf_record LINE: stop, because the record was checked out with Windows line
 # endings.
 crlf_record() {
-  die "the install record $REC is not valid (line $1 ends in a carriage return). The project's git converts line endings when it checks files out, so the War Table's files there no longer match what was installed. Nothing was written or deleted. Add the line '.claude/** -text' to the project's .gitattributes, check the files under .claude/ out again, and run war-table again."
+  die "the install record $REC is not valid (line $1 ends in a carriage return). The project's git converts line endings when it checks files out, so the War Table's files there no longer match what was installed. Nothing was written or deleted. Stop git converting the files under .claude/, usually with the line '.claude/** -text' in the project's .gitattributes ('git check-attr text eol -- .claude/war-table/installed.txt' shows the rule that applies), check the files under .claude/ out again, and run war-table again."
 }
 
 # read_record: validate the record in T, if any, and set OLD_OWNED ("hash
@@ -419,7 +421,7 @@ read_record() {
     for (i = 1; i <= n; i++) if (a[i] != "" && !(a[i] in exact) && (tolower(a[i]) in low)) { print a[i]; exit }
   }') || die "cannot check the install record $REC"
   if [ -n "$_clash" ]; then
-    die "the install record $REC is not valid (war-table never owns $_clash, which differs from a file it ships only by case). Nothing was written or deleted."
+    die "the install record $REC is not valid (war-table never owns $_clash, which differs from a file it ships only by case). Nothing was written or deleted. Fix the record, or remove it, which brings back once any seed the project deleted, and run war-table again."
   fi
 }
 
@@ -474,6 +476,7 @@ plan_owned() {
     _ho=$REPLY
     if [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
       add_plan ask "$_hs" "$_ho" "$_p"
+      ASKED=$ASKED"- $_p$nl"
     elif [ ! -e "$T/$_p" ]; then
       add_plan write "$_hs" "$_ho" "$_p"
     elif cmp -s "$_src" "$T/$_p"; then
@@ -488,6 +491,7 @@ plan_owned() {
         add_plan update "$_hs" "$_ho" "$_p"
       else
         add_plan ask "$_hs" "$_ho" "$_p"
+        ASKED=$ASKED"$REPLY $_p$nl"
       fi
     fi
   done
@@ -573,10 +577,20 @@ plan_entries() {
   NEW_SEEDS=$REPLY
 }
 
+# make_plan: set PLAN for T, with ASKED ("hash path" of each file it would
+# ask about, "-" for one that is not a regular file) and REC_STATE (the hash
+# of the record, or "none"), so that a second plan can be compared with it.
 make_plan() {
   PLAN=
+  ASKED=
   check_shipped_folders
   check_dest "$REC"
+  check_dest "$REC_TMP"
+  REC_STATE=none
+  if [ -f "$T/$REC" ]; then
+    hash "$T/$REC"
+    REC_STATE=$REPLY
+  fi
   read_record
   plan_owned
   plan_retired
@@ -765,8 +779,14 @@ write_record() {
     return 0
   fi
   mkdir -p -- "$T/${REC%/*}"
-  printf '%s' "$RECORD" >"$T/$REC"
-  RECORD_WRITTEN=1
+  check_dest "$REC_TMP"
+  # Replace the record whole, so that a failed save leaves the old one.
+  if printf '%s' "$RECORD" >"$T/$REC_TMP" && mv -f -- "$T/$REC_TMP" "$T/$REC"; then
+    RECORD_WRITTEN=1
+    return 0
+  fi
+  rm -f -- "$T/$REC_TMP"
+  die "the files were written, but the install record $REC was not saved. Run war-table again."
 }
 
 # warn_name_clashes: warn about each other agent file in .claude/agents/ that
@@ -920,8 +940,17 @@ install() {
     return 0
   fi
 
+  _plan1=$PLAN
+  _asked1=$ASKED
+  _rec1=$REC_STATE
   ask_files
-  # Check again after the prompt: the project may have changed meanwhile.
+  _answered=$PLAN
+  # Plan again: the project may have changed while war-table was waiting.
+  make_plan
+  if [ "$PLAN" != "$_plan1" ] || [ "$ASKED" != "$_asked1" ] || [ "$REC_STATE" != "$_rec1" ]; then
+    die "the project changed while war-table was waiting. Nothing was written or deleted. Run war-table again."
+  fi
+  PLAN=$_answered
   check_plan "write update overwrite seed entry delete" "write seed entry"
   apply_plan
   build_record
@@ -982,8 +1011,20 @@ check_links() {
       n = split(ENVIRON["WT_SET"], a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") set[a[i]] = 1
       dir = ipath; if (sub(/[^\/]*$/, "", dir) == 0) dir = ""
     }
-    /^[ \t]*(```|~~~)/ { fence = !fence; next }
-    fence { next }
+    # A code block closes only at a line of the same fence character, at least
+    # as long as the one that opened it, with nothing after it but spaces.
+    fch == "" && match($0, /^[ \t]*(```+|~~~+)/) {
+      m = substr($0, RSTART, RLENGTH); sub(/^[ \t]*/, "", m)
+      fch = substr(m, 1, 1); flen = length(m)
+      next
+    }
+    fch != "" {
+      m = $0; sub(/^[ \t]*/, "", m)
+      k = 0
+      while (substr(m, k + 1, 1) == fch) k++
+      if (k >= flen && substr(m, k + 1) ~ /^[ \t]*$/) fch = ""
+      next
+    }
     {
       line = $0
       gsub(/`[^`]*`/, "", line)

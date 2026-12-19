@@ -23,5 +23,5 @@ What is missing is an installer that handles such a project without a change to 
 
 ## Proposed fix
 
-The workaround is to add the line `.claude/** -text` to the project's `.gitattributes`, check the files under `.claude/` out again, and run the installer again.
+The workaround is to stop git converting the files under `.claude/`, usually with the line `.claude/** -text` in the project's `.gitattributes`, check the files under `.claude/` out again, and run the installer again. A `.gitattributes` file in a deeper folder takes precedence over that line, and `git check-attr text eol -- .claude/war-table/installed.txt` shows the rule that applies.
 A fix in the installer would compare files while ignoring carriage returns. That changes how files are hashed and what "as installed" means, which earlier decisions on the installer's language and on how re-runs treat files set, so it needs a decision of rank R3 before it can be built.

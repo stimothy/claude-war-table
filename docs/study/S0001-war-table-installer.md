@@ -3,7 +3,7 @@ id: "S0001"
 title: War Table installer
 description: How a command on the Commander's PATH installs and updates the War Table in any project, what it writes there, what must become portable in this repo first, and how the work splits into pull requests.
 createdAt: 2026-12-19T04:45:40Z
-updatedAt: 2026-12-19T06:23:14Z
+updatedAt: 2026-12-19T07:32:24Z
 ---
 
 # War Table installer
@@ -88,7 +88,7 @@ The Commander's words narrow the form to a command on the PATH. Within that, the
 
 **Updating, and what "latest" means.** The installer installs the version of the clone it runs from. To get the latest, a person updates the clone with `git pull` on `master` and runs `war-table` again in each project. Every labeled merge to `master` publishes a release, so the tip of `master` is the latest. A person who wants a fixed version checks out a release tag in the clone instead. [D0037](../decisions/2026-12-19.md#d0037-updating-and-the-version-an-install-records) decides all of this, and also what an install records about the version, as [Versioning](#versioning) describes.
 
-**Testing.** This repository has no test tooling. The command can still check itself: a `--check` mode, run in this repository, verifies that every file the installer ships is self-contained, meaning it has no link into `docs/design/`, no `../` link out of the installed set and no decision or question ID, and that the seeds and owned files pass `npx markdownlint-cli2`. An end-to-end run, installing into an empty temporary git repository, re-running, and confirming the second run changes nothing, can be done by hand in each pull request, and also under `dash`. The Commander decided on a new workflow job that runs both, not required for merging at first, with `shellcheck` run on every shell script as a job of its own in the Lint workflow, also not required, as [D0042](../decisions/2026-12-19.md#d0042-checks-for-the-installer-and-the-shell-scripts) records. It replaced [D0028](../decisions/2026-12-19.md#d0028-a-check-for-the-installer), which put `shellcheck` in the installer's job.
+**Testing.** This repository has no test tooling. The command can still check itself: a `--check` mode, run in this repository, verifies that every file the installer ships is self-contained, meaning it has no link into `docs/design/`, no `../` link out of the installed set and no decision or question ID. It does not run the linter, because the required `markdownlint` check already lints the seeds and owned files with every other Markdown file. An end-to-end run, installing into an empty temporary git repository, re-running, and confirming the second run changes nothing, can be done by hand in each pull request, and also under `dash`. The Commander decided on a new workflow job that runs both, not required for merging at first, with `shellcheck` run on every shell script as a job of its own in the Lint workflow, also not required, as [D0042](../decisions/2026-12-19.md#d0042-checks-for-the-installer-and-the-shell-scripts) records. It replaced [D0028](../decisions/2026-12-19.md#d0028-a-check-for-the-installer), which put `shellcheck` in the installer's job.
 
 **Alternatives set aside.**
 

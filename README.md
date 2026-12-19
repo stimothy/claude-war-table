@@ -32,6 +32,8 @@ Then put the command on your PATH in one of two ways. Either add the clone's `bi
 export PATH="$HOME/claude-war-table/bin:$PATH"
 ```
 
+The change takes effect in a new terminal, or run the same line in the current one.
+
 Or link the command into a folder that is already on your PATH, such as `~/.local/bin`:
 
 ```sh
@@ -48,7 +50,7 @@ war-table --dry-run    # print what it would do, and write nothing
 war-table
 ```
 
-It also takes the project's path as an argument. It refuses a folder that is not the top level of a git work tree, the root folder and the home directory, and it prints what it will do before it writes anything. Review what it wrote with `git status` and commit it.
+It also takes the project's path as an argument. It refuses a folder that is not the top level of a git work tree, the root folder and the home directory, and it prints what it will do before it writes anything. Review what it wrote with `git status` and commit it. If the project's ignore rules cover `.claude/`, `git status` does not list those files and `git status --ignored` does, and they must be left out of the ignore rules to be committed.
 
 To update a project, update the clone with `git pull`, then run `war-table` again in the project. It installs the version the clone holds, so to stay on a fixed version, check out one of the release tags in the clone instead.
 

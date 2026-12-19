@@ -166,12 +166,12 @@ The installer never edits an existing `CLAUDE.md`, `AGENTS.md` or `README.md`, a
 
 ## Updating
 
-To update the War Table here, update the clone, usually with `git pull`, and run `war-table` again in this project. It overwrites each owned file that is unchanged since it was installed, keeps and reports each one that was edited, deletes an owned file that the new version no longer ships only when it is unchanged, and adds any seed that is new in that version. It never brings back a seed the project deleted. Run `war-table --dry-run` first to see what it would do. Review the changes with `git status` and commit them, record included.
+To update the War Table here, update the clone, usually with `git pull`, and run `war-table` again in this project. It overwrites each owned file that is unchanged since it was installed, keeps and reports each one that was edited, deletes an owned file that the new version no longer ships only when it is unchanged, and adds any seed that is new in that version. It never brings back a seed the project deleted. Run `war-table --dry-run` first to see what it would do. Review the changes with `git status` and commit them, record included. If the project's ignore rules cover `.claude/`, `git status` does not list those files, and `git status --ignored` does.
 
 If the record is lost, the installer no longer knows which seeds it handled, so each seed the project deleted comes back once, on the next run.
 
-If the project's git converts line endings when it checks files out, the installer refuses the record and would see every owned file as edited. Add the line `.claude/** -text` to the project's `.gitattributes`, check the files under `.claude/` out again, and run `war-table` again.
+If the project's git converts line endings when it checks files out, the installer refuses the record and would see every owned file as edited. Stop git converting the files under `.claude/`, usually with the line `.claude/** -text` in the project's `.gitattributes` (`git check-attr text eol -- .claude/war-table/installed.txt` shows the rule that applies), check the files under `.claude/` out again, and run `war-table` again.
 
 ## Removing the War Table
 
-There is no uninstall command, so the War Table is removed by hand. Delete each file listed on an `owned` line of `.claude/war-table/installed.txt`, then the record itself. Before deleting an owned file the project edited, keep what it needs. The seeds, the entry points and everything in `docs/` belong to the project, so leave them, or remove them as the project decides.
+There is no uninstall command, so the War Table is removed by hand. Delete each file listed on an `owned` line of `.claude/war-table/installed.txt`, then the record itself. When a folder on the way to a listed path is a link, look at where it leads first, and delete only a file that is the War Table's. Before deleting an owned file the project edited, keep what it needs. The seeds, the entry points and everything in `docs/` belong to the project, so leave them, or remove them as the project decides.

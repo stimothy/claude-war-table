@@ -574,6 +574,48 @@ commit_all "$R"
 echo "An untracked file." >"$C3/untracked.txt"
 run_with "$C3/bin/war-table" "$R" "$R"
 check "19. a clone with uncommitted changes records the -dirty mark" grep -q '^version v9.9.9-dirty$' "$R/$REC"
+commit_all "$R"
+git -C "$C3" config status.showUntrackedFiles no
+run_with "$C3/bin/war-table" "$R" "$R"
+check "19. ... even when the clone's git hides untracked files" grep -q '^version v9.9.9-dirty$' "$R/$REC"
+
+# 20. The record is replaced whole, through a temporary file beside it.
+R=$TMP/r20
+newrepo "$R"
+run "$R" "$R"
+check "20. a run leaves no temporary record behind" test ! -e "$R/$REC.tmp" -a ! -L "$R/$REC.tmp"
+commit_all "$R"
+: >"$TMP/outside7.txt"
+ln -s "$TMP/outside7.txt" "$R/$REC.tmp"
+rm "$R/docs/README.md"
+git -C "$R" rm -q --cached "$REC"
+rm "$R/$REC"
+run "$R" "$R"
+check "20. a temporary record that is a link is refused" rc_fails
+check "20. nothing is written through the temporary record link" test ! -s "$TMP/outside7.txt"
+check "20. ... and nothing else is written" test ! -e "$R/docs/README.md" -a ! -e "$R/$REC"
+
+# 21. --check ignores what is inside a code block, however its fences nest.
+C6=$TMP/clone6
+mkdir -p "$C6/.claude/rules" "$C6/.claude/war-table"
+cp -R "$CLONE/bin" "$CLONE/agents" "$CLONE/seed" "$C6/"
+cp "$CLONE/.claude/rules/documentation.md" "$C6/.claude/rules/"
+cp "$CLONE"/.claude/war-table/*.md "$C6/.claude/war-table/"
+{
+  echo
+  echo '````text'
+  echo 'Inside: Q0998'
+  echo '```'
+  echo 'Still inside: Q0997'
+  echo '````'
+  echo
+  echo 'Outside: D0999'
+} >>"$C6/.claude/war-table/README.md"
+(cd "$C6" && "$SH" bin/war-table --check) </dev/null >"$OUT" 2>&1
+RC=$?
+check "21. --check finds an ID after a four-backtick block" out_has "D0999"
+check "21. ... and stops with a problem" rc_fails
+check "21. ... and ignores the IDs inside the block" out_lacks "Q099"
 
 echo
 echo "$PASSED passed, $FAILED failed (installer run with $SH)."
