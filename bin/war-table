@@ -1,0 +1,1228 @@
+#!/bin/sh
+# war-table: install or update the Claude War Table in a project.
+#
+# Usage:
+#   war-table [--dry-run] [<project>]   install or update the War Table
+#   war-table --check                   check this clone's own shipped files
+#   war-table --help                    print this help
+#
+# It installs the version of the clone it runs from, fetches nothing and makes
+# no network request. How it decides each file is described in
+# docs/design/0022-installer.md of the clone.
+#
+# Exit status: 0 on success, 1 when it refuses, fails or --check finds a
+# problem, and 2 for a usage error.
+
+set -eu
+
+LC_ALL=C
+export LC_ALL
+# Git must look only at the repositories named on its command line.
+unset CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR \
+  GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_PREFIX
+
+nl='
+'
+cr=$(printf '\r')
+REC=.claude/war-table/installed.txt
+# The new record is written here first, then moved over the record.
+REC_TMP=.claude/war-table/installed.txt.tmp
+REPLY=
+# APPLIED is 1 once files may have been written; TMP_MADE is 1 while the
+# temporary record this run created exists.
+APPLIED=0
+TMP_MADE=0
+
+say() { printf '%s\n' "$*"; }
+err() { printf 'war-table: %s\n' "$*" >&2; }
+die() {
+  err "$*"
+  exit 1
+}
+
+usage() {
+  cat <<'EOF'
+Usage:
+  war-table [--dry-run] [<project>]
+  war-table --check
+  war-table --help
+
+Installs the Claude War Table into <project>, or updates it there, from the
+clone of the War Table that this command belongs to. <project> defaults to
+the current directory and must be the top level of a git work tree. Run it
+again after updating the clone to update the project.
+
+  --dry-run   print what would be done, ask nothing and write nothing
+  --check     check this clone's own shipped files, and write nothing
+  --help      print this help
+EOF
+}
+
+usage_error() {
+  err "$*"
+  usage >&2
+  exit 2
+}
+
+# physical DIR: set REPLY to the physical path of the existing folder DIR.
+physical() {
+  REPLY=$(cd -P -- "$1" 2>/dev/null && pwd -P && echo .) || return 1
+  REPLY=${REPLY%.}
+  REPLY=${REPLY%"$nl"}
+}
+
+# safe_path PATH: succeed when PATH is relative and canonical, has no "." or
+# ".." component, and holds only letters, digits, ".", "_", "-" and "/".
+safe_path() {
+  case $1 in
+    '' | /* | *[!A-Za-z0-9._/-]*) return 1 ;;
+  esac
+  case /$1/ in
+    *//* | */./* | */../*) return 1 ;;
+  esac
+  return 0
+}
+
+# in_list ITEM LIST: succeed when ITEM is a line of the newline-ended LIST.
+in_list() {
+  case $nl$2 in
+    *"$nl$1$nl"*) return 0 ;;
+  esac
+  return 1
+}
+
+# sort_lines LIST: set REPLY to LIST sorted, without duplicates, newline-ended.
+sort_lines() {
+  if [ -n "$1" ]; then
+    REPLY=$(printf '%s' "$1" | sort -u)$nl
+  else
+    REPLY=
+  fi
+}
+
+# --- The clone --------------------------------------------------------------
+
+# locate_clone: set C to the physical path of the clone this command is in,
+# following symbolic links to the command without readlink -f.
+locate_clone() {
+  _f=$0
+  case $_f in
+    */*) ;;
+    *)
+      if [ -f "$_f" ]; then
+        _f=./$_f
+      else
+        _f=$(command -v -- "$_f") || die "cannot find where war-table is"
+      fi
+      ;;
+  esac
+  _n=0
+  while [ -L "$_f" ]; do
+    _n=$((_n + 1))
+    [ "$_n" -le 40 ] || die "too many symbolic links lead to $_f"
+    _l=$(readlink -- "$_f" && echo .) || die "cannot read the link $_f"
+    _l=${_l%.}
+    _l=${_l%"$nl"}
+    case $_l in
+      /*) _f=$_l ;;
+      *) _f=${_f%/*}/$_l ;;
+    esac
+  done
+  _d=${_f%/*}
+  [ -n "$_d" ] || _d=/
+  physical "$_d/.." || die "cannot find the clone that war-table runs from"
+  C=$REPLY
+  if [ ! -f "$C/bin/war-table" ] || [ ! -d "$C/agents" ] ||
+    [ ! -f "$C/.claude/rules/documentation.md" ] || [ ! -d "$C/seed/docs" ]; then
+    die "$C does not look like a clone of the War Table"
+  fi
+}
+
+# shipped_file FILE: stop unless FILE in the clone is a regular file with a
+# safe name.
+shipped_file() {
+  if [ ! -f "$1" ] || [ -L "$1" ]; then
+    die "the clone's $1 is missing or is not a regular file"
+  fi
+  safe_path "${1#"$C"/}" || die "the clone's file $1 has a name war-table cannot ship"
+}
+
+# list_shipped: set OWNED and SEEDS, the target paths this version ships.
+# The list comes only from the clone.
+list_shipped() {
+  OWNED=
+  for _f in "$C"/agents/*.md; do
+    if [ ! -e "$_f" ] && [ ! -L "$_f" ]; then continue; fi
+    shipped_file "$_f"
+    OWNED=$OWNED.claude/agents/${_f##*/}$nl
+  done
+  shipped_file "$C/.claude/rules/documentation.md"
+  OWNED=$OWNED.claude/rules/documentation.md$nl
+  for _f in "$C"/.claude/war-table/*.md; do
+    if [ ! -e "$_f" ] && [ ! -L "$_f" ]; then continue; fi
+    shipped_file "$_f"
+    OWNED=$OWNED.claude/war-table/${_f##*/}$nl
+  done
+  sort_lines "$OWNED"
+  OWNED=$REPLY
+
+  _s=$(cd -P -- "$C/seed" && find docs ! -type d) || die "cannot list the seeds in $C/seed/docs"
+  SEEDS=
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $_s
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    shipped_file "$C/seed/$_p"
+    SEEDS=$SEEDS$_p$nl
+  done
+  sort_lines "$SEEDS"
+  SEEDS=$REPLY
+  shipped_file "$C/seed/claude-entry-point.md"
+  shipped_file "$C/seed/agents-entry-point.md"
+}
+
+# src_of TARGET_PATH: set REPLY to the clone file that TARGET_PATH comes from.
+src_of() {
+  case $1 in
+    .claude/agents/*) REPLY=$C/agents/${1#.claude/agents/} ;;
+    docs/*) REPLY=$C/seed/$1 ;;
+    CLAUDE.md) REPLY=$C/seed/claude-entry-point.md ;;
+    AGENTS.md) REPLY=$C/seed/agents-entry-point.md ;;
+    *) REPLY=$C/$1 ;;
+  esac
+}
+
+# clone_version: set VERSION and COMMIT for the record.
+clone_version() {
+  VERSION=unknown
+  COMMIT=unknown
+  _top=$(git -C "$C" rev-parse --show-toplevel 2>/dev/null </dev/null) || return 0
+  physical "$_top" || return 0
+  [ "$REPLY" = "$C" ] || return 0
+  COMMIT=$(git -C "$C" rev-parse --verify HEAD 2>/dev/null </dev/null) || {
+    COMMIT=unknown
+    return 0
+  }
+  VERSION=$(git -C "$C" describe --tags --always 2>/dev/null </dev/null) || VERSION=$COMMIT
+  if [ -n "$(git --no-optional-locks -C "$C" status --porcelain --untracked-files=normal 2>/dev/null </dev/null)" ]; then
+    VERSION=$VERSION-dirty
+  fi
+  case $VERSION$COMMIT in
+    *[!A-Za-z0-9._+-]*)
+      VERSION=unknown
+      COMMIT=unknown
+      ;;
+  esac
+}
+
+# --- The target -------------------------------------------------------------
+
+# check_target DIR: set T to the physical path of DIR, or stop unless it is
+# the top level of a git work tree other than / and the home directory.
+check_target() {
+  [ -d "$1" ] || die "$1 is not a folder"
+  physical "$1" || die "cannot enter $1"
+  T=$REPLY
+  [ "$T" != / ] || die "refusing to install into /"
+  case ${HOME-} in
+    /*) ;;
+    *) die "HOME is not set to an absolute path, so war-table cannot tell the home directory, which it never installs into; set HOME and run it again" ;;
+  esac
+  physical "$HOME" || die "HOME ($HOME) is not a folder war-table can enter, so it cannot tell the home directory, which it never installs into"
+  [ "$T" != "$REPLY" ] || die "refusing to install into the home directory ($T)"
+  _top=$(git -C "$T" -c core.fsmonitor=false rev-parse --show-toplevel 2>/dev/null </dev/null) ||
+    die "$T is not in a git work tree; war-table installs only into the top level of one"
+  physical "$_top" || die "cannot enter $_top"
+  [ "$REPLY" = "$T" ] ||
+    die "$T is not the top level of its git work tree ($REPLY is); run war-table there"
+}
+
+# unsafe PATH REASON: stop, because PATH cannot be written or deleted safely.
+unsafe() {
+  if [ "$APPLIED" = 1 ]; then
+    if [ "$TMP_MADE" = 1 ]; then rm -f -- "$T/$REC_TMP"; fi
+    die "refusing to touch $1: $2. The files were written, but the install record $REC was not saved. Run war-table again."
+  fi
+  die "refusing to touch $1: $2. Nothing was written or deleted."
+}
+
+# check_folders PATH: stop unless every folder on the way to PATH that exists
+# resolves inside T, so that nothing is written or deleted outside it.
+check_folders() {
+  _cur=$T
+  _rest=$1
+  while :; do
+    case $_rest in
+      */*)
+        _comp=${_rest%%/*}
+        _rest=${_rest#*/}
+        ;;
+      *) break ;;
+    esac
+    _cur=$_cur/$_comp
+    if [ -L "$_cur" ] || [ -e "$_cur" ]; then
+      [ -d "$_cur" ] || unsafe "$1" "${_cur#"$T"/} is not a folder"
+      physical "$_cur" || unsafe "$1" "cannot enter ${_cur#"$T"/}"
+      case $REPLY/ in
+        "$T"/*) ;;
+        *) unsafe "$1" "${_cur#"$T"/} leads outside the project" ;;
+      esac
+      # A seed's folder must not lead into the War Table's own folder.
+      case $1 in
+        .claude/*) ;;
+        *)
+          case $REPLY/ in
+            "$T"/.claude/*) unsafe "$1" "${_cur#"$T"/} leads into the project's .claude folder, where war-table installs only its own files" ;;
+          esac
+          ;;
+      esac
+    else
+      break
+    fi
+  done
+  return 0
+}
+
+# check_own_folders: stop unless each of the War Table's own folders in T is a
+# real folder or missing, never a symbolic link, wherever it leads.
+check_own_folders() {
+  for _d in .claude .claude/agents .claude/rules .claude/war-table; do
+    if [ -L "$T/$_d" ]; then
+      die "refusing to install: $_d is a symbolic link, and war-table installs only into real folders there. Nothing was written or deleted."
+    fi
+  done
+}
+
+# check_dest PATH: stop unless PATH can be written or deleted inside T: its
+# folders resolve inside T, and the file itself is missing or a regular file,
+# never a symbolic link.
+check_dest() {
+  check_folders "$1"
+  [ ! -L "$T/$1" ] || unsafe "$1" "it is a symbolic link"
+  if [ -e "$T/$1" ] && [ ! -f "$T/$1" ]; then
+    unsafe "$1" "it is not a regular file"
+  fi
+  return 0
+}
+
+# check_shipped_folders: stop unless the folders of every path this version
+# ships, and of the record, resolve inside T.
+check_shipped_folders() {
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $OWNED $SEEDS $REC
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    check_folders "$_p"
+  done
+}
+
+# check_plan ACTIONS NEW-ACTIONS: stop unless every path whose action is one
+# of ACTIONS (a space-separated list) can be written or deleted safely, and
+# every path whose action is one of NEW-ACTIONS is still missing, so that a
+# file that appeared since the plan was made is never overwritten.
+check_plan() {
+  _acts=" $1 "
+  _new=" $2 "
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    case $_acts in
+      *" ${_line%% *} "*) check_dest "${_line##* }" ;;
+    esac
+    case $_new in
+      *" ${_line%% *} "*)
+        if [ -e "$T/${_line##* }" ] || [ -L "$T/${_line##* }" ]; then
+          unsafe "${_line##* }" "it already exists"
+        fi
+        ;;
+    esac
+  done
+}
+
+# hash FILE: set REPLY to the git hash of FILE's bytes, computed in T.
+hash() {
+  REPLY=$(git -C "$T" -c core.fsmonitor=false hash-object --no-filters --stdin <"$1") ||
+    die "cannot hash $1"
+}
+
+# --- The record -------------------------------------------------------------
+
+bad_record() {
+  die "the install record $REC is not valid (line $1: $2). Nothing was written or deleted. Fix the record, or remove it, which brings back once any seed the project deleted, and run war-table again."
+}
+
+# crlf_record LINE: stop, because the record was checked out with Windows line
+# endings.
+crlf_record() {
+  die "the install record $REC is not valid (line $1 ends in a carriage return). The project's git converts line endings when it checks files out, so the War Table's files there no longer match what was installed. Nothing was written or deleted. Stop git converting the files under .claude/, usually with the line '.claude/** -text' in the project's .gitattributes. A .gitattributes file in a deeper folder takes precedence, so change the rule there if there is one ('git check-attr text eol -- .claude/war-table/installed.txt' shows the values in effect). Then check the files under .claude/ out again, and run war-table again."
+}
+
+# read_record: validate the record in T, if any, and set OLD_OWNED ("hash
+# path" lines), OLD_SEEDS (path lines) and HAD_RECORD.
+read_record() {
+  OLD_OWNED=
+  OLD_SEEDS=
+  HAD_RECORD=0
+  _paths=
+  if [ ! -e "$T/$REC" ]; then return 0; fi
+  [ -r "$T/$REC" ] || die "cannot read the install record $REC. Nothing was written or deleted."
+  HAD_RECORD=1
+  _n=0
+  while IFS= read -r _line || [ -n "$_line" ]; do
+    _n=$((_n + 1))
+    case $_line in
+      *"$cr") crlf_record "$_n" ;;
+    esac
+    case $_line in
+      '' | '#'*) ;;
+      'version '* | 'commit '*)
+        case ${_line#* } in
+          '' | *[!A-Za-z0-9._+-]*) bad_record "$_n" "the version is not a plain word" ;;
+        esac
+        ;;
+      'owned '*)
+        _rest=${_line#owned }
+        _h=${_rest%% *}
+        _p=${_rest#* }
+        [ "$_h" != "$_rest" ] || bad_record "$_n" "an owned line needs a hash and a path"
+        case $_h in
+          *[!0-9a-f]*) bad_record "$_n" "the hash is not hexadecimal" ;;
+        esac
+        [ "${#_h}" -eq 40 ] || [ "${#_h}" -eq 64 ] || bad_record "$_n" "the hash has the wrong length"
+        safe_path "$_p" || bad_record "$_n" "the path is absolute, has a '..' or is not plain"
+        # war-table owns only the rule and the files directly in its two folders.
+        case $_p in
+          .claude/agents/*/* | .claude/war-table/*/*) bad_record "$_n" "war-table never owns $_p" ;;
+          .claude/rules/documentation.md | .claude/agents/?*.md | .claude/war-table/?*.md) ;;
+          *) bad_record "$_n" "war-table never owns $_p" ;;
+        esac
+        ! in_list "$_p" "$_paths" || bad_record "$_n" "the path is listed twice"
+        _paths=$_paths$_p$nl
+        OLD_OWNED=$OLD_OWNED$_h' '$_p$nl
+        ;;
+      'seed '*)
+        _p=${_line#seed }
+        safe_path "$_p" || bad_record "$_n" "the path is absolute, has a '..' or is not plain"
+        ! in_list "$_p" "$OLD_SEEDS" || bad_record "$_n" "the path is listed twice"
+        OLD_SEEDS=$OLD_SEEDS$_p$nl
+        ;;
+      *) bad_record "$_n" "it is not a version, commit, owned or seed line" ;;
+    esac
+  done <"$T/$REC"
+  # An owned path that differs from a shipped path only by case could name
+  # a shipped file on a file system that ignores case.
+  _clash=$(WT_A=$_paths WT_B=$OWNED awk 'BEGIN {
+    n = split(ENVIRON["WT_B"], b, "\n"); for (i = 1; i <= n; i++) if (b[i] != "") { exact[b[i]] = 1; low[tolower(b[i])] = 1 }
+    n = split(ENVIRON["WT_A"], a, "\n")
+    for (i = 1; i <= n; i++) if (a[i] != "" && !(a[i] in exact) && (tolower(a[i]) in low)) { print a[i]; exit }
+  }') || die "cannot check the install record $REC"
+  if [ -n "$_clash" ]; then
+    die "the install record $REC is not valid (war-table never owns $_clash, which differs from a file it ships only by case). Nothing was written or deleted. Fix the record, or remove it, which brings back once any seed the project deleted, and run war-table again."
+  fi
+}
+
+# old_hash PATH: set REPLY to PATH's hash in the old record, or empty.
+old_hash() {
+  _x=$nl$OLD_OWNED
+  _y=${_x%%" $1$nl"*}
+  if [ "$_y" = "$_x" ]; then
+    REPLY=
+  else
+    REPLY=${_y##*"$nl"}
+  fi
+}
+
+# --- The plan ---------------------------------------------------------------
+# PLAN holds one line per decision: "action new-hash old-hash path", with "-"
+# for a missing hash. Actions:
+#   write    an owned file that is missing: write it
+#   update   an owned file as installed: overwrite it with this version
+#   adopt    an owned file identical to this version but not recorded: record it
+#   same     an owned file identical to this version and recorded: nothing
+#   ask      an owned file edited, or never installed: keep unless told otherwise
+#   delete   a file no longer shipped and as installed: delete it
+#   gone     a file no longer shipped and already missing: forget it
+#   retired  a file no longer shipped but edited: keep it
+#   untracked  a file no longer shipped and as installed, but not tracked by
+#            git: keep it, because it could not be restored
+#   linked   a file no longer shipped that is a link or not a regular file:
+#            keep it, never delete a link
+#   seed     a seed whose path is missing and not handled: write it
+#   found    a seed whose path already holds a file: leave it, mark it handled
+#   skip     a seed whose path is handled: nothing
+#   entry    an entry point, in a project that has none: write it
+#   suggest  the entry points, in a project that has one: print suggestions
+
+add_plan() {
+  PLAN=$PLAN$1' '${2:--}' '${3:--}' '$4$nl
+}
+
+plan_owned() {
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $OWNED
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    src_of "$_p"
+    _src=$REPLY
+    hash "$_src"
+    _hs=$REPLY
+    old_hash "$_p"
+    _ho=$REPLY
+    if [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
+      add_plan ask "$_hs" "$_ho" "$_p"
+      ASKED=$ASKED"- $_p$nl"
+    elif [ ! -e "$T/$_p" ]; then
+      add_plan write "$_hs" "$_ho" "$_p"
+    elif cmp -s "$_src" "$T/$_p"; then
+      if [ "$_ho" = "$_hs" ]; then
+        add_plan same "$_hs" "$_ho" "$_p"
+      else
+        add_plan adopt "$_hs" "$_ho" "$_p"
+      fi
+    else
+      hash "$T/$_p"
+      if [ -n "$_ho" ] && [ "$REPLY" = "$_ho" ]; then
+        add_plan update "$_hs" "$_ho" "$_p"
+      else
+        add_plan ask "$_hs" "$_ho" "$_p"
+        ASKED=$ASKED"$REPLY $_p$nl"
+      fi
+    fi
+  done
+}
+
+plan_retired() {
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $OLD_OWNED
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    _ho=${_line%% *}
+    _p=${_line#* }
+    if in_list "$_p" "$OWNED"; then continue; fi
+    check_folders "$_p"
+    if [ -L "$T/$_p" ] || { [ -e "$T/$_p" ] && [ ! -f "$T/$_p" ]; }; then
+      add_plan linked - "$_ho" "$_p"
+    elif [ ! -e "$T/$_p" ]; then
+      add_plan gone - "$_ho" "$_p"
+    else
+      hash "$T/$_p"
+      if [ "$REPLY" != "$_ho" ]; then
+        add_plan retired - "$_ho" "$_p"
+      elif git -C "$T" -c core.fsmonitor=false ls-files --error-unmatch -- "$_p" >/dev/null 2>&1 </dev/null; then
+        add_plan delete - "$_ho" "$_p"
+      else
+        # Delete only what git tracks, so that anything the installer deletes
+        # without asking can be restored from git.
+        add_plan untracked - "$_ho" "$_p"
+      fi
+    fi
+  done
+}
+
+plan_seeds() {
+  NEW_SEEDS=$OLD_SEEDS
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $SEEDS
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    if in_list "$_p" "$OLD_SEEDS"; then
+      add_plan skip - - "$_p"
+    elif [ -e "$T/$_p" ] || [ -L "$T/$_p" ]; then
+      add_plan found - - "$_p"
+      NEW_SEEDS=$NEW_SEEDS$_p$nl
+    else
+      add_plan seed - - "$_p"
+      NEW_SEEDS=$NEW_SEEDS$_p$nl
+    fi
+  done
+}
+
+# has_entry_point: succeed when T has a root CLAUDE.md, a .claude/CLAUDE.md or
+# a root AGENTS.md on disk, whether or not git ignores it, or an AGENTS.md
+# anywhere else that is tracked, or untracked and not ignored.
+has_entry_point() {
+  if [ -e "$T/CLAUDE.md" ] || [ -L "$T/CLAUDE.md" ] ||
+    [ -e "$T/.claude/CLAUDE.md" ] || [ -L "$T/.claude/CLAUDE.md" ] ||
+    [ -e "$T/AGENTS.md" ] || [ -L "$T/AGENTS.md" ]; then
+    return 0
+  fi
+  _found=$(git -C "$T" -c core.fsmonitor=false ls-files --cached --others --exclude-standard \
+    -- ':(glob)**/AGENTS.md' </dev/null) || die "cannot list the files of $T"
+  [ -n "$_found" ]
+}
+
+plan_entries() {
+  if in_list CLAUDE.md "$OLD_SEEDS" && in_list AGENTS.md "$OLD_SEEDS"; then
+    add_plan skip - - CLAUDE.md
+    add_plan skip - - AGENTS.md
+  elif has_entry_point; then
+    add_plan suggest - - CLAUDE.md
+    add_plan suggest - - AGENTS.md
+  else
+    add_plan entry - - CLAUDE.md
+    add_plan entry - - AGENTS.md
+  fi
+  NEW_SEEDS=${NEW_SEEDS}CLAUDE.md$nl"AGENTS.md$nl"
+  sort_lines "$NEW_SEEDS"
+  NEW_SEEDS=$REPLY
+}
+
+# make_plan: set PLAN for T, with ASKED ("hash path" of each file it would
+# ask about, "-" for one that is not a regular file) and REC_STATE (the hash
+# of the record, or "none"), so that a second plan can be compared with it.
+make_plan() {
+  PLAN=
+  ASKED=
+  check_own_folders
+  check_shipped_folders
+  check_dest "$REC"
+  check_dest "$REC_TMP"
+  # read_record speaks first, so an unreadable record gets its own message.
+  read_record
+  REC_STATE=none
+  if [ -f "$T/$REC" ]; then
+    hash "$T/$REC"
+    REC_STATE=$REPLY
+  fi
+  plan_owned
+  plan_retired
+  plan_seeds
+  plan_entries
+  check_plan "write update seed entry delete" "write seed entry"
+}
+
+# plan_has ACTION: succeed when the plan holds ACTION.
+plan_has() {
+  case $nl$PLAN in
+    *"$nl$1 "*) return 0 ;;
+  esac
+  return 1
+}
+
+# --- The new record ---------------------------------------------------------
+
+# build_record: set RECORD to the record this run leaves behind.
+build_record() {
+  _owned=
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    _act=${_line%% *}
+    _rest=${_line#* }
+    _hs=${_rest%% *}
+    _rest=${_rest#* }
+    _ho=${_rest%% *}
+    _p=${_rest#* }
+    case $_act in
+      write | update | adopt | same | overwrite) _owned=$_owned"owned $_hs $_p$nl" ;;
+      ask | kept | retired | linked | untracked)
+        if [ "$_ho" != - ]; then _owned=$_owned"owned $_ho $_p$nl"; fi
+        ;;
+    esac
+  done
+  # Sort the owned lines by path.
+  if [ -n "$_owned" ]; then
+    _owned=$(printf '%s' "$_owned" | sort -k 3)$nl
+  fi
+  _seeds=
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $NEW_SEEDS
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    _seeds=$_seeds"seed $_p$nl"
+  done
+  RECORD="# The Claude War Table's install record, written by war-table. Do not edit it.
+# version and commit name the War Table version installed. Each owned line is a
+# file war-table owns, with the git hash of the content it installed. Each seed
+# line is a path war-table has handled, and never seeds again.
+version $VERSION
+commit $COMMIT
+$_owned$_seeds"
+}
+
+# --- Install ----------------------------------------------------------------
+
+print_plan() {
+  _same=0
+  _shown=0
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    _act=${_line%% *}
+    _ho=${_line#* * }
+    _ho=${_ho%% *}
+    _p=${_line##* }
+    case $_act in
+      write) say "  write    $_p" ;;
+      update) say "  update   $_p (unchanged since it was installed)" ;;
+      adopt) say "  adopt    $_p (already identical to this version)" ;;
+      ask)
+        if [ -L "$T/$_p" ] || [ ! -f "$T/$_p" ]; then
+          say "  keep     $_p (not a regular file; war-table never writes through a link)"
+        elif [ "$_ho" = - ]; then
+          say "  ask      $_p (war-table did not install it; kept unless you say to overwrite it)"
+        else
+          say "  ask      $_p (edited since it was installed; kept unless you say to overwrite it)"
+        fi
+        ;;
+      delete) say "  delete   $_p (no longer shipped, and unchanged since it was installed)" ;;
+      gone) say "  forget   $_p (no longer shipped, and already gone)" ;;
+      retired) say "  keep     $_p (no longer shipped, but edited since it was installed)" ;;
+      linked) say "  keep     $_p (no longer shipped; war-table never deletes a link or anything but a regular file)" ;;
+      untracked) say "  keep     $_p (no longer shipped; kept because git does not track it, so it could not be restored. Delete it yourself, or add it to git and run war-table again)" ;;
+      seed | entry) say "  seed     $_p" ;;
+      found) say "  found    $_p (already in the project; left as it is)" ;;
+      same | skip) _same=$((_same + 1)) ;;
+    esac
+    case $_act in
+      same | skip | suggest) ;;
+      *) _shown=$((_shown + 1)) ;;
+    esac
+  done
+  if [ "$_shown" = 0 ]; then
+    say "  nothing to do: all $_same files are up to date or already handled"
+  elif [ "$_same" -gt 0 ]; then
+    say "  ($_same other files are up to date or already handled)"
+  fi
+}
+
+# ask_files: turn each "ask" into "overwrite" or "kept", asking on the
+# terminal when there is one.
+ask_files() {
+  _new=
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    case $_line in
+      'ask '*)
+        _rest=${_line#ask }
+        _p=${_line##* }
+        _ans=
+        if [ "$TTY" = 1 ] && [ ! -L "$T/$_p" ] && [ -f "$T/$_p" ]; then
+          printf 'war-table: %s differs from this version. Overwrite it? [y/N] ' "$_p"
+          read -r _ans || _ans=
+        fi
+        case $_ans in
+          y | Y | yes | YES | Yes) _line="overwrite $_rest" ;;
+          *) _line="kept $_rest" ;;
+        esac
+        ;;
+    esac
+    _new=$_new$_line$nl
+  done
+  PLAN=$_new
+}
+
+# put_file SOURCE PATH ACTION: write SOURCE to PATH in T. For a seed or an
+# entry point, replace the install-time placeholder with this run's timestamp;
+# copy an owned file as it is.
+put_file() {
+  case $2 in
+    */*) mkdir -p -- "$T/${2%/*}" ;;
+  esac
+  if { [ "$3" = seed ] || [ "$3" = entry ]; } && grep -q WAR_TABLE_INSTALLED_AT "$1"; then
+    sed "s/WAR_TABLE_INSTALLED_AT/$TS/g" <"$1" >"$T/$2"
+  else
+    cp -- "$1" "$T/$2"
+  fi
+}
+
+apply_plan() {
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    _act=${_line%% *}
+    _p=${_line##* }
+    case $_act in
+      write | update | overwrite | seed | entry)
+        src_of "$_p"
+        put_file "$REPLY" "$_p" "$_act"
+        ;;
+      delete) rm -f -- "$T/$_p" ;;
+    esac
+  done
+}
+
+write_record() {
+  if [ -f "$T/$REC" ] && printf '%s' "$RECORD" | cmp -s - "$T/$REC"; then
+    return 0
+  fi
+  mkdir -p -- "$T/${REC%/*}"
+  check_dest "$REC_TMP"
+  # Replace the record whole, so that a failed save leaves the old one. The
+  # temporary record is created anew and exclusively, so the write fails
+  # rather than going into a file that is already there.
+  rm -f -- "$T/$REC_TMP"
+  if (set -C && printf '%s' "$RECORD" >"$T/$REC_TMP"); then
+    TMP_MADE=1
+    # Check the record's destination again right before the save.
+    check_dest "$REC"
+    if mv -f -- "$T/$REC_TMP" "$T/$REC"; then
+      TMP_MADE=0
+      RECORD_WRITTEN=1
+      return 0
+    fi
+  fi
+  rm -f -- "$T/$REC_TMP"
+  die "the files were written, but the install record $REC was not saved. Run war-table again."
+}
+
+# warn_name_clashes: warn about each other agent file in .claude/agents/ that
+# declares the name of a War Table agent. The files are read as data only.
+warn_name_clashes() {
+  [ -d "$T/.claude/agents" ] || return 0
+  _names=$(awk '
+    FNR == 1 { infm = ($0 == "---"); next }
+    infm && $0 == "---" { infm = 0; next }
+    infm && /^name:/ { v = $0; sub(/^name:[ \t]*/, "", v); gsub(/["\047 \t\r]/, "", v); print v }
+  ' "$C"/agents/*.md)
+  WT_NAMES=$_names$nl WT_OWNED=$OWNED WT_PREFIX=$T/ find "$T/.claude/agents" -type f -name '*.md' -exec awk '
+    BEGIN {
+      n = split(ENVIRON["WT_NAMES"], a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") names[a[i]] = 1
+      n = split(ENVIRON["WT_OWNED"], a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") owned[a[i]] = 1
+      prefix = ENVIRON["WT_PREFIX"]
+    }
+    FNR == 1 {
+      rel = substr(FILENAME, length(prefix) + 1)
+      skip = (rel in owned)
+      infm = ($0 == "---")
+      next
+    }
+    skip { next }
+    infm && $0 == "---" { infm = 0; next }
+    infm && /^name:/ {
+      v = $0; sub(/^name:[ \t]*/, "", v); gsub(/["\047 \t\r]/, "", v)
+      if (v in names) {
+        shown = rel; gsub(/[^ -~]/, "?", shown)
+        printf "  warning: %s declares the name \"%s\", which a War Table agent uses. Claude Code loads only one agent of each name.\n", shown, v
+      }
+      infm = 0
+    }
+  ' {} + || say "  warning: war-table could not read every file in .claude/agents/ to check the agent names"
+}
+
+print_suggestions() {
+  say ""
+  say "The project already has an entry point for agents (a CLAUDE.md, a .claude/CLAUDE.md"
+  say "or an AGENTS.md), so war-table wrote neither CLAUDE.md nor AGENTS.md, and it never"
+  say "edits one. Add lines like these to whichever file holds the project's"
+  say "instructions (the paths are from the project's top folder):"
+  say ""
+  say "  - Read docs/README.md, the docs index, to find your way around the project's documentation."
+  say "  - Read .claude/war-table/README.md for how the War Table works."
+  say "  - Read .claude/rules/documentation.md before editing CLAUDE.md, AGENTS.md, README.md or anything under docs/."
+  say "  - The Commander starts work by launching the Quartermaster with: claude --agent quartermaster"
+  say ""
+  say "If the project keeps its instructions in AGENTS.md and also has a CLAUDE.md, that"
+  say "CLAUDE.md must import AGENTS.md with a line holding only @AGENTS.md (or @../AGENTS.md"
+  say "in .claude/CLAUDE.md). When both exist, Claude Code reads AGENTS.md only through"
+  say "that import."
+}
+
+print_readme_pointer() {
+  say ""
+  say "war-table never edits README.md. To point people to the War Table, you could add"
+  say "a line such as this one to the project's README.md:"
+  say ""
+  say "  This project is worked on with the Claude War Table: see .claude/war-table/README.md for how it works, and docs/README.md for the project's documentation."
+}
+
+print_report() {
+  _kept=
+  _retired=
+  _linked=
+  _untracked=
+  _incomplete=0
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    _act=${_line%% *}
+    _p=${_line##* }
+    case $_act in
+      kept)
+        src_of "$_p"
+        _kept=$_kept"  $_p (this version: $REPLY)$nl"
+        if [ "$_p" = .claude/rules/documentation.md ]; then _incomplete=1; fi
+        ;;
+      retired) _retired=$_retired"  $_p$nl" ;;
+      linked) _linked=$_linked"  $_p$nl" ;;
+      untracked) _untracked=$_untracked"  $_p$nl" ;;
+    esac
+  done
+  if [ -n "$_kept" ]; then
+    say ""
+    say "Kept, not overwritten, because they differ from this version and war-table did"
+    say "not install them or they were edited since. Compare each with this version, and"
+    say "run war-table again in a terminal to be asked again:"
+    printf '%s' "$_kept"
+  fi
+  if [ -n "$_retired" ]; then
+    say ""
+    say "Kept, though this version no longer ships them, because they were edited since"
+    say "they were installed. They are still listed in $REC:"
+    printf '%s' "$_retired"
+  fi
+  if [ -n "$_untracked" ]; then
+    say ""
+    say "Kept, though this version no longer ships them and they are unchanged, because"
+    say "git does not track them, so they could not be restored from git. Delete each"
+    say "yourself, or add it to git and run war-table again. They are still listed in"
+    say "$REC:"
+    printf '%s' "$_untracked"
+  fi
+  if [ -n "$_linked" ]; then
+    say ""
+    say "Kept, though this version no longer ships them, because each is a link or is not"
+    say "a regular file, and war-table never deletes one. They are still listed in $REC:"
+    printf '%s' "$_linked"
+  fi
+  if [ "$_incomplete" = 1 ]; then
+    say ""
+    say "!!! THE INSTALL IS INCOMPLETE. The project keeps its own"
+    say "!!! .claude/rules/documentation.md, but the War Table's agents and seeded docs"
+    say "!!! point to the War Table's documentation rule at that path. Move the project's"
+    say "!!! own rules into a file such as .claude/rules/documentation-project.md, then"
+    say "!!! run war-table again and let it overwrite .claude/rules/documentation.md."
+  fi
+  if plan_has suggest; then
+    print_suggestions
+  fi
+  if plan_has suggest || plan_has entry; then
+    print_readme_pointer
+  fi
+}
+
+install() {
+  check_target "$1"
+  list_shipped
+  clone_version
+  make_plan
+  TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  TTY=0
+  if [ -t 0 ] && [ -t 1 ]; then TTY=1; fi
+
+  say "war-table: the War Table $VERSION, from $C"
+  say "war-table: into $T"
+  if [ "$HAD_RECORD" = 0 ]; then
+    say "war-table: no install record found, so this is a first install."
+  fi
+  if [ "$DRY" = 1 ]; then
+    say "Plan (dry run: nothing will be asked or written):"
+  else
+    say "Plan:"
+  fi
+  print_plan
+  warn_name_clashes
+  if plan_has suggest; then
+    say "  (the project has its own entry point, so no CLAUDE.md or AGENTS.md is written)"
+  fi
+  if [ "$DRY" = 1 ]; then
+    say ""
+    say "Dry run: nothing was written."
+    return 0
+  fi
+
+  _plan1=$PLAN
+  _asked1=$ASKED
+  _rec1=$REC_STATE
+  ask_files
+  _answered=$PLAN
+  # Plan again: the project may have changed while war-table was waiting.
+  make_plan
+  if [ "$PLAN" != "$_plan1" ] || [ "$ASKED" != "$_asked1" ] || [ "$REC_STATE" != "$_rec1" ]; then
+    die "the project changed while war-table was waiting. Nothing was written or deleted. Run war-table again."
+  fi
+  PLAN=$_answered
+  check_plan "write update overwrite seed entry delete" "write seed entry"
+  APPLIED=1
+  apply_plan
+  build_record
+  RECORD_WRITTEN=0
+  write_record
+  if [ "$RECORD_WRITTEN" = 1 ]; then
+    say "  record   $REC"
+  fi
+  print_report
+  say ""
+  if [ "$RECORD_WRITTEN" = 0 ] && ! plan_has write && ! plan_has update &&
+    ! plan_has overwrite && ! plan_has seed && ! plan_has entry && ! plan_has delete; then
+    say "Done. Nothing changed."
+  else
+    say "Done. Review the changes with git status, and commit them."
+  fi
+}
+
+# --- Check ------------------------------------------------------------------
+
+problem() {
+  PROBLEMS=$PROBLEMS"  $*$nl"
+}
+
+# check_links FILE INSTALLED-PATH MODE SET: report each link in FILE that,
+# resolved from INSTALLED-PATH, does not land on a path in SET. In MODE
+# "owned", also report links into docs/design/ and IDs of this repository's
+# records. Code spans and code blocks are ignored.
+check_links() {
+  WT_FILE=${1#"$C"/} WT_IPATH=$2 WT_MODE=$3 WT_SET=$4 awk '
+    function resolve(dir, p,    n, parts, out, i, k, res) {
+      if (substr(p, 1, 1) == "/") return ""
+      n = split(dir p, parts, "/")
+      k = 0
+      for (i = 1; i <= n; i++) {
+        if (parts[i] == "" || parts[i] == ".") continue
+        if (parts[i] == "..") { if (k == 0) return ""; k--; continue }
+        out[++k] = parts[i]
+      }
+      res = ""
+      for (i = 1; i <= k; i++) res = res (i > 1 ? "/" : "") out[i]
+      return res
+    }
+    function report(msg) { printf "  %s (installed at %s), line %d: %s\n", file, ipath, FNR, msg }
+    function checklink(t,    p, r, s) {
+      sub(/^</, "", t); sub(/>$/, "", t)
+      if (t ~ /^[A-Za-z][A-Za-z0-9+.-]*:/ || substr(t, 1, 1) == "#" || t == "") return
+      p = t; sub(/#.*/, "", p)
+      r = resolve(dir, p)
+      if (r == "") { report("link leaves the project: " t); return }
+      if (mode == "owned" && index(r "/", "docs/design/") == 1) { report("links into docs/design/: " t); return }
+      if (r in set) return
+      for (s in set) if (index(s, r "/") == 1) return
+      report("link does not land on a file war-table installs: " t)
+    }
+    BEGIN {
+      file = ENVIRON["WT_FILE"]; ipath = ENVIRON["WT_IPATH"]; mode = ENVIRON["WT_MODE"]
+      n = split(ENVIRON["WT_SET"], a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") set[a[i]] = 1
+      dir = ipath; if (sub(/[^\/]*$/, "", dir) == 0) dir = ""
+    }
+    # A code block closes only at a line of the same fence character, at least
+    # as long as the one that opened it, with nothing after it but spaces.
+    fch == "" && match($0, /^[ \t]*(```+|~~~+)/) {
+      m = substr($0, RSTART, RLENGTH); sub(/^[ \t]*/, "", m)
+      fch = substr(m, 1, 1); flen = length(m)
+      next
+    }
+    fch != "" {
+      m = $0; sub(/^[ \t]*/, "", m)
+      k = 0
+      while (substr(m, k + 1, 1) == fch) k++
+      if (k >= flen && substr(m, k + 1) ~ /^[ \t]*$/) fch = ""
+      next
+    }
+    {
+      line = $0
+      gsub(/`[^`]*`/, "", line)
+      if (mode == "owned") {
+        rest = line
+        while (match(rest, /[A-Za-z][A-Za-z0-9+.-]*:\/\/[^ )>]*docs\/design\//)) {
+          report("links into docs/design/: " substr(rest, RSTART, RLENGTH))
+          rest = substr(rest, RSTART + RLENGTH)
+        }
+        rest = " " line " "
+        while (match(rest, /[^A-Za-z0-9][DQSBG][0-9][0-9][0-9][0-9][^A-Za-z0-9]/)) {
+          report("names an ID of this repository'"'"'s records: " substr(rest, RSTART + 1, 5))
+          rest = substr(rest, RSTART + 6)
+        }
+      }
+      rest = line
+      while (match(rest, /\]\([^)]*\)/)) {
+        t = substr(rest, RSTART + 2, RLENGTH - 3)
+        rest = substr(rest, RSTART + RLENGTH)
+        sub(/[ \t].*/, "", t)
+        checklink(t)
+      }
+      if (line ~ /^ *\[[^\]]*\]:/) {
+        t = line; sub(/^ *\[[^\]]*\]:[ \t]*/, "", t); sub(/[ \t].*/, "", t)
+        checklink(t)
+      }
+    }
+  ' "$1"
+}
+
+# check_shipped_files: report owned files that are not self-contained, and
+# seed links that do not land on an installed file.
+check_shipped_files() {
+  _set_owned=$OWNED$SEEDS$REC$nl
+  _set_entry=$_set_owned"CLAUDE.md${nl}AGENTS.md$nl"
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $OWNED
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    src_of "$_p"
+    _out=$(check_links "$REPLY" "$_p" owned "$_set_owned") || die "cannot read $REPLY"
+    if [ -n "$_out" ]; then PROBLEMS=$PROBLEMS$_out$nl; fi
+  done
+  set -f
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $SEEDS
+  IFS=$_ifs
+  set +f
+  for _p in "$@"; do
+    case $_p in
+      *.md) ;;
+      *) continue ;;
+    esac
+    src_of "$_p"
+    _out=$(check_links "$REPLY" "$_p" seed "$_set_owned") || die "cannot read $REPLY"
+    if [ -n "$_out" ]; then PROBLEMS=$PROBLEMS$_out$nl; fi
+  done
+  for _p in CLAUDE.md AGENTS.md; do
+    src_of "$_p"
+    _out=$(check_links "$REPLY" "$_p" seed "$_set_entry") || die "cannot read $REPLY"
+    if [ -n "$_out" ]; then PROBLEMS=$PROBLEMS$_out$nl; fi
+  done
+}
+
+# check_self_install: when this clone has its own install record, report
+# anything a run on this clone would change apart from the version lines.
+check_self_install() {
+  if [ ! -e "$C/$REC" ] && [ ! -L "$C/$REC" ]; then
+    SELF_SKIPPED=1
+    return 0
+  fi
+  SELF_SKIPPED=0
+  check_target "$C"
+  clone_version
+  make_plan
+  set -f
+  _ifs=$IFS
+  IFS=$nl
+  # shellcheck disable=SC2086 # split on newlines, globbing off
+  set -- $PLAN
+  IFS=$_ifs
+  set +f
+  for _line in "$@"; do
+    _act=${_line%% *}
+    _p=${_line##* }
+    case $_act in
+      same | skip) ;;
+      ask) problem "$_p differs from its source in this clone; run war-table on this clone" ;;
+      retired | linked) problem "$_p is no longer shipped but differs from what was installed, or is a link" ;;
+      untracked) problem "$_p is no longer shipped, and git does not track it; delete it, or add it to git and run war-table on this clone" ;;
+      gone) problem "a run on this clone would forget $_p; run war-table on this clone" ;;
+      seed | entry) problem "a run on this clone would seed $_p; run war-table on this clone" ;;
+      found) problem "$_p would be added to the record's handled seed paths; run war-table on this clone" ;;
+      suggest) problem "the entry points are not on the record's handled seed paths; run war-table on this clone" ;;
+      *) problem "a run on this clone would $_act $_p; run war-table on this clone" ;;
+    esac
+  done
+  build_record
+  _old=$(grep -v -e '^version ' -e '^commit ' "$C/$REC" || true)
+  _new=$(printf '%s' "$RECORD" | grep -v -e '^version ' -e '^commit ' || true)
+  if [ "$_old" != "$_new" ]; then
+    problem "a run on this clone would change $REC beyond its version lines; run war-table on this clone"
+  fi
+}
+
+check() {
+  PROBLEMS=
+  list_shipped
+  check_shipped_files
+  check_self_install
+  if [ "$SELF_SKIPPED" = 1 ]; then
+    say "war-table --check: this clone has no install record ($REC) yet, so the comparison of installed copies with their sources was skipped."
+  fi
+  if [ -n "$PROBLEMS" ]; then
+    say "war-table --check found problems:"
+    printf '%s' "$PROBLEMS"
+    exit 1
+  fi
+  say "war-table --check: no problems found."
+}
+
+# --- Main -------------------------------------------------------------------
+
+main() {
+  MODE=install
+  DRY=0
+  HAVE_TARGET=0
+  TARGET=.
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --help)
+        usage
+        exit 0
+        ;;
+      --check) MODE=check ;;
+      --dry-run) DRY=1 ;;
+      -*) usage_error "unknown option: $1 (give a project path that starts with a dash as ./$1)" ;;
+      *)
+        [ "$HAVE_TARGET" = 0 ] || usage_error "only one project can be given"
+        [ -n "$1" ] || usage_error "the project path is empty"
+        HAVE_TARGET=1
+        TARGET=$1
+        ;;
+    esac
+    shift
+  done
+  if [ "$MODE" = check ] && { [ "$DRY" = 1 ] || [ "$HAVE_TARGET" = 1 ]; }; then
+    usage_error "--check takes no project and no --dry-run"
+  fi
+  command -v git >/dev/null 2>&1 || die "git is required"
+  locate_clone
+  if [ "$MODE" = check ]; then
+    check
+  else
+    install "$TARGET"
+  fi
+}
+
+main "$@"

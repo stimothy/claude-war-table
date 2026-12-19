@@ -43,12 +43,14 @@ Besides the docs the documentation rules list, update `CONTRIBUTING.md` in the s
 Some files in this repository are written from the design docs, and change with them:
 
 - The agent files in `agents/` are written from the design docs, so a change to a design doc also updates every agent file it affects.
-- The war party's guide at [.claude/war-table/README.md](../war-table/README.md) is written from the design docs and from the Priorities sections of `docs/QUESTIONS.md` and `docs/BACKLOG.md`. A change to any of those that changes what the guide says updates the guide in the same pull request.
+- The war party's guide at [.claude/war-table/README.md](../war-table/README.md) is written from the design docs and from the Priorities sections of `docs/QUESTIONS.md` and `docs/BACKLOG.md`. A change to any of those that changes what the guide says updates the guide in the same pull request. Its sections on the installer are written from [the installer's design doc](../../docs/design/0022-installer.md).
+
+The installer copies the agent files, the guide and `documentation.md` into other projects as they are, so `bin/war-table --check` fails when one of them links into `docs/design/`, links outside the files the installer puts in a project, or names an ID of this repository's records outside code.
 
 ## Seeds
 
 A seed in `seed/` follows the documentation rules for the file it becomes in an installed project. For example, `seed/docs/README.md` follows the rules for the docs index.
-Write a seed's links relative to the path it is installed at, not to where it sits in `seed/`.
+Write a seed's links relative to the path it is installed at, not to where it sits in `seed/`. `bin/war-table --check` fails when one does not land on a file the installer puts in a project.
 A seed may hold the token `WAR_TABLE_INSTALLED_AT` where the file it becomes holds a UTC timestamp, such as `createdAt` and `updatedAt` and their index cells, because the installer replaces it with the time of the install. This changes, for seeds only, the documentation rules' requirement that those values are UTC timestamps.
 
 ## Progress

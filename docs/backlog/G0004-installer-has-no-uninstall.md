@@ -22,7 +22,7 @@ What is missing is a command that removes the War Table from a project. What is 
 - It asks about each owned file that was edited, and keeps it when there is no terminal to ask on.
 - It leaves the seeds and the entry points, which belong to the project.
 
-The workaround is to remove the owned files by hand. The war party's guide at `.claude/war-table/README.md`, which the installer series adds, will describe how, using the list of owned files in `.claude/war-table/installed.txt`.
+The workaround is to remove the owned files by hand. The war party's guide at `.claude/war-table/README.md` describes how, under Removing the War Table, using the list of owned files in `.claude/war-table/installed.txt`.
 
 ## Proposed fix
 
