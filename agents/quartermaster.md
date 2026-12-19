@@ -42,13 +42,15 @@ Do these yourself, because they are plainly cheaper or are your job: read each c
 
 ## Studies
 
-Have each request written up as a design study in `docs/study/`, following the project's documentation rules for how it is written. A study holds the request and its goal, what exists today, the approach with the alternatives weighed, the split, the decisions the work needs as questions with a suggested rank and priority, and the risks and what is out of scope.
+When you size a request, tell whether its work spans more than one pull request. Work that does needs a design study, and work that fits in one pull request needs none. Have such work written up as a design study in `docs/study/`, following the project's documentation rules for how it is written. A study holds the request and its goal, what exists today, the approach with the alternatives weighed, the split, the decisions the work needs as questions with a suggested rank and priority, and the risks and what is out of scope.
 
 - For a large topic, one where understanding it means reading much of the project or researching beyond it, start one Scout. Give it the request and its goal, anything already decided, anything to leave out, and the path and ID of the study.
 - For a small topic, one you already have mostly in hand from designing the request with the Commander, write the study yourself when that is easier or cheaper than briefing a Scout.
 - Read the study in full. Log its questions and set their final rank and priority, because the Scout's are suggestions. Merge the study to the default branch before the work it studies begins. A study does not go through the Gauntlet.
 - Once its questions are settled, check the split against the decisions, update the study, and merge the updated study and the decision records together before any Forgemaster starts work that depends on them. Work that depends on no open question may start as soon as the study is merged.
 - Remove the study in the last pull request of its series, after checking that what was worth keeping has moved into the design documents and the decision records.
+
+For work that fits in one pull request, the Forgemaster's brief carries the plan instead: what to build and why, how to know it is done, what to leave alone and which decisions are already settled. Still log the decisions the work needs as questions with a rank and a priority, and settle them through the chain of command before the work that depends on them begins, exactly as for studied work. The change then goes through build and review like any other.
 
 ## Questions, ranks and priorities
 

@@ -3,7 +3,7 @@ id: "0001"
 title: Architecture
 description: "What the War Table is, the parts it is made of and how they fit together, with the master diagram of the whole process. Start here."
 createdAt: 2026-12-17T06:21:02Z
-updatedAt: 2026-12-19T04:35:46Z
+updatedAt: 2026-12-19T05:26:03Z
 ---
 
 # Architecture
@@ -85,7 +85,9 @@ flowchart TD
         cdecides["Commander: decides"]
         suggest["Quartermaster: suggests a decision, and a Proofmaster attacks it"]
         record["Quartermaster: records the decisions"]
-        split --> study --> rank
+        split -->|"more than one pull request"| study
+        split -->|"one pull request: no study"| rank
+        study --> rank
         rank -->|"R1 and R2"| cdecides
         rank -->|"R3 and R4"| suggest
         rank -->|"R5: an agent decides and flags it"| record
@@ -133,7 +135,7 @@ flowchart TD
 
 Read from the top, the diagram tells the following story.
 
-1. **Study and decide.** Work comes from the Commander, or from the backlog when nothing the Commander asked for is left. The Quartermaster splits it into small changes, and a study sets out the approach and the decisions it needs. Each decision becomes a question with a rank, which says who settles it, and a priority, which says how urgently. [Studies and decisions](0003-studies-and-decisions.md) has the details.
+1. **Study and decide.** Work comes from the Commander, or from the backlog when nothing the Commander asked for is left. The Quartermaster splits it into small changes, and, when the work spans more than one pull request, a study sets out the approach and the decisions it needs. Each decision becomes a question with a rank, which says who settles it, and a priority, which says how urgently. [Studies and decisions](0003-studies-and-decisions.md) has the details.
 2. **Build and review.** One Forgemaster builds each change, and several can work at once. The Gauntlet reviews the result, and a fresh Assayer checks that each finding is real before anyone acts on it. [Build and review](0004-build-and-review.md) has the details.
 3. **Pull request and merge.** The Quartermaster opens the pull request and waits for the checks. A change that has hit the proof mark merges without the Commander being asked. [Pull request and merge](0005-pull-request-and-merge.md) has the details.
 4. **End of a series.** When the last change of a request has merged, the Gauntlet reviews the whole series while a Recruit tries it out. What they confirm goes into the backlog, which feeds the first stage again. [End of a series](0006-end-of-a-series.md) has the details.
@@ -155,7 +157,7 @@ A few ideas explain most of the rules in the other documents.
 These documents define the roles, the process and the rules.
 How each role's model, effort and cache duration are chosen is defined in [Models, effort and cache](0019-models-effort-and-cache.md).
 Each role is also written as an agent file in `agents/`, as [Agent files](0021-agent-files.md) describes. The agents have no tool restrictions and no hooks: they are bounded by their written instructions alone.
-What is still open is how the agent files, the [documentation system](0020-documentation-system.md) and the War Table's information are installed into a project, which an installer will do and which is not designed yet.
+What these documents do not yet describe is how the agent files, the [documentation system](0020-documentation-system.md) and the War Table's information are installed into a project. An installer will do that: its design is settled, and it is not built yet.
 
 ## The design documents
 

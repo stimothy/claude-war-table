@@ -3,7 +3,7 @@ id: "0011"
 title: Scout
 description: The agent that reads the project and researches a large topic, then writes its design study, so that the Quartermaster does not have to.
 createdAt: 2026-12-18T06:27:12Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-19T05:08:27Z
 ---
 
 # Scout
@@ -22,7 +22,7 @@ A study is also a different job from building. It comes before the work is split
 
 ## When the Quartermaster starts one
 
-The Quartermaster starts a Scout when the topic is large: when understanding it means reading much of the project or researching beyond it. For a small topic, the Quartermaster writes the study itself when that is easier or cheaper than briefing a Scout. A small topic is typically one the Quartermaster already has most of in hand from designing the request with the Commander, where a brief would take about as long to write as the study.
+Only work that spans more than one pull request gets a study, as [Studies and decisions](0003-studies-and-decisions.md#when-a-study-is-needed) describes. For such work, the Quartermaster starts a Scout when the topic is large: when understanding it means reading much of the project or researching beyond it. For a small topic, the Quartermaster writes the study itself when that is easier or cheaper than briefing a Scout. A small topic is typically one the Quartermaster already has most of in hand from designing the request with the Commander, where a brief would take about as long to write as the study.
 
 One Scout writes each study. A study is one line of reasoning, from the request to the split and the questions, and a single author answers for all of it.
 

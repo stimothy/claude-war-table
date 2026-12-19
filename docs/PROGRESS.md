@@ -9,13 +9,13 @@ It is not a changelog or a history.
 
 This section lists work being done now.
 
-- The installer series is under way. Its design study [S0001](study/S0001-war-table-installer.md) splits it into five pull requests. The open questions [Q0002](questions/Q0002-study-threshold-in-the-design-docs.md), [Q0003](questions/Q0003-installer-language.md) and [Q0005](questions/Q0005-installed-layout-and-rule-file-name.md) to [Q0010](questions/Q0010-how-this-repo-loads-its-agents.md) are the Quartermaster's to settle before the pull requests that need them.
+- The installer series is under way. Its design study [S0001](study/S0001-war-table-installer.md) splits it into five pull requests. Every question the series needed is settled, in decisions [D0027](decisions/2026-12-19.md#d0027-the-installer-command) to [D0038](decisions/2026-12-19.md#d0038-uninstall-is-left-out-of-the-installer-series). The first three pull requests, the guide, the generalized rule and the seeds, can be built at the same time.
 
 ## Waiting on the Commander
 
 This section lists work that needs a decision or input from the Commander.
 
-- Two installer questions are the Commander's alone and block the installer pull request itself: [Q0004](questions/Q0004-installer-command-name-target-and-path.md), on the command's name, its target argument and how it reaches the PATH, and [Q0011](questions/Q0011-a-check-for-the-installer.md), on whether the installer gets a check in CI.
+Nothing right now.
 
 ## Up next
 

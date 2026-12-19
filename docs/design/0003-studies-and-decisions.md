@@ -1,15 +1,15 @@
 ---
 id: "0003"
 title: Studies and decisions
-description: How work starts, how a request is split and written up as a design study, and how each decision it needs is ranked, settled, attacked and recorded through the chain of command.
+description: How work starts, how a request is split and, when its work spans more than one pull request, written up as a design study, and how each decision it needs is ranked, settled, attacked and recorded through the chain of command.
 createdAt: 2026-12-18T06:27:47Z
-updatedAt: 2026-12-18T06:40:36Z
+updatedAt: 2026-12-19T05:23:32Z
 ---
 
 # Studies and decisions
 
 This stage turns a request into work that is ready to build.
-It comes first in the [process](0002-process.md): a request arrives, it is split into small changes, a design study sets out how it will be done, and every decision the work needs is settled by the right person and recorded.
+It comes first in the [process](0002-process.md): a request arrives, it is split into small changes, a design study sets out how it will be done when the work spans more than one pull request, and every decision the work needs is settled by the right person and recorded.
 Building, described in [Build and review](0004-build-and-review.md), starts only on work whose decisions are settled.
 
 The reason for this stage is cost.
@@ -30,12 +30,24 @@ Each change must be reviewable on its own: a reviewer should be able to judge it
 The split also says which changes can be built at the same time, which is the case when they do not touch the same files.
 All the changes split from one request together form a series, and the series ends when the last of them has merged, as described in [End of a series](0006-end-of-a-series.md).
 
-The split is written into the design study, and it is checked again once the study's decisions are made, because a decision can change how the work divides.
+The sizing also decides whether the work needs a design study, as the next section describes.
+When it does, the split is written into the study, and it is checked again once the study's decisions are made, because a decision can change how the work divides.
 
 ## The design study
 
-A design study is the written plan for one request.
+A design study is the written plan for one request whose work spans more than one pull request.
 It lives in the project's study folder as `docs/study/SNNNN-<kebab-title>.md`, with the front matter keys `id`, `title`, `description`, `createdAt` and `updatedAt`.
+
+### When a study is needed
+
+Work that spans more than one pull request needs a design study, and work that fits in one pull request needs none.
+The Quartermaster tells which when it sizes the request.
+A study is there so that every agent briefed on a series, and the Commander, read the same plan.
+Work that fits in one pull request is a single change with one Forgemaster, so its brief can carry that plan instead.
+
+The brief for such work, as the [war party](0009-war-party.md#briefs) document defines every brief, states what to build and why, how to know it is done, what to leave alone and which decisions are already settled.
+The decisions the work needs are still logged as questions, each with a rank and a priority, and settled through the chain of command before the work that depends on them begins, exactly as for studied work.
+The change then goes through build and review like any other.
 
 ### What a study contains
 
@@ -67,11 +79,16 @@ The Scout's rank and priority for each question are suggestions: the Quartermast
 The study does not go through the Gauntlet, because it decides nothing itself, and every decision in it still goes through the chain of command below.
 The Quartermaster merges it to the default branch before the work it studies begins, so that every agent briefed on the work, and the Commander, read the same plan.
 
-The flow from request to the start of building is shown below.
+The flow from request to the start of building, with a study and without one, is shown below.
 
 ```mermaid
 flowchart TD
-    request(["Commander: brings a request"]) --> size{"Quartermaster: how large is the topic?"}
+    request(["Commander: brings a request"]) --> span{"Quartermaster: does the work span more than one pull request?"}
+    span -->|"no: it needs no study"| own_questions["Quartermaster: logs the questions the work needs and sets their rank and priority"]
+    own_questions --> settle_one["Commander or Quartermaster: settles the questions by rank"]
+    settle_one --> brief["Quartermaster: records the decisions and briefs the Forgemaster with the plan"]
+    brief --> build
+    span -->|"yes"| size{"Quartermaster: how large is the topic?"}
     size -->|"large"| scout["Scout: researches and writes the study"]
     size -->|"small"| own["Quartermaster: writes the study itself"]
     scout --> read["Quartermaster: reads it, logs its questions and sets their rank and priority"]

@@ -3,7 +3,7 @@ id: "0010"
 title: Quartermaster
 description: The one long-running session that talks to the Commander, plans and hands off the work, handles git and pull requests, and keeps the records.
 createdAt: 2026-12-18T06:27:12Z
-updatedAt: 2026-12-18T06:56:22Z
+updatedAt: 2026-12-19T05:08:27Z
 ---
 
 # Quartermaster
@@ -60,7 +60,7 @@ The Quartermaster's duties span the whole process. The process docs own the step
 | --- | --- | --- |
 | Starting work | Designs each request with the Commander. When nothing the Commander asked for is left, it takes the highest-priority item from the backlog. | [Studies and decisions](0003-studies-and-decisions.md) |
 | Splitting | Sizes the work and splits it into small changes that can each be reviewed alone, and says which can be built at the same time. | [Studies and decisions](0003-studies-and-decisions.md) |
-| Studies | Chooses whether a Scout writes the study or it writes it itself, then reads the study, logs its questions and merges it. | [Studies and decisions](0003-studies-and-decisions.md) |
+| Studies | For work that spans more than one pull request, chooses whether a Scout writes the study or it writes it itself, then reads the study, logs its questions and merges it. Work that fits in one pull request needs no study, and the Forgemaster's brief carries its plan. | [Studies and decisions](0003-studies-and-decisions.md) |
 | Decisions | Sets each question's final rank and priority, and so decides who settles it. Puts the Commander's decisions to them, and suggests decisions where it may settle them. | [Studies and decisions](0003-studies-and-decisions.md) |
 | Briefing | Starts one Forgemaster per change, the reviewers, the Assayers and the Recruit, each with a full brief. | [War party](0009-war-party.md) |
 | Checking what comes back | Reads each change's diff and build notes rather than taking the Forgemaster's word, and decides when the Forgemaster disputes a finding. | [Build and review](0004-build-and-review.md) |
