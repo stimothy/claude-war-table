@@ -15,7 +15,7 @@ Nothing right now.
 
 This section lists work that needs a decision or input from the Commander.
 
-Nothing right now.
+- Whether the installed code conventions stay in the Markdown lint waits on [Q0013](questions/Q0013-lint-the-installed-code-conventions.md), and blocks nothing yet.
 
 ## Up next
 

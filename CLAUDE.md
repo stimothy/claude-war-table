@@ -18,7 +18,7 @@ Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then 
 
 Do not invent features or stacks.
 
-Where things live: `agents/` is the source of the agent files, and `.claude/agents/` holds their installed copies. `bin/war-table` is the installer, described in [docs/design/0022-installer.md](docs/design/0022-installer.md), and `scripts/test-war-table.sh` is its test. `seed/` holds the files the installer writes once into a project that lacks them. `.claude/war-table/README.md` is the war party's guide.
+Where things live: `agents/` is the source of the agent files, and `.claude/agents/` holds their installed copies. `bin/war-table` is the installer, described in [docs/design/0022-installer.md](docs/design/0022-installer.md), and `scripts/test-war-table.sh` is its test. `seed/` holds the files the installer writes once into a project that lacks them. `.claude/war-table/README.md` is the war party's guide. `.claude/rules/code-conventions/` holds the code conventions for this repo's code, and `.claude/code-conventions/README.md` is their guide.
 
 ## Commands
 
@@ -78,6 +78,7 @@ Only the Quartermaster creates records: decisions, questions, backlog items and 
 ## Conventions
 
 - Pin GitHub Actions to full commit SHAs with a `# vX.Y.Z` comment. Use least-privilege `permissions`.
+- Code follows the [code conventions](.claude/rules/code-conventions/overview.md), which the `code-conventions` command installs from [github.com/stimothy/code-conventions](https://github.com/stimothy/code-conventions). Never edit the installed files. Where a convention and this file differ, this file governs. [Their guide](.claude/code-conventions/README.md) explains how to update them and how to depart from one.
 - No placeholder tooling (`package.json` and the like) until needed.
 - Report security issues through private vulnerability reporting ([SECURITY.md](SECURITY.md)), never public issues, PRs or discussions.
 - The repo is public: never commit secrets, credentials or tokens.
