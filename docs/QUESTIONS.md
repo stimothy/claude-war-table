@@ -40,3 +40,4 @@ When a question sits between two priorities, choose the higher one. Among open q
 | ID | Area | Question | Rank | Priority | Raised By | Created At |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Q0012](questions/Q0012-where-the-records-of-work-without-a-study-land.md) | Design | For work that needs no design study, which pull request carries its question files and decision records: the change's own, or a pull request of the Quartermaster's before the change is built? | R3 | P3 | Quartermaster | 2026-12-19T05:23:32Z |
+| [Q0013](questions/Q0013-lint-the-installed-code-conventions.md) | Checks | Should the two folders of installed code conventions be left out of the Markdown lint, as the conventions' own guide advises, or stay linted? | R1 | P4 | Proofmaster | 2026-12-22T20:02:40Z |

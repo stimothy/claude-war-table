@@ -18,7 +18,7 @@ Read [docs/README.md](docs/README.md) (the docs index) to orient yourself. Then 
 
 Do not invent features or stacks.
 
-Where things live: `agents/` is the source of the agent files, and `.claude/agents/` holds their installed copies. `bin/war-table` is the installer, described in [docs/design/0022-installer.md](docs/design/0022-installer.md), and `scripts/test-war-table.sh` is its test. `seed/` holds the files the installer writes once into a project that lacks them. `.claude/war-table/README.md` is the war party's guide. `.claude/rules/code-conventions/` holds the code conventions this repo's code follows, and `.claude/code-conventions/README.md` is their guide.
+Where things live: `agents/` is the source of the agent files, and `.claude/agents/` holds their installed copies. `bin/war-table` is the installer, described in [docs/design/0022-installer.md](docs/design/0022-installer.md), and `scripts/test-war-table.sh` is its test. `seed/` holds the files the installer writes once into a project that lacks them. `.claude/war-table/README.md` is the war party's guide. `.claude/rules/code-conventions/` holds the code conventions for this repo's code, and `.claude/code-conventions/README.md` is their guide.
 
 ## Commands
 
