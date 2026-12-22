@@ -12,7 +12,7 @@ The Claude War Table is a way of building software with a team of Claude agents 
 - [Documentation system](docs/design/0020-documentation-system.md) explains how the documents are organized, and why.
 - [Installer](docs/design/0022-installer.md) explains how the `war-table` command installs the War Table into a project and updates it there.
 - [agents/](agents/) holds one agent file per role, and [Agent files](docs/design/0021-agent-files.md) explains how they are written and run. The [war party's guide](.claude/war-table/README.md) sums up the War Table for the people and agents of a project that uses it, and is written from the design docs in the same way.
-- `bin/` holds the installer, `seed/` the starting files it writes into a project that lacks them, `scripts/` the installer's test and the poller for pull requests, and `.claude/` this repo's own installed copy of the War Table with the [documentation rules](.claude/rules/documentation.md).
+- `bin/` holds the installer, `seed/` the starting files it writes into a project that lacks them, `scripts/` the installer's test and the poller for pull requests, and `.claude/` this repo's own installed copy of the War Table with the [documentation rules](.claude/rules/documentation.md), and the [code conventions](.claude/code-conventions/README.md) that its code follows.
 - [Decisions](docs/DECISIONS.md) lists the standing decisions, and [progress](docs/PROGRESS.md) shows where work stands.
 
 The [docs index](docs/README.md) lists all other documentation.
